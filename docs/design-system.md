@@ -187,35 +187,36 @@ Komponentene i `packages/ui` er shadcn på Base UI. De arver fargene og hjørnen
 
 Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i `apps/web/src/lib/navigation.ts`, så header og meny endres ett sted.
 
-| Komponent                        | Til                                                                                    | Ikke til                             |
-| -------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------ |
-| `SiteHeader`                     | Blå toppstripe med logo, tre lenker (skjult under `lg`), meny og innlogging            | Sidespesifikke knapper               |
-| `SiteMenu`                       | Panelet fra høyre med alle seksjoner og «Om Leonardo», med Vitruvius-mannen bak        | Undermenyer på enkeltsider           |
-| `SiteFooter`                     | «Har du opplevd noe ugreit?», «si fra!», samarbeidspartnere og ordmerket               | Kontaktinfo per side                 |
-| `PagePlaceholder`                | Tittel og «kommer snart» på sider som ikke er bygget                                   | Ferdige sider                        |
-| `NotFound`                       | 404-siden                                                                              | Feil fra API-et                      |
-| `LogoMark`, `LogoArrow`          | Logoen som SVG i `currentColor`, og som pil der L-en dyttes ved hover                  | Bilder av logoen i full størrelse    |
-| `SectionHeading`                 | Klikkbar seksjonstittel med `text-display`                                             | Sidetitler                           |
-| `EventCard`                      | Arrangementskort med bilde, tittel og dato, lenker til detaljsiden                     | Nyheter                              |
-| `EventGrid`                      | Kort i én, to eller tre kolonner                                                       | Den sidelengse lista på forsiden     |
-| `PageBanner`                     | Blått toppfelt med sidetittel på listesider                                            | Forsiden                             |
-| `RegistrationInfo`               | Påmeldingsstatus og knapp på detaljsiden                                               | Selve påmeldingen                    |
-| `NewsItem`                       | Én nyhet i lista, lenker til nyheten                                                   | Nyheten på forsiden (blå flate)      |
-| `PageHeading`                    | Sidetittel med `text-display` og skygge: rosa (som «NYHETER» i Figma), blå eller blekk | Seksjonstitler på forsiden           |
-| `FactList`                       | Fakta på detaljsider: etikett i versaler til venstre, verdi til høyre                  | Lange tekster                        |
-| `ctaClass`                       | Blå pilleknapp med skygge for hovedhandlingen på en side                               | Flere knapper ved siden av hverandre |
-| `Quote`                          | Ett Overhørt-sitat i `font-mono`, med hvem som sa det                                  | Vanlig brødtekst                     |
-| `SubmitForm`                     | Skjemaet for å sende inn et sitat                                                      | Andre skjemaer                       |
-| `LinkCard`                       | Stort klikkbart kort med tittel, pil og en setning, for undersider                     | Lister med mange elementer           |
-| `PositionCard`                   | Ett styreverv med bilde eller initialer, navn, beskrivelse og e-post                   | Vanlige medlemmer                    |
-| `GroupCard`                      | Én komité eller undergruppe med beskrivelse og e-post                                  | Styreverv                            |
-| `Field`                          | Etikett, felt og hjelpetekst. «(valgfritt)» legges til med `optional`                  | Avkrysning                           |
-| `CheckboxField`, `CheckboxGroup` | Avkrysning med navn for skjermlesere, enkeltvis eller i gruppe med overskrift          | Valg av ett av flere                 |
-| `SubmitButton`, `FormFeedback`   | Send-knapp som viser «Sender …», og takk eller feil i en `aria-live`-sone              | Knapper som ikke sender skjema       |
-| `JobItem`                        | Én stillingsannonse i lista, med logo, type, sted, trinn og frist                      | Arrangementer                        |
-| `CompanyLogo`                    | Bedriftslogo på hvit flate, eller forbokstaven når logo mangler                        | Profilbilder                         |
-| `LoadMore`                       | «Vis flere»-knapp under lister, med feilmelding                                        | Sidenummer                           |
-| `BackLink`                       | «← Alle …»-lenke øverst på detaljsider                                                 | Hovedmenyen                          |
+| Komponent                        | Til                                                                                          | Ikke til                             |
+| -------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `SiteHeader`                     | Blå toppstripe med logo, tre lenker (skjult under `lg`), meny og innlogging                  | Sidespesifikke knapper               |
+| `SiteMenu`                       | Panelet fra høyre med alle seksjoner og «Om Leonardo», med Vitruvius-mannen bak              | Undermenyer på enkeltsider           |
+| `SiteFooter`                     | «Har du opplevd noe ugreit?», «si fra!», samarbeidspartnere og ordmerket                     | Kontaktinfo per side                 |
+| `NotFound`                       | 404-siden                                                                                    | Feil fra API-et                      |
+| `LogoMark`, `LogoArrow`          | Logoen som SVG i `currentColor`, og som pil der L-en dyttes ved hover                        | Bilder av logoen i full størrelse    |
+| `SectionHeading`                 | Klikkbar seksjonstittel med `text-display`                                                   | Sidetitler                           |
+| `EventCard`                      | Arrangementskort med bilde, tittel og dato, lenker til detaljsiden                           | Nyheter                              |
+| `EventGrid`                      | Kort i én, to eller tre kolonner                                                             | Den sidelengse lista på forsiden     |
+| `PageBanner`                     | Blått toppfelt med sidetittel på listesider                                                  | Forsiden                             |
+| `RegistrationInfo`               | Påmeldingsstatus og knapp på detaljsiden                                                     | Selve påmeldingen                    |
+| `NewsItem`                       | Én nyhet i lista, lenker til nyheten                                                         | Nyheten på forsiden (blå flate)      |
+| `PageHeading`                    | Sidetittel med `text-display` og skygge: rosa (som «NYHETER» i Figma), blå eller blekk       | Seksjonstitler på forsiden           |
+| `FactList`                       | Fakta på detaljsider: etikett i versaler til venstre, verdi til høyre                        | Lange tekster                        |
+| `ctaClass`                       | Blå pilleknapp med skygge for hovedhandlingen på en side                                     | Flere knapper ved siden av hverandre |
+| `Quote`                          | Ett Overhørt-sitat i `font-mono`, med hvem som sa det                                        | Vanlig brødtekst                     |
+| `SubmitForm`                     | Skjemaet for å sende inn et sitat                                                            | Andre skjemaer                       |
+| `LinkCard`                       | Stort klikkbart kort med tittel, pil og en setning, for undersider                           | Lister med mange elementer           |
+| `PositionCard`                   | Ett styreverv med bilde eller initialer, navn, beskrivelse og e-post                         | Vanlige medlemmer                    |
+| `GroupCard`                      | Én komité eller undergruppe med beskrivelse og e-post                                        | Styreverv                            |
+| `Field`                          | Etikett, felt og hjelpetekst. «(valgfritt)» legges til med `optional`                        | Avkrysning                           |
+| `CheckboxField`, `CheckboxGroup` | Avkrysning med navn for skjermlesere, enkeltvis eller i gruppe med overskrift                | Valg av ett av flere                 |
+| `SubmitButton`, `FormFeedback`   | Send-knapp som viser «Sender …», og takk eller feil i en `aria-live`-sone                    | Knapper som ikke sender skjema       |
+| `AuthLayout`                     | Tittel og tekst til venstre, skjema i ramme til høyre. Brukes av innlogging og passordsidene | Sider med mer enn ett skjema         |
+| `UserButton`                     | Person-ikon i toppmenyen, eller initialer og bilde når man er logget inn                     | Andre lenker i menyen                |
+| `JobItem`                        | Én stillingsannonse i lista, med logo, type, sted, trinn og frist                            | Arrangementer                        |
+| `CompanyLogo`                    | Bedriftslogo på hvit flate, eller forbokstaven når logo mangler                              | Profilbilder                         |
+| `LoadMore`                       | «Vis flere»-knapp under lister, med feilmelding                                              | Sidenummer                           |
+| `BackLink`                       | «← Alle …»-lenke øverst på detaljsider                                                       | Hovedmenyen                          |
 
 Bilder fra Figma ligger i `apps/web/public/figma` og brukes med faste `width` og `height`, så siden ikke hopper når de lastes. Ikoner er Lucide (`lucide-react`), som i Figma.
 

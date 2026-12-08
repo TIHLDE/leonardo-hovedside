@@ -110,9 +110,11 @@ export function CheckboxGroup({
 
 export function SubmitButton({
     status,
+    busyLabel = "Sender …",
     children,
 }: {
     status: FormStatus;
+    busyLabel?: string;
     children: string;
 }) {
     return (
@@ -121,7 +123,7 @@ export function SubmitButton({
             disabled={status.kind === "sending"}
             className="h-12 rounded-pill px-8 text-lg font-bold tracking-nav italic shadow-raised"
         >
-            {status.kind === "sending" ? "Sender …" : children}
+            {status.kind === "sending" ? busyLabel : children}
         </Button>
     );
 }
