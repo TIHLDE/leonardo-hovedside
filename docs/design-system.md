@@ -95,11 +95,29 @@ Målene er fra Figma på 1440 px bredde.
 
 Figma bruker harde, forskjøvne skygger.
 
-| Klasse          | Mål                           | Brukes til                                     |
-| --------------- | ----------------------------- | ---------------------------------------------- |
-| `shadow-header` | 0 1 px 4 px, 25 % svart       | Header                                         |
-| `shadow-raised` | 8 px 8 px 4 px, 25 % svart    | Pilleknapper som skal løfte seg, som «si fra!» |
-| `shadow-panel`  | −16 px 16 px 4 px, 25 % svart | Menypanelet                                    |
+| Klasse              | Mål                           | Brukes til                                     |
+| ------------------- | ----------------------------- | ---------------------------------------------- |
+| `shadow-header`     | 0 1 px 4 px, 25 % svart       | Header                                         |
+| `shadow-raised`     | 8 px 8 px 4 px, 25 % svart    | Pilleknapper som skal løfte seg, som «si fra!» |
+| `shadow-panel`      | −16 px 16 px 4 px, 25 % svart | Menypanelet                                    |
+| `shadow-card`       | 8 px 8 px 8 px, 53 % svart    | Arrangementskort                               |
+| `shadow-card-soft`  | 8 px 8 px 8 px, 25 % svart    | Nyhetsbilde og Mona Lisa                       |
+| `shadow-strip`      | 4 px opp og ned, 25 % svart   | Sponsorstripa under toppbildet                 |
+| `shadow-strip-soft` | 9 px 3 px 4 px, 25 % svart    | Det nederste «SEND INN»-båndet                 |
+| `shadow-pink`       | 8 px 8 px 8 px, rosa 500      | Det øverste «SEND INN»-båndet                  |
+
+`rounded-frame` (50 px) brukes bare på Mona Lisa-rammen.
+
+## Forsiden
+
+Rekkefølgen er satt av Figma: toppbilde, sponsorstripe, arrangementer, nyheter og Overhørt.
+
+- Bakgrunnen med rutenett er `graph-paper` i `apps/web/src/styles.css`: røde linjer hver 72. px.
+- Arrangementer: fem kort. De kommende vises først, med det som er lengst fram i tid først, og så de siste som har vært (`pickLandingEvents`).
+- Nyheter: Figma har blå 500 bak, men hvit tekst på 20 px gir bare 3,4:1 der. Seksjonen bruker derfor `primary` (blå 600, 4,9:1).
+- Overhørt: sitatene vipper 5 px (`animate-bob-*`, fra Figma), «SEND INN»-båndet glir (`animate-marquee`), og Mona Lisas pupiller følger musa. Alt står stille med `prefers-reduced-motion`.
+- På forsiden blir logoen i header en pil til toppen så snart man har bladd.
+- Feiler API-et, viser seksjonen en kort melding, og resten av siden virker.
 
 ## Bevegelse
 
@@ -115,13 +133,15 @@ Komponentene i `packages/ui` er shadcn på Base UI. De arver fargene og hjørnen
 
 Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i `apps/web/src/lib/navigation.ts`, så header og meny endres ett sted.
 
-| Komponent         | Til                                                                             | Ikke til                   |
-| ----------------- | ------------------------------------------------------------------------------- | -------------------------- |
-| `SiteHeader`      | Blå toppstripe med logo, tre lenker (skjult under `lg`), meny og innlogging     | Sidespesifikke knapper     |
-| `SiteMenu`        | Panelet fra høyre med alle seksjoner og «Om Leonardo», med Vitruvius-mannen bak | Undermenyer på enkeltsider |
-| `SiteFooter`      | «Har du opplevd noe ugreit?», «si fra!», samarbeidspartnere og ordmerket        | Kontaktinfo per side       |
-| `PagePlaceholder` | Tittel og «kommer snart» på sider som ikke er bygget                            | Ferdige sider              |
-| `NotFound`        | 404-siden                                                                       | Feil fra API-et            |
+| Komponent               | Til                                                                             | Ikke til                          |
+| ----------------------- | ------------------------------------------------------------------------------- | --------------------------------- |
+| `SiteHeader`            | Blå toppstripe med logo, tre lenker (skjult under `lg`), meny og innlogging     | Sidespesifikke knapper            |
+| `SiteMenu`              | Panelet fra høyre med alle seksjoner og «Om Leonardo», med Vitruvius-mannen bak | Undermenyer på enkeltsider        |
+| `SiteFooter`            | «Har du opplevd noe ugreit?», «si fra!», samarbeidspartnere og ordmerket        | Kontaktinfo per side              |
+| `PagePlaceholder`       | Tittel og «kommer snart» på sider som ikke er bygget                            | Ferdige sider                     |
+| `NotFound`              | 404-siden                                                                       | Feil fra API-et                   |
+| `LogoMark`, `LogoArrow` | Logoen som SVG i `currentColor`, og som pil der L-en dyttes ved hover           | Bilder av logoen i full størrelse |
+| `SectionHeading`        | Klikkbar seksjonstittel med `text-display`                                      | Sidetitler                        |
 
 Bilder fra Figma ligger i `apps/web/public/figma` og brukes med faste `width` og `height`, så siden ikke hopper når de lastes. Ikoner er Lucide (`lucide-react`), som i Figma.
 
