@@ -15,6 +15,5 @@ services:
             - leonardo-hovedside-redis
     leonardo-hovedside-redis:
         container_name: leonardo-hovedside-redis
-        image: redis:alpine
-        pull_policy: always
+        image: redis:7.4-alpine
         restart: unless-stopped
