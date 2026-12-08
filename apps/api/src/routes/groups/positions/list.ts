@@ -63,7 +63,7 @@ export const listPositionsRoute = route().get(
                     orderBy: { createdAt: "asc" },
                 },
             },
-            orderBy: { name: "asc" },
+            orderBy: { sortOrder: "asc", name: "asc" },
         });
 
         return c.json(
@@ -72,6 +72,8 @@ export const listPositionsRoute = route().get(
                 groupSlug: position.groupSlug,
                 name: position.name,
                 description: position.description,
+                contactEmail: position.contactEmail,
+                sortOrder: position.sortOrder,
                 permissions: position.permissions,
                 scope: position.scope,
                 globalPermissions: position.globalPermissions,

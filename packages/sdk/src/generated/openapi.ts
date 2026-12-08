@@ -2113,6 +2113,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/groups/{groupSlug}/positions/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a group's positions publicly
+         * @description The verv of a public group in their set order, with the holders' names and pictures and the verv's shared e-mail. Permissions are left out. Used for the board page, so it needs no login. A private group answers 403.
+         */
+        get: operations["listPublicGroupPositions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/groups/{groupSlug}/positions": {
         parameters: {
             query?: never;
@@ -5567,6 +5587,20 @@ export interface components {
                 image: string | null;
             };
         }[];
+        PublicGroupPosition: {
+            /** @description Position ID */
+            id: string;
+            /** @description Position name */
+            name: string;
+            description: string | null;
+            contactEmail: string | null;
+            /** @description Names and pictures only, nothing else */
+            holders: {
+                name: string | null;
+                image: string | null;
+            }[];
+        };
+        PublicGroupPositionList: components["schemas"]["PublicGroupPosition"][];
         GroupPositionHolder: {
             /** @description Holder's user ID */
             userId: string;
@@ -5583,6 +5617,8 @@ export interface components {
             /** @description Position name */
             name: string;
             description: string | null;
+            contactEmail: string | null;
+            sortOrder: number;
             permissions: string[];
             /** @enum {string} */
             scope: "group" | "global";
@@ -5598,6 +5634,16 @@ export interface components {
             name: string;
             /** @description Optional description of the position */
             description?: string;
+            /**
+             * Format: email
+             * @description Shared address for whoever holds the verv, shown publicly on the board page
+             */
+            contactEmail?: string;
+            /**
+             * @description Place in lists, lowest first. Ties are sorted by name
+             * @default 0
+             */
+            sortOrder: number;
             /** @description Permissions granted to holders of this position. Must be valid permission names from the registry. */
             permissions: string[];
             /**
@@ -5615,6 +5661,8 @@ export interface components {
         UpdateGroupPosition: {
             name?: string;
             description?: string | null;
+            contactEmail?: string | null;
+            sortOrder?: number;
             /** @description Permissions granted to holders of this position. Must be valid permission names from the registry. */
             permissions?: string[];
             /** @enum {string} */
@@ -12803,6 +12851,42 @@ export interface operations {
                 };
             };
             /** @description Not Found - No pending request */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicGroupPositions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Positions with their holders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicGroupPositionList"];
+                };
+            };
+            /** @description Forbidden - The group is private */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found - Group not found */
             404: {
                 headers: {
                     [name: string]: unknown;

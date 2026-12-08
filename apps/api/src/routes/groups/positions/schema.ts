@@ -52,6 +52,14 @@ export const createPositionSchema = Schema(
                 .max(1000)
                 .optional()
                 .meta({ description: "Optional description of the position" }),
+            contactEmail: z.email().max(320).optional().meta({
+                description:
+                    "Shared address for whoever holds the verv, shown publicly on the board page",
+            }),
+            sortOrder: z.number().int().min(0).max(1000).default(0).meta({
+                description:
+                    "Place in lists, lowest first. Ties are sorted by name",
+            }),
             permissions: permissionListSchema,
             scope: z.enum(["group", "global"]).default("group").meta({
                 description:
@@ -90,6 +98,8 @@ export const updatePositionSchema = Schema(
     z.object({
         name: z.string().min(1).max(128).optional(),
         description: z.string().max(1000).nullable().optional(),
+        contactEmail: z.email().max(320).nullable().optional(),
+        sortOrder: z.number().int().min(0).max(1000).optional(),
         permissions: permissionListSchema.optional(),
         scope: z.enum(["group", "global"]).optional(),
         globalPermissions: permissionListSchema.optional().meta({
@@ -160,6 +170,8 @@ export const positionSchema = Schema(
         groupSlug: z.string().meta({ description: "Group slug" }),
         name: z.string().meta({ description: "Position name" }),
         description: z.string().nullable(),
+        contactEmail: z.string().nullable(),
+        sortOrder: z.number().int(),
         permissions: z.array(z.string()),
         scope: z.enum(["group", "global"]),
         globalPermissions: z.array(z.string()),
@@ -175,6 +187,29 @@ export const positionSchema = Schema(
 export const positionListSchema = Schema(
     "GroupPositionList",
     z.array(positionSchema),
+);
+
+export const publicPositionSchema = Schema(
+    "PublicGroupPosition",
+    z.object({
+        id: z.string().meta({ description: "Position ID" }),
+        name: z.string().meta({ description: "Position name" }),
+        description: z.string().nullable(),
+        contactEmail: z.string().nullable(),
+        holders: z
+            .array(
+                z.object({
+                    name: z.string().nullable(),
+                    image: z.string().nullable(),
+                }),
+            )
+            .meta({ description: "Names and pictures only, nothing else" }),
+    }),
+);
+
+export const publicPositionListSchema = Schema(
+    "PublicGroupPositionList",
+    z.array(publicPositionSchema),
 );
 
 export const leaderPermissionsSchema = Schema(

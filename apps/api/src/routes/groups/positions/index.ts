@@ -7,6 +7,7 @@ import {
     updateLeaderPermissionsRoute,
 } from "./leader-permissions";
 import { listPositionsRoute } from "./list";
+import { listPublicPositionsRoute } from "./public-list";
 import {
     getMemberPermissionsRoute,
     updateMemberPermissionsRoute,
@@ -15,6 +16,7 @@ import { unassignPositionRoute } from "./unassign";
 import { updatePositionRoute } from "./update";
 
 export const positionsRoutes = route()
+    .route("/", listPublicPositionsRoute)
     .route("/", listPositionsRoute)
     .route("/", createPositionRoute)
     .route("/", updatePositionRoute)

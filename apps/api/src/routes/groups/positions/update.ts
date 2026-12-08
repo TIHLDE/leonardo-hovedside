@@ -130,6 +130,12 @@ export const updatePositionRoute = route().patch(
                 ...(body.description !== undefined && {
                     description: body.description,
                 }),
+                ...(body.contactEmail !== undefined && {
+                    contactEmail: body.contactEmail,
+                }),
+                ...(body.sortOrder !== undefined && {
+                    sortOrder: body.sortOrder,
+                }),
                 ...(body.permissions !== undefined && {
                     permissions: body.permissions,
                 }),

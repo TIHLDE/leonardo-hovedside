@@ -106,16 +106,19 @@ export async function syncBoardPositions({ db }: AppContext) {
     const boardPositions: {
         name: string;
         description: string;
+        contactEmail: string;
         permissions: string[];
     }[] = [
         {
             name: "Leder",
             description: "Il Presidente, leder styret og Leonardo",
+            contactEmail: "ilpresidente@industrielldesign.no",
             permissions: ROLE_ADMIN_PERMISSIONS,
         },
         {
             name: "Nestleder og økonomiansvarlig",
             description: "Il Vice Presidente, styrer økonomien",
+            contactEmail: "ilvicepresidente@industrielldesign.no",
             permissions: [
                 ...ROLE_ADMIN_PERMISSIONS,
                 "events:payments:view",
@@ -130,47 +133,60 @@ export async function syncBoardPositions({ db }: AppContext) {
             name: "Bedriftssjef",
             description:
                 "L'Affari, leder Bedkom og har kontakten med bedrifter",
+            contactEmail: "bedriftskontakt@industrielldesign.no",
             permissions: ["company-contact:view", "company-contact:manage"],
         },
         {
             name: "Arrangementssjef",
             description:
                 "Il Evento Guida, leder Arrkom og kan refundere arrangementsbetalinger",
+            contactEmail: "arrangement@industrielldesign.no",
             permissions: ["events:payments:view", "events:payments:refund"],
         },
         {
             name: "Hussjef",
             description: "Il Vernissageur, festsjef og leder Festkom",
+            contactEmail: "hussjef@industrielldesign.no",
             permissions: [],
         },
         {
             name: "Mediesjef",
             description: "Responsabile Publicitario, leder Medda",
+            contactEmail: "markedsforing@industrielldesign.no",
             permissions: [],
         },
         {
             name: "Redaktør",
             description: "Dirrettore Artistico, leder Redda og TheSign",
+            contactEmail: "thesign@industrielldesign.no",
             permissions: [],
         },
         {
             name: "Websjef",
             description:
                 "Il direttore technologico, leder Webba, full systemtilgang (root)",
+            contactEmail: "websjef@industrielldesign.no",
             permissions: ["root"],
         },
         {
             name: "Faddersjef",
             description: "Il Prima, leder Fadderkom",
+            contactEmail: "faddersjef@industrielldesign.no",
             permissions: [],
         },
     ];
 
-    for (const position of boardPositions) {
+    for (const [sortOrder, position] of boardPositions.entries()) {
         const existing = await db.query.groupPosition.findFirst({
             where: { groupSlug: BOARD_GROUP_SLUG, name: position.name },
         });
         if (existing) {
+            if (!existing.contactEmail) {
+                await db
+                    .update(schema.groupPosition)
+                    .set({ contactEmail: position.contactEmail, sortOrder })
+                    .where(eq(schema.groupPosition.id, existing.id));
+            }
             const current = new Set(existing.permissions ?? []);
             const missing = position.permissions.filter((p) => !current.has(p));
             if (missing.length > 0) {
@@ -191,6 +207,8 @@ export async function syncBoardPositions({ db }: AppContext) {
             groupSlug: BOARD_GROUP_SLUG,
             name: position.name,
             description: position.description,
+            contactEmail: position.contactEmail,
+            sortOrder,
             permissions: position.permissions,
             scope: "global",
         });
