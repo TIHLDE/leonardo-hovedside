@@ -1,5 +1,6 @@
 import { AuthUser } from "@leonardo/auth";
 import type { AppContext } from "~/lib/ctx";
+import { HTTPAppException } from "~/lib/errors";
 
 export function getBearerTokenFromHeader(authHeader: string | undefined) {
     if (authHeader == null) return undefined;
@@ -30,6 +31,11 @@ export function userFromClaims(sub: string, payload: Record<string, unknown>) {
     } as unknown as AuthUser;
 }
 
+function isBanned(row: { banned: boolean | null; banExpires: Date | null }) {
+    if (!row.banned) return false;
+    return !row.banExpires || row.banExpires > new Date();
+}
+
 export async function userFromToken(
     ctx: AppContext,
     sub: string,
@@ -38,9 +44,10 @@ export async function userFromToken(
     const user = userFromClaims(sub, payload);
     const row = await ctx.db.query.user.findFirst({
         where: { id: sub },
-        columns: { approvalStatus: true },
+        columns: { approvalStatus: true, banned: true, banExpires: true },
     });
     if (!row) return user;
+    if (isBanned(row)) throw HTTPAppException.Unauthorized();
     return {
         ...user,
         approvalStatus: row.approvalStatus,

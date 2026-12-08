@@ -102,6 +102,45 @@ describe("self-registration and approval", () => {
     );
 
     integrationTest(
+        "a signed-in user cannot change their own username",
+        async ({ ctx }) => {
+            await signUp(ctx, {
+                name: "Per Nordmann",
+                email: "per.nordmann@gmail.com",
+                password: "hemmeligpassord",
+            });
+            await ctx.db
+                .update(schema.user)
+                .set({ emailVerified: true })
+                .where(eq(schema.user.email, "per.nordmann@gmail.com"));
+
+            const signIn = await ctx.app.request("/api/auth/sign-in/username", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: "per.nordmann",
+                    password: "hemmeligpassord",
+                }),
+            });
+            expect(signIn.status).toBe(200);
+            const cookie = signIn.headers
+                .getSetCookie()
+                .map((c) => c.split(";")[0])
+                .join("; ");
+
+            const res = await ctx.app.request("/api/auth/update-user", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", cookie },
+                body: JSON.stringify({ username: "olanord" }),
+            });
+
+            expect(res.status).toBe(400);
+            const row = await userByEmail(ctx, "per.nordmann@gmail.com");
+            expect(row?.username).toBe("per.nordmann");
+        },
+    );
+
+    integrationTest(
         "a taken username is rejected, and naming one gets past it",
         async ({ ctx }) => {
             await signUp(ctx, {

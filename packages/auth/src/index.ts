@@ -512,6 +512,16 @@ export function createAuth(options: CreateAuthOptions) {
                     throw new APIError("NOT_FOUND");
                 }
 
+                if (
+                    ctx.path === "/update-user" &&
+                    (ctx.body?.username !== undefined ||
+                        ctx.body?.displayUsername !== undefined)
+                ) {
+                    throw new APIError("BAD_REQUEST", {
+                        message: "Brukernavnet kan ikke endres.",
+                    });
+                }
+
                 if (ctx.path !== "/sign-up/email") return;
 
                 const rawEmail = ctx.body?.email;

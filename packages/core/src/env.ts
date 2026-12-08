@@ -119,7 +119,7 @@ const envSchema = z
         MAIL_PASS: z.string().optional(),
         MAIL_FROM: z.string().default("no-reply@industrielldesign.no"),
         MAIL_ALLOWED_FROM: z.string().default(""),
-        EMAIL_API_KEY: z.string().default("test-email-api-key"),
+        EMAIL_API_KEY: z.string().optional(),
         COMPANY_CONTACT_EMAIL: z
             .string()
             .default("bedriftskontakt@industrielldesign.no"),

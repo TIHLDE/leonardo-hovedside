@@ -42,6 +42,12 @@ export async function createAppContext(): Promise<AppContext> {
     const emailDelivery = createEmailDeliveryService();
     const bucket = await createStorageClient({ db });
 
+    if (env.NODE_ENV === "production" && !env.TURNSTILE_SECRET_KEY) {
+        console.warn(
+            "TURNSTILE_SECRET_KEY is not set: sign-up and password reset run without a captcha.",
+        );
+    }
+
     const auth = createAuth({
         isDevMode: env.NODE_ENV === "development" || env.NODE_ENV === "test",
         secret: env.AUTH_SECRET,
