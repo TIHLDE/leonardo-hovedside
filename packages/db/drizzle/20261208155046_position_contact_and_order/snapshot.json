@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "077fa536-8db8-490f-a47e-c981ea0e6cdf",
+  "prevIds": [
+    "3336a774-a2a9-4bca-8607-0bd5446aceed"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "org_group_position",
+        "contact_email"
+      ],
+      "writes": [
+        "s|col|public.org_group_position.contact_email",
+        "n|col|public.org_group_position.contact_email",
+        "e|col|public.org_group_position.contact_email"
+      ],
+      "reads": [
+        "n|tbl|public.org_group_position",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "org_group_position",
+        "sort_order"
+      ],
+      "writes": [
+        "s|col|public.org_group_position.sort_order",
+        "n|col|public.org_group_position.sort_order",
+        "e|col|public.org_group_position.sort_order"
+      ],
+      "reads": [
+        "n|tbl|public.org_group_position",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "org_group_position",
+        "name": "contact_email",
+        "type": "varchar(320)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "org_group_position",
+        "name": "sort_order",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

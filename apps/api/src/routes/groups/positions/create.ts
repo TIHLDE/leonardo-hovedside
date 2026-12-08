@@ -98,6 +98,8 @@ export const createPositionRoute = route().post(
                 groupSlug,
                 name: body.name,
                 description: body.description,
+                contactEmail: body.contactEmail,
+                sortOrder: body.sortOrder,
                 permissions: body.permissions,
                 scope: body.scope,
                 globalPermissions: body.globalPermissions,

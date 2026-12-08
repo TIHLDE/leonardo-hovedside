@@ -231,6 +231,8 @@ export const groupPosition = pgTable("group_position", {
         }),
     name: varchar("name", { length: 128 }).notNull(),
     description: text("description"),
+    contactEmail: varchar("contact_email", { length: 320 }),
+    sortOrder: integer("sort_order").notNull().default(0),
     permissions: text("permissions").array().notNull().default([]),
     scope: groupPositionScope("scope").notNull().default("group"),
     ...timestamps,
