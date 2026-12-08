@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { components } from "@leonardo/sdk";
-import { NewsHeading } from "#/components/news/news-heading";
+import { PageHeading } from "#/components/site/page-heading";
 import { NewsItem } from "#/components/news/news-item";
 import { LoadMore } from "#/components/site/load-more";
 import { apiGet } from "#/lib/api";
@@ -30,7 +30,7 @@ function NewsPage() {
     const { news } = Route.useLoaderData();
     return (
         <div className="mx-auto w-full max-w-360 px-4 pt-16 pb-30 md:px-18 md:pt-19">
-            <NewsHeading>Nyheter</NewsHeading>
+            <PageHeading>Nyheter</PageHeading>
             <div className="mt-12 md:mt-18">
                 {news === null ? (
                     <p className="text-muted-foreground">

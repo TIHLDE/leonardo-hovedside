@@ -134,7 +134,7 @@ Figma har listesiden («arragementer»), men kortene er tomme rammer og detaljsi
 
 Figma har listesiden («nyheter») med et tomt toppbilde («(BILDE)») og overskriften «NYHETER» i rosa 500 med skygge i rosa 900, 72 px fra kanten. Selve lista og detaljsiden er ikke tegnet.
 
-- Toppbildet er utelatt til Leonardo har et bilde. Overskriften står øverst (`NewsHeading`).
+- Toppbildet er utelatt til Leonardo har et bilde. Overskriften står øverst (`PageHeading`).
 - Lista viser åtte nyheter om gangen, med bilde til venstre (512 × 361, som på forsiden) og dato, tittel og ingress til høyre. På mobil står bildet over teksten.
 - Detaljsiden har dato, tittel i samme stil som overskriften, bilde, ingress i kursiv og brødtekst som markdown.
 
@@ -146,6 +146,14 @@ Figma har siden («overhørt»): overskrift, Mona Lisa til høyre og sitater på
 - Mona Lisa (`/figma/mona-lisa.webp`, 390 × 582) har `rounded-portrait`, kantlinje og `shadow-card-soft`. På mobil står hun under skjemaet.
 - Sitatene vises tolv om gangen med «Vis flere» (`Quote`, `font-mono`). Forsiden viser de fire nyeste på de faste plassene fra Figma, og ingen når lista er tom.
 - Bare godkjente sitater vises ([ADR-0165](adr/0165-overhort-anonymt-og-godkjent.md)).
+
+## Stillingsannonser og TheSign
+
+Figma har ingen av sidene. De er satt sammen av delene over.
+
+- Stillingsannonser: blå `PageHeading`, ti annonser om gangen med «Vis flere». Bare annonser med frist i dag eller senere vises. Detaljsiden har logo, `FactList`, «Søk på stillingen» og beskrivelsen som markdown. Utløpte annonser får en melding i stedet for knappen.
+- TheSign: forsidene i A4-format (`aspect-210/297`), fire i bredden på store skjermer og to på mobil. Klikk åpner PDF-en i ny fane. Mangler forsiden, står «THESIGN» i rosa ([ADR-0166](adr/0166-thesign-bruker-toddel.md)).
+- Lange ord i sidetitler deles med myk bindestrek der de skal deles, som «Stillings-annonser».
 
 ## Bevegelse
 
@@ -161,23 +169,29 @@ Komponentene i `packages/ui` er shadcn på Base UI. De arver fargene og hjørnen
 
 Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i `apps/web/src/lib/navigation.ts`, så header og meny endres ett sted.
 
-| Komponent               | Til                                                                             | Ikke til                          |
-| ----------------------- | ------------------------------------------------------------------------------- | --------------------------------- |
-| `SiteHeader`            | Blå toppstripe med logo, tre lenker (skjult under `lg`), meny og innlogging     | Sidespesifikke knapper            |
-| `SiteMenu`              | Panelet fra høyre med alle seksjoner og «Om Leonardo», med Vitruvius-mannen bak | Undermenyer på enkeltsider        |
-| `SiteFooter`            | «Har du opplevd noe ugreit?», «si fra!», samarbeidspartnere og ordmerket        | Kontaktinfo per side              |
-| `PagePlaceholder`       | Tittel og «kommer snart» på sider som ikke er bygget                            | Ferdige sider                     |
-| `NotFound`              | 404-siden                                                                       | Feil fra API-et                   |
-| `LogoMark`, `LogoArrow` | Logoen som SVG i `currentColor`, og som pil der L-en dyttes ved hover           | Bilder av logoen i full størrelse |
-| `SectionHeading`        | Klikkbar seksjonstittel med `text-display`                                      | Sidetitler                        |
-| `EventCard`             | Arrangementskort med bilde, tittel og dato, lenker til detaljsiden              | Nyheter                           |
-| `EventGrid`             | Kort i én, to eller tre kolonner                                                | Den sidelengse lista på forsiden  |
-| `PageBanner`            | Blått toppfelt med sidetittel på listesider                                     | Forsiden                          |
-| `RegistrationInfo`      | Påmeldingsstatus og knapp på detaljsiden                                        | Selve påmeldingen                 |
-| `NewsItem`              | Én nyhet i lista, lenker til nyheten                                            | Nyheten på forsiden (blå flate)   |
-| `NewsHeading`           | Rosa sidetittel med skygge, som «NYHETER» i Figma                               | Seksjonstitler på forsiden        |
-| `LoadMore`              | «Vis flere»-knapp under lister, med feilmelding                                 | Sidenummer                        |
-| `BackLink`              | «← Alle …»-lenke øverst på detaljsider                                          | Hovedmenyen                       |
+| Komponent               | Til                                                                                    | Ikke til                             |
+| ----------------------- | -------------------------------------------------------------------------------------- | ------------------------------------ |
+| `SiteHeader`            | Blå toppstripe med logo, tre lenker (skjult under `lg`), meny og innlogging            | Sidespesifikke knapper               |
+| `SiteMenu`              | Panelet fra høyre med alle seksjoner og «Om Leonardo», med Vitruvius-mannen bak        | Undermenyer på enkeltsider           |
+| `SiteFooter`            | «Har du opplevd noe ugreit?», «si fra!», samarbeidspartnere og ordmerket               | Kontaktinfo per side                 |
+| `PagePlaceholder`       | Tittel og «kommer snart» på sider som ikke er bygget                                   | Ferdige sider                        |
+| `NotFound`              | 404-siden                                                                              | Feil fra API-et                      |
+| `LogoMark`, `LogoArrow` | Logoen som SVG i `currentColor`, og som pil der L-en dyttes ved hover                  | Bilder av logoen i full størrelse    |
+| `SectionHeading`        | Klikkbar seksjonstittel med `text-display`                                             | Sidetitler                           |
+| `EventCard`             | Arrangementskort med bilde, tittel og dato, lenker til detaljsiden                     | Nyheter                              |
+| `EventGrid`             | Kort i én, to eller tre kolonner                                                       | Den sidelengse lista på forsiden     |
+| `PageBanner`            | Blått toppfelt med sidetittel på listesider                                            | Forsiden                             |
+| `RegistrationInfo`      | Påmeldingsstatus og knapp på detaljsiden                                               | Selve påmeldingen                    |
+| `NewsItem`              | Én nyhet i lista, lenker til nyheten                                                   | Nyheten på forsiden (blå flate)      |
+| `PageHeading`           | Sidetittel med `text-display` og skygge: rosa (som «NYHETER» i Figma), blå eller blekk | Seksjonstitler på forsiden           |
+| `FactList`              | Fakta på detaljsider: etikett i versaler til venstre, verdi til høyre                  | Lange tekster                        |
+| `ctaClass`              | Blå pilleknapp med skygge for hovedhandlingen på en side                               | Flere knapper ved siden av hverandre |
+| `Quote`                 | Ett Overhørt-sitat i `font-mono`, med hvem som sa det                                  | Vanlig brødtekst                     |
+| `SubmitForm`            | Skjemaet for å sende inn et sitat                                                      | Andre skjemaer                       |
+| `JobItem`               | Én stillingsannonse i lista, med logo, type, sted, trinn og frist                      | Arrangementer                        |
+| `CompanyLogo`           | Bedriftslogo på hvit flate, eller forbokstaven når logo mangler                        | Profilbilder                         |
+| `LoadMore`              | «Vis flere»-knapp under lister, med feilmelding                                        | Sidenummer                           |
+| `BackLink`              | «← Alle …»-lenke øverst på detaljsider                                                 | Hovedmenyen                          |
 
 Bilder fra Figma ligger i `apps/web/public/figma` og brukes med faste `width` og `height`, så siden ikke hopper når de lastes. Ikoner er Lucide (`lucide-react`), som i Figma.
 

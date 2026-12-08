@@ -1,5 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { emptyRegistry, MarkdownView } from "@leonardo/ui/complex/markdown";
+import { FactList } from "#/components/site/fact-list";
+import { PageHeading } from "#/components/site/page-heading";
 import { BackLink } from "#/components/site/back-link";
 import { RegistrationInfo } from "#/components/events/registration-info";
 import { ApiError, apiGet } from "#/lib/api";
@@ -76,21 +78,8 @@ function EventPage() {
                     ) : null}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-8">
-                    <h1 className="text-4xl wrap-break-word text-leo-blue-500 md:text-6xl">
-                        <span className="text-display display-shadow-leo-blue-700">
-                            {event.title}
-                        </span>
-                    </h1>
-                    <dl className="flex flex-col gap-3 text-lg">
-                        {details.map((row) => (
-                            <div key={row.label} className="flex gap-6">
-                                <dt className="w-32 shrink-0 font-bold tracking-nav uppercase">
-                                    {row.label}
-                                </dt>
-                                <dd>{row.value}</dd>
-                            </div>
-                        ))}
-                    </dl>
+                    <PageHeading tone="blue">{event.title}</PageHeading>
+                    <FactList facts={details} />
                     <RegistrationInfo state={registrationState(event)} />
                     {event.description.trim() ? (
                         <MarkdownView
@@ -108,11 +97,7 @@ function EventPage() {
 function EventNotFound() {
     return (
         <section className="mx-auto w-full max-w-324 px-4 py-24 md:px-18">
-            <h1 className="text-4xl text-highlight md:text-6xl">
-                <span className="text-display display-shadow-leo-pink-900">
-                    Fant ikke arrangementet
-                </span>
-            </h1>
+            <PageHeading>Fant ikke arrangementet</PageHeading>
             <p className="mt-6 text-muted-foreground">
                 Det kan være slettet, eller bare for medlemmer. Er du medlem,
                 logg inn og prøv igjen.
