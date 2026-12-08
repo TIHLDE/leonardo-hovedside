@@ -11,19 +11,14 @@ describe("Registration Resolver", () => {
             async ({ ctx }) => {
                 await ctx.utils.setupEventCategories();
 
-                // Create test event with capacity for 10 users
                 const event = await ctx.utils.createTestEvent({ capacity: 10 });
 
-                // Create test user
                 const user = await ctx.utils.createTestUser();
 
-                // Create pending registration
                 await ctx.utils.createPendingRegistration(event.id, user.id);
 
-                // Run resolver
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Check registration was resolved to 'registered' status
                 const registration =
                     await ctx.db.query.eventRegistration.findFirst({
                         where: { eventId: event.id, userId: user.id },
@@ -40,10 +35,8 @@ describe("Registration Resolver", () => {
             async ({ ctx }) => {
                 await ctx.utils.setupEventCategories();
 
-                // Create test event with capacity for 1 user
                 const event = await ctx.utils.createTestEvent({ capacity: 1 });
 
-                // Create two test users
                 const user1 = await ctx.utils.createTestUser();
                 const user2Data = await ctx.auth.api.createUser({
                     body: {
@@ -54,25 +47,19 @@ describe("Registration Resolver", () => {
                 });
                 const user2 = user2Data.user;
 
-                // Create first registration (will get the spot)
                 await ctx.utils.createPendingRegistration(event.id, user1.id);
 
-                // Wait a moment to ensure different timestamp
                 await delay(10);
 
-                // Create second registration (should be waitlisted)
                 await ctx.utils.createPendingRegistration(event.id, user2.id);
 
-                // Run resolver
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Check first user got the spot
                 const reg1 = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user1.id },
                 });
                 expect(reg1?.status).toBe("registered");
 
-                // Check second user was waitlisted
                 const reg2 = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user2.id },
                 });
@@ -87,12 +74,10 @@ describe("Registration Resolver", () => {
             async ({ ctx }) => {
                 await ctx.utils.setupEventCategories();
 
-                // Create unlimited event
                 const event = await ctx.utils.createTestEvent({
                     capacity: null,
                 });
 
-                // Create 100 test users and pending registrations
                 const start = Date.now();
                 const users: Array<Promise<void>> = [];
 
@@ -121,10 +106,8 @@ describe("Registration Resolver", () => {
                     `Created 100 users and registrations in ${end - start}ms`,
                 );
 
-                // Run resolver
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Check all users are registered
                 const registrations =
                     await ctx.db.query.eventRegistration.findMany({
                         where: { eventId: event.id },
@@ -147,20 +130,16 @@ describe("Registration Resolver", () => {
                 await ctx.utils.setupEventCategories();
                 await ctx.utils.setupGroups();
 
-                // Create event with capacity of 1
                 const event = await ctx.utils.createTestEvent({ capacity: 1 });
 
-                // Create priority pool requiring membership in "index" group
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
                     groupSlug: "index",
                     classYear: null,
                 });
 
-                // Create non-prioritized user
                 const nonPrioritizedUser = await ctx.utils.createTestUser();
 
-                // Create prioritized user (member of index group)
                 const prioritizedUserData = await ctx.auth.api.createUser({
                     body: {
                         email: "prioritized@test.com",
@@ -170,23 +149,19 @@ describe("Registration Resolver", () => {
                 });
                 const prioritizedUser = prioritizedUserData.user;
 
-                // Add prioritized user to index group
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: prioritizedUser.id,
                     groupSlug: "index",
                     role: "member",
                 });
 
-                // Register non-prioritized user first (gets the spot)
                 await ctx.utils.createPendingRegistration(
                     event.id,
                     nonPrioritizedUser.id,
                 );
 
-                // Run resolver
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Verify non-prioritized user has the spot
                 const nonPriorityReg1 =
                     await ctx.db.query.eventRegistration.findFirst({
                         where: {
@@ -196,19 +171,15 @@ describe("Registration Resolver", () => {
                     });
                 expect(nonPriorityReg1?.status).toBe("registered");
 
-                // Wait a moment
                 await delay(10);
 
-                // Now prioritized user registers (should swap)
                 await ctx.utils.createPendingRegistration(
                     event.id,
                     prioritizedUser.id,
                 );
 
-                // Run resolver again
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Check prioritized user got the spot
                 const priorityReg =
                     await ctx.db.query.eventRegistration.findFirst({
                         where: {
@@ -218,7 +189,6 @@ describe("Registration Resolver", () => {
                     });
                 expect(priorityReg?.status).toBe("registered");
 
-                // Check non-prioritized user was moved to waitlist
                 const nonPriorityReg2 =
                     await ctx.db.query.eventRegistration.findFirst({
                         where: {
@@ -239,15 +209,12 @@ describe("Registration Resolver", () => {
 
                 const event = await ctx.utils.createTestEvent({ capacity: 1 });
 
-                // Pool requiring BOTH the study programme AND 1. klasse
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
                     groupSlug: "dataingenir",
                     classYear: 1,
                 });
 
-                // On the right study, but no cohort at all — so no class
-                // level, so the second criterion cannot be satisfied.
                 const partialUser = await ctx.utils.createTestUser();
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: partialUser.id,
@@ -255,7 +222,6 @@ describe("Registration Resolver", () => {
                     role: "member",
                 });
 
-                // Create non-prioritized user who registers first
                 const firstUserData = await ctx.auth.api.createUser({
                     body: {
                         email: "first@test.com",
@@ -270,10 +236,8 @@ describe("Registration Resolver", () => {
 
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Wait
                 await delay(10);
 
-                // Partial user tries to register (should NOT swap)
                 await ctx.utils.createPendingRegistration(
                     event.id,
                     partialUser.id,
@@ -281,7 +245,6 @@ describe("Registration Resolver", () => {
 
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Partial user should be waitlisted (not prioritized)
                 const partialReg =
                     await ctx.db.query.eventRegistration.findFirst({
                         where: { eventId: event.id, userId: partialUser.id },
@@ -300,13 +263,12 @@ describe("Registration Resolver", () => {
 
                 const now = Date.now();
                 const event = await ctx.utils.createTestEvent({
-                    registrationStart: new Date(now - 2 * 60 * 60 * 1000), // 2 hours ago
+                    registrationStart: new Date(now - 2 * 60 * 60 * 1000),
                     enforcesPreviousStrikes: true,
                 });
 
                 const user = await ctx.utils.createTestUser();
 
-                // Give user 1 strike
                 await ctx.db.insert(schema.eventStrike).values({
                     eventId: event.id,
                     userId: user.id,
@@ -314,13 +276,10 @@ describe("Registration Resolver", () => {
                     reason: "Test strike",
                 });
 
-                // Create pending registration
                 await ctx.utils.createPendingRegistration(event.id, user.id);
 
-                // Run resolver
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // User should be cancelled (blocked due to strike restriction)
                 const reg = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user.id },
                 });
@@ -336,13 +295,12 @@ describe("Registration Resolver", () => {
 
                 const now = Date.now();
                 const event = await ctx.utils.createTestEvent({
-                    registrationStart: new Date(now - 4 * 60 * 60 * 1000), // 4 hours ago
+                    registrationStart: new Date(now - 4 * 60 * 60 * 1000),
                     enforcesPreviousStrikes: true,
                 });
 
                 const user = await ctx.utils.createTestUser();
 
-                // Give user 1 strike
                 await ctx.db.insert(schema.eventStrike).values({
                     eventId: event.id,
                     userId: user.id,
@@ -353,7 +311,6 @@ describe("Registration Resolver", () => {
                 await ctx.utils.createPendingRegistration(event.id, user.id);
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // User should be allowed (4 hours > 3 hours)
                 const reg = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user.id },
                 });
@@ -372,18 +329,15 @@ describe("Registration Resolver", () => {
                 const event = await ctx.utils.createTestEvent({
                     capacity: 1,
                     enforcesPreviousStrikes: true,
-                    // Make registration start 13 hours ago so 3-strike timing passes
                     registrationStart: new Date(now - 13 * 60 * 60 * 1000),
                 });
 
-                // Create priority pool
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
                     groupSlug: "index",
                     classYear: null,
                 });
 
-                // Non-prioritized user gets the spot
                 const firstUser = await ctx.utils.createTestUser();
                 await ctx.utils.createPendingRegistration(
                     event.id,
@@ -391,7 +345,6 @@ describe("Registration Resolver", () => {
                 );
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // User with 3 strikes who is in priority pool
                 const strikedUserData = await ctx.auth.api.createUser({
                     body: {
                         email: "striked@test.com",
@@ -417,7 +370,6 @@ describe("Registration Resolver", () => {
                 );
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Striked user should NOT swap (despite being in priority pool)
                 const strikedReg =
                     await ctx.db.query.eventRegistration.findFirst({
                         where: {
@@ -440,14 +392,12 @@ describe("Registration Resolver", () => {
 
                 const event = await ctx.utils.createTestEvent({ capacity: 1 });
 
-                // Create priority pool
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
                     groupSlug: "index",
                     classYear: null,
                 });
 
-                // User 1: prioritized, gets the spot
                 const user1Data = await ctx.auth.api.createUser({
                     body: {
                         email: "user1@test.com",
@@ -468,7 +418,6 @@ describe("Registration Resolver", () => {
 
                 await delay(10);
 
-                // User 2: non-prioritized, waitlisted
                 const user2Data = await ctx.auth.api.createUser({
                     body: {
                         email: "user2@test.com",
@@ -484,7 +433,6 @@ describe("Registration Resolver", () => {
 
                 await delay(10);
 
-                // User 3: prioritized, waitlisted
                 const user3Data = await ctx.auth.api.createUser({
                     body: {
                         email: "user3@test.com",
@@ -505,7 +453,6 @@ describe("Registration Resolver", () => {
 
                 await delay(10);
 
-                // User 4: non-prioritized, waitlisted
                 const user4Data = await ctx.auth.api.createUser({
                     body: {
                         email: "user4@test.com",
@@ -519,7 +466,6 @@ describe("Registration Resolver", () => {
                 );
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Check positions: prioritized users should be ahead
                 const reg2 = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user2Data.user.id },
                 });
@@ -530,9 +476,9 @@ describe("Registration Resolver", () => {
                     where: { eventId: event.id, userId: user4Data.user.id },
                 });
 
-                expect(reg3?.waitlistPosition).toBe(1); // Prioritized user first
-                expect(reg2?.waitlistPosition).toBe(2); // Non-prioritized second
-                expect(reg4?.waitlistPosition).toBe(3); // Non-prioritized third
+                expect(reg3?.waitlistPosition).toBe(1);
+                expect(reg2?.waitlistPosition).toBe(2);
+                expect(reg4?.waitlistPosition).toBe(3);
             },
             500_000,
         );
@@ -546,10 +492,8 @@ describe("Registration Resolver", () => {
 
                 const event = await ctx.utils.createTestEvent();
 
-                // Run resolver with no pending registrations
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // Should complete without error
                 const registrations =
                     await ctx.db.query.eventRegistration.findMany({
                         where: { eventId: event.id },

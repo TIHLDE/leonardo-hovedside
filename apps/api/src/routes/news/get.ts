@@ -27,13 +27,6 @@ export const getRoute = route().get(
         const ctx = c.get("ctx");
         const { db } = ctx;
 
-        /**
-         * Parsed here rather than with `validator("param", ...)` because this
-         * route is public and reached by old Lepton links. A caller asking for
-         * an article that cannot exist is asking for one that is not here —
-         * 404, the same answer a well-formed UUID with no row gets. A 400 would
-         * make the website's error boundary treat a dead link as a bug.
-         */
         const params = newsIdParamSchema.safeParse(c.req.param());
         if (!params.success) {
             throw new HTTPException(404, {
@@ -70,9 +63,6 @@ export const getRoute = route().get(
             });
         }
 
-        // An archived article was taken off the website on purpose, so to
-        // anyone without the news permissions it is simply not there — the
-        // same answer a deleted one gives, and one that leaks nothing.
         if (
             newsArticle.archivedAt &&
             !(await canSeeArchivedNews(ctx, c.get("user")?.id))

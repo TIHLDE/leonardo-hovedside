@@ -4,14 +4,11 @@ import seedAllergies from "~/db/seed/user";
 import { integrationTest } from "~/test/config/integration";
 
 describe("user endpoints", () => {
-    // ===== GET /api/user/allergy (List Allergies) =====
-
     integrationTest(
         "successfully retrieves all allergies",
         async ({ ctx }) => {
             const { db } = ctx;
 
-            // Egne slugs, så testen ikke kolliderer med katalogen i seeden.
             await db
                 .insert(schema.allergy)
                 .values([
@@ -59,8 +56,6 @@ describe("user endpoints", () => {
 
             expect(response.status).toBe(200);
 
-            // Prod hadde bare Lepton-fritekst, så nedtrekkslista sto med to
-            // valg uten denne katalogen.
             const json = await response.json();
             expect(json.map((a) => a.slug)).toEqual(
                 expect.arrayContaining([
@@ -80,15 +75,11 @@ describe("user endpoints", () => {
                     "lupin",
                 ]),
             );
-            // Mattilsynets eksempler er det som gjør at folk kjenner igjen
-            // sitt eget, så de skal faktisk følge med.
             const fish = json.find((a) => a.slug === "fish");
             expect(fish?.description).toContain("worcestersaus");
         },
         500_000,
     );
-
-    // ===== GET /api/user/me/settings (Get Settings) =====
 
     integrationTest(
         "successfully retrieves settings for onboarded user",
@@ -97,7 +88,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create test allergies
             await db
                 .insert(schema.allergy)
                 .values([
@@ -109,7 +99,6 @@ describe("user endpoints", () => {
                 ])
                 .onConflictDoNothing();
 
-            // Create user settings
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "male",
@@ -123,7 +112,6 @@ describe("user endpoints", () => {
                 imageUrl: "https://example.com/image.jpg",
             });
 
-            // Add allergy
             await db.insert(schema.userAllergy).values({
                 userId: user.id,
                 allergySlug: "lactose",
@@ -187,7 +175,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create user settings with isOnboarded = false
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "female",
@@ -207,8 +194,6 @@ describe("user endpoints", () => {
         500_000,
     );
 
-    // ===== POST /api/user/me/settings (Onboarding) =====
-
     integrationTest(
         "successfully creates settings with valid data",
         async ({ ctx }) => {
@@ -216,7 +201,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create test allergies
             await db
                 .insert(schema.allergy)
                 .values([
@@ -255,7 +239,6 @@ describe("user endpoints", () => {
             expect(json.linkedinUrl).toBe("https://linkedin.com/in/newuser");
             expect(json.imageUrl).toBe("https://example.com/avatar.jpg");
 
-            // Verify isOnboarded is set to true in database
             const settings = await db.query.userSettings.findFirst({
                 where: { userId: user.id },
             });
@@ -299,7 +282,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create existing settings
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "male",
@@ -357,10 +339,8 @@ describe("user endpoints", () => {
 
             const response = await client.api.user.me.settings.$post({
                 json: {
-                    // Missing required fields
                     gender: "male",
                     allowsPhotosByDefault: true,
-                    // missing acceptsEventRules
                     receiveMailCommunication: true,
                     allergies: [],
                 } as any,
@@ -422,7 +402,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create test allergies
             await db
                 .insert(schema.allergy)
                 .values([
@@ -451,7 +430,6 @@ describe("user endpoints", () => {
 
             expect(response.status).toBe(201);
 
-            // Verify allergies in database
             const userAllergies = await db.query.userAllergy.findMany({
                 where: { userId: user.id },
             });
@@ -464,8 +442,6 @@ describe("user endpoints", () => {
         500_000,
     );
 
-    // ===== PATCH /api/user/me/settings (Update Settings) =====
-
     integrationTest(
         "successfully updates settings with partial data",
         async ({ ctx }) => {
@@ -473,7 +449,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create existing settings
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "male",
@@ -495,7 +470,6 @@ describe("user endpoints", () => {
             const json = await response.json();
             expect(json.gender).toBe("female");
             expect(json.bioDescription).toBe("Updated bio");
-            // Other fields should remain unchanged
             expect(json.allowsPhotosByDefault).toBe(false);
             expect(json.acceptsEventRules).toBe(true);
             expect(json.receiveMailCommunication).toBe(true);
@@ -509,8 +483,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // A member who never onboarded must still be able to accept the
-            // event rules — otherwise they cannot register for anything.
             const response = await client.api.user.me.settings.$patch({
                 json: {
                     acceptsEventRules: true,
@@ -525,7 +497,6 @@ describe("user endpoints", () => {
             const settings = await ctx.db.query.userSettings.findFirst({
                 where: { userId: user.id },
             });
-            // The placeholder row is not a completed onboarding.
             expect(settings?.isOnboarded).toBe(false);
         },
         500_000,
@@ -582,7 +553,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create existing settings
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "male",
@@ -618,7 +588,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create test allergies
             await db
                 .insert(schema.allergy)
                 .values([
@@ -640,7 +609,6 @@ describe("user endpoints", () => {
                 ])
                 .onConflictDoNothing();
 
-            // Create existing settings with lactose allergy
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "male",
@@ -655,7 +623,6 @@ describe("user endpoints", () => {
                 allergySlug: "lactose",
             });
 
-            // Update to gluten and nuts allergies
             const response = await client.api.user.me.settings.$patch({
                 json: {
                     allergies: ["gluten", "nuts"],
@@ -670,7 +637,6 @@ describe("user endpoints", () => {
             );
             expect(json.allergies.length).toBe(2);
 
-            // Verify in database
             const userAllergies = await db.query.userAllergy.findMany({
                 where: { userId: user.id },
             });
@@ -690,7 +656,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create existing settings
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "male",
@@ -718,7 +683,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create existing settings
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "male",
@@ -767,8 +731,6 @@ describe("user endpoints", () => {
                 where: { userId: user.id },
             });
 
-            // Tømt felt lagres som NULL, ikke tom streng — og feltene som ikke
-            // ble sendt med står urørt.
             expect(settings?.githubUrl).toBeNull();
             expect(settings?.linkedinUrl).toBe(
                 "https://linkedin.com/in/testuser",
@@ -804,8 +766,6 @@ describe("user endpoints", () => {
                 where: { userId: user.id },
             });
 
-            // NULL, ikke tom streng: profilen faller da tilbake på bildet fra
-            // Feide, som er hele poenget med å kunne fjerne sitt eget.
             expect(settings?.imageUrl).toBeNull();
         },
         500_000,
@@ -818,7 +778,6 @@ describe("user endpoints", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create test allergies
             await db
                 .insert(schema.allergy)
                 .values([
@@ -830,7 +789,6 @@ describe("user endpoints", () => {
                 ])
                 .onConflictDoNothing();
 
-            // Create existing settings
             await db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "male",
@@ -862,8 +820,6 @@ describe("user endpoints", () => {
         500_000,
     );
 
-    // ===== Allergier: fritekst og bekreftelse =====
-
     integrationTest(
         "stores free-text allergies without adding catalogue rows",
         async ({ ctx }) => {
@@ -886,8 +842,6 @@ describe("user endpoints", () => {
                 "Bringebær",
             ]);
 
-            // Dette er hele poenget med å lagre fritekst på brukeren: katalogen
-            // skal ikke vokse med én rad per svar, slik Lepton-importen gjorde.
             const after = await db.select().from(schema.allergy);
             expect(after.length).toBe(before.length);
         },
@@ -908,8 +862,6 @@ describe("user endpoints", () => {
 
             expect(response.status).toBe(200);
             const json = await response.json();
-            // Duplikatet forsvinner uansett skrivemåte, og mellomrom kollapser
-            // — ellers ville arrangørens opptelling splittet dem i to linjer.
             expect(json.customAllergies).toEqual(["Nøtter", "Sterk mat"]);
         },
         500_000,
@@ -947,9 +899,6 @@ describe("user endpoints", () => {
 
             expect(response.status).toBe(200);
             const json = await response.json();
-            // «Jeg har ingen allergier» er et svar. Uten dette kan ikke en
-            // arrangør skille de allergifrie fra dem som aldri har sett
-            // spørsmålet.
             expect(json.allergiesConfirmedAt).not.toBeNull();
         },
         500_000,
@@ -1005,7 +954,6 @@ describe("user endpoints", () => {
 
             expect(response.status).toBe(200);
 
-            // Arrangøren skal fortsatt se at medlemmet ikke har svart selv.
             const settings = await db.query.userSettings.findFirst({
                 where: { userId: member.id },
             });
@@ -1035,8 +983,6 @@ describe("user endpoints", () => {
             const allSlugs = (await all.json()).map((a) => a.slug);
             const curatedSlugs = (await curated.json()).map((a) => a.slug);
 
-            // Fritekstraden er med i hele katalogen, men ikke i lista et
-            // medlem velger fra — det er hele grunnen til flagget.
             expect(allSlugs).toContain("reagerer-pa-alt");
             expect(curatedSlugs).not.toContain("reagerer-pa-alt");
             expect(curatedSlugs).toContain("gluten");

@@ -1,8 +1,6 @@
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== INPUT SCHEMAS =====
-
 export const idParamSchema = z.object({
     id: z.uuid().meta({ description: "API key ID" }),
 });
@@ -57,8 +55,6 @@ export const validateApiKeyInputSchema = Schema(
         key: z.string().min(1).meta({ description: "The API key to validate" }),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const apiKeySchema = Schema(
     "ApiKey",

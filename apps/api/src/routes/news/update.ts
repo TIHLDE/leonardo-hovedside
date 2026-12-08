@@ -33,8 +33,6 @@ export const updateRoute = route().patch(
         .notFound({ description: "News article not found" })
         .build(),
     requireAuth,
-    // Before `requireAccess`: its ownership check looks the article up by this
-    // id, so an unparseable one would reach the database there rather than here.
     validator("param", newsIdParamSchema),
     requireAccess({
         permission: ["news:update", "news:manage"],
@@ -48,7 +46,6 @@ export const updateRoute = route().patch(
         const { db, bucket } = ctx;
         const { id } = c.req.valid("param");
 
-        // Fetch the news article to verify it exists
         const newsArticle = await db.query.news.findFirst({
             where: { id },
         });
@@ -59,16 +56,10 @@ export const updateRoute = route().patch(
             });
         }
 
-        // Update the news article
         const [updatedNews] = await db
             .update(schema.news)
             .set({
                 ...body,
-                // Archiving is a timestamp on the row, not a field the client
-                // sets: `archived` says which way to move it, and leaving the
-                // flag out leaves the current state alone. Archiving one that
-                // is already archived keeps the original date — nothing moved,
-                // so "off the website since" must not quietly become today.
                 ...(archived === undefined
                     ? {}
                     : {
@@ -80,7 +71,6 @@ export const updateRoute = route().patch(
             .where(eq(schema.news.id, id))
             .returning();
 
-        // Etter lagringen: se promoteAssetUrls for hvorfor rekkefølgen teller.
         await promoteAssetUrls(bucket, [body.imageUrl]);
 
         await releaseReplacedAssetUrls(ctx, [

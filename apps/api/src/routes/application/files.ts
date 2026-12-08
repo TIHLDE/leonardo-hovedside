@@ -16,7 +16,6 @@ import { requireAuth } from "~/middleware/auth";
 import { authorizeApplicationRead } from "./get";
 import { regeneratePdfResponseSchema } from "./schema";
 
-/** Everything here is a private asset, so nothing may be cached publicly. */
 function privateFileResponse(
     content: Buffer,
     contentType: string,
@@ -94,9 +93,6 @@ export const getAttachmentRoute = route().get(
 
         await authorizeApplicationRead(ctx, application, user.id);
 
-        // Only keys that actually belong to this application — otherwise the
-        // route would serve any private asset to anyone who can read any
-        // søknad.
         const assetKey = c.req.param("assetKey");
         const attachment = application.attachments.find(
             (candidate) => candidate.assetKey === assetKey,
@@ -114,10 +110,6 @@ export const getAttachmentRoute = route().get(
     },
 );
 
-/**
- * Repair path for a submission whose PDF failed to render — a malformed
- * attachment must never cost us the søknad itself.
- */
 export const regeneratePdfRoute = route().post(
     "/:id/pdf/regenerate",
     describeRoute({
@@ -157,8 +149,6 @@ export const regeneratePdfRoute = route().post(
             );
         }
 
-        // Bedriftshenvendelser never had a PDF to begin with, so this would
-        // fail deep inside the renderer instead of saying why.
         if (application.type === "company_contact") {
             throw HTTPAppException.BadRequest(
                 "Bedriftshenvendelser har ingen PDF",

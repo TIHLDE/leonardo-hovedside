@@ -2,11 +2,6 @@ import { describe, expect } from "vitest";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Køen bak et fullt arrangement er offentlig av samme grunn som antall
- * påmeldte: hvor lang den er avgjør om det er verdt å melde seg på i det hele
- * tatt. Hvem som står i den er den fortsatt ikke.
- */
 describe("event detail reports the waitlist length", () => {
     integrationTest(
         "waitlistCount counts the queue, registeredCount only the spots",

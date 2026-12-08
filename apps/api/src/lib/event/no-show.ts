@@ -3,37 +3,19 @@ import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../ctx";
 import { issueStrike, wasPromotedAfterStart } from "./strikes";
 
-/** Strikes given to a user who did not show up to an event. */
 export const NO_SHOW_STRIKE_COUNT = 2;
 
-/**
- * Only events that ended within this window are considered. Events older than
- * this that were never checked in are given up on, so they are not rescanned
- * forever.
- */
 export const NO_SHOW_LOOKBACK_DAYS = 14;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const NO_SHOW_REASON = "Møtte ikke opp på arrangementet";
 
-/**
- * Issue no-show strikes for a single ended event (hybrid model):
- * - Only acts if at least one registration was checked in (`attended`). If no
- *   check-in happened, the event is left unprocessed so a later run can pick it
- *   up once an organizer performs check-in.
- * - Every remaining `registered` user is flipped to `no_show` and given strikes.
- * - Marks the event processed so strikes are issued at most once.
- * - Paid events never give strikes, no matter what `canCauseStrikes` says.
- */
 export async function processEventNoShows(
     eventId: string,
     ctx: AppContext,
 ): Promise<{ processed: boolean; struck: number }> {
     return ctx.db.transaction(async (tx) => {
-        // Betalte arrangementer gir aldri prikker. Skjemaet avviser
-        // kombinasjonen, men arrangementer opprettet før regelen kan fortsatt
-        // ha begge deler satt i databasen.
         const event = await tx.query.event.findFirst({
             columns: { isPaidEvent: true, start: true },
             where: { id: eventId },
@@ -56,8 +38,6 @@ export async function processEventNoShows(
             (r) => r.status === "attended",
         );
 
-        // Hybrid gate: without any check-in we cannot tell attendees from
-        // no-shows, so skip (and leave unprocessed) rather than strike everyone.
         if (!someoneCheckedIn) {
             return { processed: false, struck: 0 };
         }
@@ -107,11 +87,6 @@ export async function processEventNoShows(
     });
 }
 
-/**
- * Scan for events that have ended and issue no-show strikes for each. Skips
- * events that already were processed, that cannot cause strikes, that are paid,
- * or that ended outside the lookback window.
- */
 export async function processNoShowStrikesForEndedEvents(
     ctx: AppContext,
 ): Promise<void> {

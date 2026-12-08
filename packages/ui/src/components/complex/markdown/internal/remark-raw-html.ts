@@ -5,20 +5,11 @@ import { visit, SKIP } from "unist-util-visit";
 
 import type { DirectiveRegistry } from "../directive";
 
-// Innhold fra Lepton har rå HTML i seg: bildegallerier i `<div>`-er, `<br>`
-// for linjeskift og `<iframe>` med PDF-er fra Google Drive. Ingenting av det
-// blir rendret — react-markdown skriver det ut som synlig kildekode, og
-// editoren viser det som tekst. Vi plukker ut det som faktisk er innhold og
-// kaster resten. Vilkårlig HTML slipper aldri gjennom, så det er ingen vei
-// inn for skript eller stiler.
-
-/** Navnet på galleridirektivet, delt mellom parseren og registeret. */
 export const GALLERY_DIRECTIVE = "gallery";
 
 const TAG =
     /<(\/?)\s*([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"'=<>`]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/g;
 
-/** Innholdet i disse er kode eller stil, ikke tekst, og skal ikke vises. */
 const SKJULT_INNHOLD = new Set(["script", "style", "template", "noscript"]);
 const ATTR = /([^\s"'=<>`/]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
 
@@ -48,7 +39,6 @@ function attributesOf(raw: string): Record<string, string> {
     return attrs;
 }
 
-/** Bare http(s) og relative adresser. `javascript:` og resten kastes. */
 function safeUrl(url: string | undefined): string | null {
     if (!url) return null;
     const trimmed = url.trim();
@@ -57,10 +47,6 @@ function safeUrl(url: string | undefined): string | null {
     return null;
 }
 
-/**
- * Gjør en bit rå HTML om til ekte markdown-noder. Tagger vi ikke kjenner blir
- * borte, men teksten mellom dem står igjen.
- */
 function convertHtml(value: string): PhrasingContent[] {
     const out: PhrasingContent[] = [];
     let cursor = 0;
@@ -70,7 +56,6 @@ function convertHtml(value: string): PhrasingContent[] {
     const pushText = (text: string) => {
         if (skjuler) return;
         const decoded = decodeEntities(text);
-        // Linjeskiftene mellom taggene i en `<div>` er formatering, ikke tekst.
         if (decoded.trim() === "") return;
         out.push({ type: "text", value: decoded });
     };
@@ -106,8 +91,6 @@ function convertHtml(value: string): PhrasingContent[] {
             continue;
         }
         if (name === "iframe") {
-            // Et innbygd dokument kan vi ikke vise trygt, men adressen er
-            // innhold. Den blir en lenke, så den er fortsatt til å åpne.
             const url = safeUrl(attrs["src"]);
             if (!url) continue;
             const link: Link = {
@@ -119,7 +102,6 @@ function convertHtml(value: string): PhrasingContent[] {
             out.push(link);
             continue;
         }
-        // `<div>`, `<u>`, `</del>` og alt annet: taggen forsvinner.
     }
     pushText(value.slice(cursor));
     return out;
@@ -136,11 +118,6 @@ const PHRASING_PARENTS = new Set([
     "linkReference",
 ]);
 
-/**
- * Flere bilder i samme HTML-blokk var et galleri hos forfatteren — bildene
- * lå side om side i en `<div>` med flex. Kan registeret vise et galleri, blir
- * det et galleri; ellers blir bildene liggende under hverandre i et avsnitt.
- */
 function toBlock(
     converted: PhrasingContent[],
     registry: DirectiveRegistry,
@@ -165,10 +142,6 @@ function toBlock(
     return [{ type: "paragraph", children: converted }];
 }
 
-/**
- * Remark-plugin som bytter ut rå HTML med de nodene innholdet faktisk er:
- * bilder, linjeskift og lenker. Resten kastes, så ingen ser kildekode.
- */
 export function buildRemarkRawHtmlPlugin(
     registry: DirectiveRegistry,
 ): Plugin<[], Root> {

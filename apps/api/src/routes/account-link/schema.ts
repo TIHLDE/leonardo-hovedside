@@ -4,11 +4,6 @@ import { Schema } from "~/lib/openapi";
 export const accountLinkHelpSchema = Schema(
     "AccountLinkHelp",
     z.object({
-        /**
-         * Whatever Feide told the browser about them. Untrusted here — the
-         * login that produced it already failed — but it is what lets a human
-         * find the right account, so it is worth carrying.
-         */
         feideName: z
             .string()
             .min(1)

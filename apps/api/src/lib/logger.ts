@@ -2,12 +2,6 @@ import { format } from "node:util";
 import { writeSync } from "node:fs";
 import { pino, stdSerializers, destination } from "pino";
 
-/**
- * Postgres puts the conflicting VALUES in `error.detail` ("Key (email)=(...)
- * already exists"), and pino's serializer copies every own property of the
- * error, so logging one whole would put a member's address in Loki. Hence an
- * allowlist: fields not named here are dropped, including ones added later.
- */
 const LOGGED_ERROR_FIELDS = [
     "code",
     "constraint",
@@ -38,19 +32,14 @@ function serializeErrorAtDepth(value: unknown, depth: number): object {
     return serialized;
 }
 
-// Exactly one parameter: callers pass this straight to `.map()`, which would
-// otherwise feed the array index in as the recursion depth.
 export function serializeError(value: unknown): object {
     return serializeErrorAtDepth(value, 0);
 }
 
-// Read the runtime environment object: Bun replaces direct NODE_ENV accesses
-// with the build-time value, which could otherwise ship pretty output.
 const { NODE_ENV } = process.env;
 const isDev = NODE_ENV === "development";
 export const logger = pino(
     {
-        // Tests that inspect logs provide their own logger with an in-memory sink.
         level: NODE_ENV === "test" ? "silent" : isDev ? "debug" : "info",
         timestamp: pino.stdTimeFunctions.isoTime,
         base: {
@@ -69,27 +58,22 @@ export const logger = pino(
               }
             : {}),
     },
-    // Write each record directly to the container's stdout.
     ...(isDev ? [] : [destination({ dest: 1, sync: true })]),
 );
 
 export type LoggerType = typeof logger;
 
-// Do not let the error-reporting path raise another application exception.
 function writeLog(write: () => void): void {
     try {
         write();
     } catch {
         if (NODE_ENV === "test") return;
         try {
-            // Avoid console.{log|warn|error} and go straight to stdout
             writeSync(
                 1,
                 "Could not write log record; original details unavailable\n",
             );
-        } catch {
-            // There is no safe output destination left.
-        }
+        } catch {}
     }
 }
 
@@ -98,7 +82,6 @@ export function installErrorInterceptors() {
     if (installed) return;
     installed = true;
 
-    // Override console.log, console.warn and console.error to use pino logger
     for (const method of ["log", "warn", "error"] as const) {
         const level = method === "log" ? "info" : method;
         console[method] = (...args: unknown[]) =>
@@ -108,7 +91,6 @@ export function installErrorInterceptors() {
                     arg instanceof Error ? arg.message : arg,
                 );
 
-                // use the root pino logger to log the output
                 logger[level](
                     {
                         event: `console.${method}`,
@@ -122,8 +104,6 @@ export function installErrorInterceptors() {
             });
     }
 
-    // Preserve the existing server recovery policy. These are a last-resort
-    // safety net; expected failures belong in their request/job handlers.
     process.on("unhandledRejection", (reason) =>
         writeLog(() => {
             logger.error(

@@ -9,11 +9,8 @@ import { Slider } from "#/components/ui/slider";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
 
-/** Side of the square the crop is written to, in pixels. */
 const DEFAULT_OUTPUT_SIZE = 512;
-/** How far past «fyller sirkelen» the user may zoom in. */
 const MAX_ZOOM = 4;
-/** Pixels one arrow-key press moves the image, in crop-box coordinates. */
 const KEYBOARD_STEP = 12;
 
 export type AvatarCropperLabels = {
@@ -39,52 +36,24 @@ const defaultLabels: AvatarCropperLabels = {
 };
 
 export type AvatarCropperHandle = {
-    /**
-     * The visible circle, rendered to a square WebP file.
-     *
-     * Returns `null` before the image has loaded, so callers can keep their
-     * confirm button disabled without duplicating the loading state.
-     */
     getCroppedFile: () => Promise<File | null>;
 };
 
 export interface AvatarCropperProps {
-    /**
-     * Gir tilgang til {@link AvatarCropperHandle}. Heter ikke `ref`, fordi
-     * JSX-transformen appen bygges med plukker `ref` ut av props før
-     * komponenten ser den.
-     */
     controlRef?: React.Ref<AvatarCropperHandle>;
-    /** Image being cropped. Replacing it resets pan and zoom. */
     file: File;
-    /** Side of the produced square image, in pixels. */
     outputSize?: number;
-    /** Fires whenever the image finishes loading, or fails to. */
     onReadyChange?: (ready: boolean) => void;
     labels?: Partial<AvatarCropperLabels>;
     className?: string;
 }
 
 type Transform = {
-    /** Rendered pixels per source pixel. */
     scale: number;
-    /** Image top-left corner, in crop-box coordinates. */
     x: number;
     y: number;
 };
 
-/**
- * Circular crop editor: pan by dragging, zoom by slider, wheel or pinch.
- *
- * The crop box is a square whose inscribed circle is what the avatar will
- * show, so the image is never allowed to leave the box — clamping the offsets
- * on every interaction is what keeps a transparent wedge from appearing in the
- * corner of the finished picture.
- *
- * The result is produced on demand through the ref rather than on every
- * pointer move: encoding a 512×512 WebP per frame would make dragging stutter,
- * and only the crop the user confirms is ever needed.
- */
 export function AvatarCropper({
     controlRef,
     file,
@@ -120,8 +89,6 @@ export function AvatarCropper({
         y: 0,
     });
 
-    // Object URLs outlive the component unless revoked, and a member who tries
-    // three pictures before settling would leak all three.
     React.useEffect(() => {
         const url = URL.createObjectURL(file);
         setObjectUrl(url);
@@ -130,9 +97,6 @@ export function AvatarCropper({
         return () => URL.revokeObjectURL(url);
     }, [file]);
 
-    // The box is square and fluid, so its size only exists at runtime. Every
-    // clamp below is in these coordinates, which is why they have to be
-    // remeasured when the dialog resizes.
     React.useEffect(() => {
         const element = boxRef.current;
         if (!element) return;
@@ -153,7 +117,6 @@ export function AvatarCropper({
         onReadyChange?.(isReady);
     }, [isReady, onReadyChange]);
 
-    /** Smallest scale that still covers the crop box on both axes. */
     const minScale = React.useMemo(() => {
         if (!natural || boxSize === 0) return 1;
         return Math.max(boxSize / natural.width, boxSize / natural.height);
@@ -180,7 +143,6 @@ export function AvatarCropper({
         [natural, boxSize, minScale],
     );
 
-    /** Centre the image at the tightest fit — what the crop opens on. */
     const reset = React.useCallback(() => {
         if (!natural || boxSize === 0) return;
         setTransform({
@@ -194,7 +156,6 @@ export function AvatarCropper({
         reset();
     }, [reset]);
 
-    /** Zoom around a fixed point, so the spot under the cursor stays put. */
     const zoomAround = React.useCallback(
         (nextScale: number, focusX: number, focusY: number) => {
             setTransform((current) => {
@@ -248,8 +209,6 @@ export function AvatarCropper({
 
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
-        // Two fingers down means pinch-zoom about the midpoint between them;
-        // panning with the same gesture would fight the zoom.
         if (pointers.size === 2 && pinchRef.current) {
             const distance = pointerDistance();
             if (distance === 0) return;
@@ -280,9 +239,6 @@ export function AvatarCropper({
         }
     }
 
-    // Bound natively rather than through React: the passive default on wheel
-    // listeners makes `preventDefault()` a no-op, so zooming would scroll the
-    // dialog at the same time.
     React.useEffect(() => {
         const element = boxRef.current;
         if (!element || !isReady) return;
@@ -356,9 +312,6 @@ export function AvatarCropper({
                 const context = canvas.getContext("2d");
                 if (!context) return null;
 
-                // The crop box maps straight back onto the source: its
-                // top-left corner sits at `-offset / scale` in image pixels,
-                // and it is `boxSize / scale` wide.
                 const sourceSize = boxSize / transform.scale;
                 context.imageSmoothingQuality = "high";
                 context.drawImage(
@@ -382,9 +335,6 @@ export function AvatarCropper({
                 );
                 if (!blob) return null;
 
-                // A real `File`, not a named `Blob`: schemas that check
-                // `instanceof File` reject the latter, and it uploads as
-                // "blob" with no extension.
                 return new File([blob], "profilbilde.webp", {
                     type: "image/webp",
                 });
@@ -445,9 +395,6 @@ export function AvatarCropper({
                     />
                 ) : null}
 
-                {/* The circle is drawn on top rather than by clipping the
-                    image, so the part being cut away stays visible — that
-                    context is what makes the crop easy to judge. */}
                 <div
                     aria-hidden
                     className="pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_9999px_rgba(0,0,0,0.55)] ring-2 ring-white/70 ring-inset"

@@ -1,8 +1,6 @@
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== INPUT SCHEMAS =====
-
 export const createLawSchema = Schema(
     "CreateLaw",
     z.object({
@@ -50,8 +48,6 @@ export const updateLawSchema = Schema(
             .meta({ description: "Default number of fine units" }),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const lawSchema = Schema(
     "Law",

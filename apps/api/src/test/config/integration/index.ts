@@ -16,21 +16,10 @@ import {
 } from "~/lib/ctx";
 import { createTestUtils } from "./util";
 
-/**
- * `AppContext` with added shadow variables for doing the grunt-work of running the tests
- */
 export type TestAppContext = AppContext & {
-    /**
-     * Running in-memory PGlite database for this test.
-     */
     _pglite: PGlite;
 };
 
-/**
- * Cache key version for the migrated PGlite baseline format.
- * Increment this if the PGlite setup logic changes in a way that should rebuild
- * the cached baseline even when migration files are unchanged.
- */
 const PGLITE_BASELINE_CACHE_VERSION = "v1";
 
 const migrationsFolder = resolve(process.cwd(), "../../packages/db/drizzle");
@@ -81,27 +70,11 @@ async function getMigratedBaselinePath(): Promise<string> {
     }
 }
 
-/**
- * A PGlite instance that lives for a whole test worker, plus the SQL that
- * returns it to the migrated baseline.
- */
 type WorkerDatabase = {
     pglite: PGlite;
-    /** Restores the migrated baseline: empty tables and fresh sequences. */
     reset: () => Promise<void>;
 };
 
-/**
- * Boots one PGlite from the migrated baseline and prepares a reset script.
- *
- * Booting PGlite costs ~700ms (WASM start-up plus loading the data dir), and
- * doing it per test was the bulk of the suite's runtime. Truncating the
- * same instance costs well under 100ms.
- *
- * Each reset truncates every public table and puts every sequence back where
- * the baseline had it, so ids are as predictable as on a freshly loaded
- * database.
- */
 async function createWorkerDatabase(): Promise<WorkerDatabase> {
     const baselinePath = await getMigratedBaselinePath();
     const baselineBuffer = await readFile(baselinePath);
@@ -146,9 +119,6 @@ async function createWorkerDatabase(): Promise<WorkerDatabase> {
     };
 }
 
-/**
- * Builds the per-test app context on top of the worker's database.
- */
 async function createTestAppContext(pglite: PGlite): Promise<TestAppContext> {
     const db = drizzle({ client: pglite, relations });
 
@@ -162,11 +132,6 @@ async function createTestAppContext(pglite: PGlite): Promise<TestAppContext> {
     };
 }
 
-/**
- * Undoes methods a test patched onto the shared PGlite instance (query
- * counters do this), in case the test failed before restoring them itself.
- * Only function-valued properties are touched; PGlite's own state is left be.
- */
 function snapshotMethods(target: object): Map<PropertyKey, unknown> {
     return new Map(
         Reflect.ownKeys(target)
@@ -190,47 +155,11 @@ function restoreMethods(
     }
 }
 
-/**
- * A context that is provided to all integration tests, giving access to
- * a hono client and all services used by the backend for direct access
- */
 export type IntegrationTestContext = {
     app: Awaited<ReturnType<typeof createApp>>;
     utils: ReturnType<typeof createTestUtils>;
 } & AppContext;
 
-/**
- * Extends the base test with a clean database and fresh app services per test.
- *
- * The `ctx` fixture provides:
- * - A hono app instance to perform requests
- * - Common services such as database, cache, queue, email, and storage
- * - Test utilities for common operations
- *
- * Setup and teardown behavior:
- * - once per migration set: Builds a migrated PGlite baseline in tmpdir
- * - once per worker: Boots one in-memory PGlite from that baseline
- * - beforeEach: Resets that database to the baseline (truncate + re-seed)
- *   and builds fresh app services on top of it
- *
- * This approach keeps test isolation while avoiding Docker/Testcontainers in
- * the default integration suite:
- * - Each test starts from the same migrated state, with no rows left behind
- * - PGlite boots once per worker instead of once per test
- * - Using in-memory services for cache, queue, email, and storage
- *
- * @example
- * integrationTest.describe('My feature', () => {
- *   integrationTest('should do something', async ({ ctx }) => {
- *     const { db, cache, app, utils } = ctx;
- *
- *     // Test with fresh database state
- *     const response = await utils.client.get('/api/endpoint');
- *   });
- * });
- *
- * @see IntegrationTestContext
- */
 export const integrationTest = test.extend<{
     ctx: IntegrationTestContext;
     workerDatabase: WorkerDatabase;
@@ -252,8 +181,6 @@ export const integrationTest = test.extend<{
             const { pglite, reset } = workerDatabase;
             const methods = snapshotMethods(pglite);
 
-            // Reset before rather than after, so writes a previous test left
-            // in flight are wiped too.
             await reset();
 
             const testContext = await createTestAppContext(pglite);

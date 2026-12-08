@@ -45,8 +45,6 @@ export const createPicturesRoute = route().post(
             throw new HTTPException(404, { message: "Fant ikke galleriet" });
         }
 
-        // Without this every picture disappears from the album two days after
-        // it was added.
         await claimPrivateAssetUrls(
             ctx.bucket,
             pictures.map((p) => p.imageUrl),
@@ -65,11 +63,6 @@ export const createPicturesRoute = route().post(
             )
             .returning();
 
-        /**
-         * An album without a cover falls back to its first picture, so a
-         * freshly created album stops rendering as a blank card as soon as
-         * something is uploaded into it.
-         */
         if (!album.imageUrl && inserted[0]) {
             await ctx.db
                 .update(schema.galleryAlbum)

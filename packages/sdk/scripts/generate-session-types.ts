@@ -1,11 +1,3 @@
-/**
- * Extracts the resolved `ExtendedSession` type from @leonardo/auth and writes it
- * as a standalone type to src/generated/session-types.ts.
- *
- * This keeps @leonardo/auth as the single source of truth while producing a type
- * that has zero workspace-package dependencies — so tsdown's DTS bundler can
- * inline it into the published declaration files.
- */
 import { Project, ts } from "ts-morph";
 import { resolve } from "node:path";
 
@@ -32,8 +24,6 @@ const expandedText = checker.typeToString(
         ts.TypeFormatFlags.InTypeAlias,
 );
 
-// typeToString doesn't respect MultilineObjectLiterals in practice,
-// so we format the output ourselves.
 function formatType(raw: string): string {
     let indent = 0;
     let out = "";

@@ -4,14 +4,6 @@ export type AttrSpec = {
     default: unknown;
 };
 
-/**
- * Derive TipTap node-attribute defaults from a Zod object schema.
- *
- * We rely on the schema being object-shaped (every directive has one),
- * `safeParse({})` to produce defaulted attributes, and `_def.shape()` (Zod 4)
- * to enumerate keys. Optional fields default to `null` if the schema has no
- * default for them.
- */
 export function attrsFromSchema(schema: z.ZodType): Record<string, AttrSpec> {
     const shape = readShape(schema);
     if (!shape) return {};

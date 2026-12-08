@@ -38,32 +38,6 @@ export const pinoLoggerMiddleware = every(
     },
 );
 
-/**
- * Middleware to append additional data to the request logger.
- *
- * This middleware enriches the logger context with custom data that will be included
- * in all subsequent log entries for the current request.
- *
- * @param data - Either an object containing the data to append, or a function that
- *               receives the Hono context and returns an object with the data to append.
- *
- * @returns A Hono middleware function that appends the data to the logger.
- *
- * @example
- * // Append static data
- * app.use('/users/*', appendLoggerData({ resource: 'users' }));
- *
- * @example
- * // Append dynamic data based on context
- * app.use('/users/:id', appendLoggerData((c) => ({
- *   userId: c.req.param('id')
- * })));
- *
- * @example
- * // Chain multiple logger data middleware
- * app.use('/api/*', appendLoggerData({ service: 'api' }));
- * app.use('/api/v1/*', appendLoggerData({ version: 'v1' }));
- */
 export const appendLoggerData = (data: object | ((c: Context) => object)) =>
     createMiddleware(async (c, next) => {
         const logger: LoggerType = c.get("logger");

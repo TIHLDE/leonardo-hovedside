@@ -59,8 +59,6 @@ describe("laws", () => {
                     role: "leader",
                 });
 
-                // En paragraf kan foreslå en motpost, for eksempel en
-                // paragraf som sletter bøter.
                 const response = await client.api.groups[
                     ":groupSlug"
                 ].laws.$post({

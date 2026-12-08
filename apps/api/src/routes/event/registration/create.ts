@@ -58,13 +58,6 @@ export const registerToEventRoute = route().post(
         const { db } = ctx;
         const body = c.req.valid("json");
 
-        /**
-         * Hver av disse ser på noe helt forskjellig, og en påmelding som går
-         * gjennom trenger svar fra alle sammen. Kjørt etter hverandre var
-         * knappen fem tur-retur til databasen om å bli ferdig — her venter
-         * den bare på den tregeste. Sjekkene under gjøres fortsatt i samme
-         * rekkefølge, så medlemmet får samme feilmelding som før.
-         */
         const [
             event,
             canRegisterForEvents,
@@ -87,7 +80,6 @@ export const registerToEventRoute = route().post(
             db.query.eventRegistration.findFirst({
                 where: { eventId, userId },
             }),
-            // Bare nødvendig når kallet ikke sier noe om bildesamtykke selv.
             body.allowPhoto === undefined
                 ? db.query.userSettings.findFirst({
                       where: { userId },
@@ -100,20 +92,6 @@ export const registerToEventRoute = route().post(
             throw new HTTPException(404, { message: "Event not found" });
         }
 
-        /**
-         * Retten til å melde seg på er en rolletilgang, ikke noe ved
-         * arrangementet: `member` har den, `alumni` har den ikke, og det er
-         * hele forskjellen på de to. Sjekken lå derfor i mellomvaren, som
-         * aldri får se arrangementet.
-         *
-         * Den måtte hit ned for at `openToAlumni` skulle bety noe. Et
-         * arrangement som er åpnet for alumni slipper dem inn — bare dem, og
-         * bare der: alle andre uten tilgangen stoppes fortsatt, og alumni
-         * stoppes fortsatt på hvert arrangement som ikke er åpnet.
-         *
-         * Rollen slås bare opp når tilgangen mangler, så et vanlig medlem
-         * betaler ikke for spørringen.
-         */
         if (!canRegisterForEvents) {
             const isAlumni =
                 event.openToAlumni &&
@@ -133,21 +111,6 @@ export const registerToEventRoute = route().post(
             });
         }
 
-        /**
-         * The registration window, enforced by the server rather than only by
-         * the button.
-         *
-         * It was only the button. When the immatrikuleringsball opened on
-         * 2026-08-21, nine members were already registered before the opening
-         * second — the earliest by 16 seconds. It cost nobody a spot that time,
-         * because the event did not fill up, but on an event that does, those
-         * are the first spots, handed out by whoever bypassed the frontend or
-         * whose clock ran fast.
-         *
-         * `createdAt` is the server's own timestamp and the resolver decides in
-         * that order, so the only way to make the queue honest is to refuse the
-         * ones that arrive early here.
-         */
         if (event.registrationStart && now < event.registrationStart) {
             throw new HTTPException(409, {
                 message: "Registration has not opened yet",
@@ -160,9 +123,6 @@ export const registerToEventRoute = route().post(
             });
         }
 
-        // Checked before every event-specific rule so the message a member
-        // gets is the one thing they can act on. The frontend shows the same
-        // block ahead of time — hitting it here means they went around it.
         if (!hasAcceptedRules) {
             throw new HTTPException(403, {
                 message:
@@ -170,15 +130,6 @@ export const registerToEventRoute = route().post(
             });
         }
 
-        /**
-         * An evaluation the member owes an answer to blocks every new
-         * registration, exactly as it did in Lepton. It is the only thing that
-         * makes an evaluation mandatory in practice — without it a bedpres
-         * gets answers from whoever happens to feel like it.
-         *
-         * The events are named in the message: "you have unanswered
-         * evaluations" is useless if you cannot tell which.
-         */
         if (unanswered.length > 0) {
             const titles = unanswered.map((e) => e.eventTitle).join(", ");
             throw new HTTPException(403, {
@@ -186,9 +137,6 @@ export const registerToEventRoute = route().post(
             });
         }
 
-        // Events tied to one institute reject everyone outside it, so a
-        // DigSec (IIK) student cannot take an IDI seat, or the other way
-        // around.
         if (event.restrictedToInstituteId !== null) {
             const userInstituteIds = await getUserInstituteIds(userId, db);
 
@@ -206,17 +154,6 @@ export const registerToEventRoute = route().post(
             }
         }
 
-        /**
-         * Events with onlyAllowPrioritized reject users the pools do not cover
-         * outright at sign-up time, instead of waitlisting them.
-         *
-         * Prikker decide nothing here. Etter retningslinjene er tre prikker en
-         * nedprioritering — venteliste bak de andre, og bytte om plassen på et
-         * fullt arrangement — og den avgjørelsen tar resolveren. Da den ble
-         * lest som manglende prioritering også her, ble et arrangement «kun
-         * for 1. klasse» stengt for en 1.-klassing med tre prikker, med en
-         * beskjed om at han ikke var i målgruppa.
-         */
         if (event.onlyAllowPrioritized) {
             const priorityFacts = await getUserPriorityFacts(userId, db);
 
@@ -238,13 +175,6 @@ export const registerToEventRoute = route().post(
             }
         }
 
-        // Check if user is already registered.
-        //
-        // En kansellert rad er ikke en påmelding — den er sporet etter en som
-        // tok slutt: fristen gikk ut, prikkene sperret, eller påmeldingen ble
-        // stengt. Varselet brukeren får sier rett ut «Du kan melde deg på på
-        // nytt», men raden ble liggende og svarte 409 på forsøket. Sperren
-        // gjelder bare plasser som faktisk står.
         if (
             existingRegistration &&
             existingRegistration.status !== "cancelled"
@@ -254,19 +184,9 @@ export const registerToEventRoute = route().post(
             });
         }
 
-        // Bildesamtykket bor på profilen, ikke på arrangementet. Uten et
-        // eksplisitt felt i kallet er kontoinnstillingen fasit; brukere uten
-        // innstillinger (ikke onboardet) faller tilbake på kolonnedefaulten.
         const allowPhoto =
             body.allowPhoto ?? userSettings?.allowsPhotosByDefault ?? true;
 
-        // Create pending registration in database.
-        //
-        // Primærnøkkelen er (bruker, arrangement), så en ny påmelding etter en
-        // kansellert er den samme raden om igjen. Alt som hørte til den forrige
-        // runden nullstilles: ventelisteplassen, og oppmøtet — som ikke kan
-        // stamme fra en påmelding som ble kansellert, men som en gammel
-        // Lepton-importert rad kan bære.
         await db
             .insert(schema.eventRegistration)
             .values({
@@ -286,23 +206,12 @@ export const registerToEventRoute = route().post(
                     waitlistPosition: null,
                     attendedAt: null,
                     promotedFromWaitlistAt: null,
-                    // Samme klokke som kolonnedefaulten, ikke en JS-Date:
-                    // resolveren køordner på `createdAt`, og to tidskilder
-                    // ville gitt den nye påmeldingen feil plass i køen.
                     createdAt: sql`now()`,
                     updatedAt: sql`now()`,
                 },
                 setWhere: eq(schema.eventRegistration.status, "cancelled"),
             });
 
-        /**
-         * Be om at plassen avgjøres med én gang, i stedet for å vente på
-         * neste cron-tikk. Svaret her sier fortsatt «pending» — resolveren
-         * kjører i en jobb, nettopp for at requesten ikke skal holde på en
-         * databasetilkobling mens den står i kø bak låsen — men klienten
-         * finner den avklarte statusen på første poll i stedet for etter opp
-         * til fem sekunder.
-         */
         await enqueueRegistrationResolve(eventId, ctx);
 
         return c.json({

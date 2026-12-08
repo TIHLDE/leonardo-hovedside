@@ -29,8 +29,6 @@ export const deleteStrikeRoute = route().delete(
         .notFound({ description: "Strike not found" })
         .build(),
     requireAuth,
-    // Coarse gate: the strike's event decides the scope, so the group-level
-    // check happens in the handler once the strike is loaded.
     requireAccess({
         permission: strikePermissions("delete"),
         anyGroupScope: true,

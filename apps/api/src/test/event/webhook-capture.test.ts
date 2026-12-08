@@ -11,8 +11,6 @@ vi.mock("~/lib/vipps", () => ({
     createPayment: vi.fn(),
     getPaymentDetails: vi.fn(),
     setupWebhooks: vi.fn(),
-    // The signature check is exercised by vipps-webhook.test.ts; here we care
-    // about what the handler does once a request is accepted.
     verifyVippsWebhookRequest: vi.fn().mockResolvedValue(true),
 }));
 
@@ -117,8 +115,6 @@ describe("Vipps webhook — capture and status mapping", () => {
     );
 
     integrationTest(
-        // A refunded payment still reports capturedAmount > 0, so without
-        // checking refunds first a redelivered webhook flips it back to paid.
         "keeps a refunded payment refunded",
         async ({ ctx }) => {
             const { payment } = await seedPayment(ctx, { status: "refunded" });
@@ -174,12 +170,6 @@ describe("Vipps webhook — capture and status mapping", () => {
     integrationTest(
         "flags a payment that lands on a registration without a spot",
         async ({ ctx }) => {
-            /**
-             * Money can arrive after the spot is gone: a checkout finished just
-             * after the deadline reclaimed it, or in another tab after the
-             * member unregistered. Nothing is refunded automatically — that is
-             * an organiser's call — but it must not pass in silence.
-             */
             const { event, user, payment } = await seedPayment(ctx);
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId: event.id,
@@ -262,8 +252,6 @@ describe("Vipps webhook — capture and status mapping", () => {
     integrationTest(
         "acknowledges a reference no payment holds, so Vipps stops retrying",
         async ({ ctx }) => {
-            // A restarted checkout replaces the reference on its row, and Vipps
-            // then reports the cancelled session under the old one.
             const { payment } = await seedPayment(ctx);
             const silenced = vi
                 .spyOn(console, "warn")
@@ -289,8 +277,6 @@ describe("Vipps webhook — capture and status mapping", () => {
         "a late cancellation webhook does not fail the checkout that replaced it",
         async ({ ctx }) => {
             const { payment } = await seedPayment(ctx);
-            // The member restarts while this webhook waits on Vipps, and the
-            // new checkout is attached to the row under a new reference.
             vi.mocked(vipps.getPaymentDetails).mockImplementationOnce(
                 async () => {
                     await ctx.db

@@ -2,12 +2,6 @@ import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * A job posting belongs to TIHLDE, not to a group, so a grant held "for NoK"
- * has nothing to narrow against. It counts for nothing; NoKs Annonsør holds
- * the job globally instead. A grant for one single posting still opens that
- * one.
- */
 describe("Group-scoped job permissions", () => {
     integrationTest(
         "a group-scoped grant opens nothing, a TIHLDE-wide one opens every posting",

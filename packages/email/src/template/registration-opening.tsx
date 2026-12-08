@@ -10,7 +10,6 @@ import {
 export interface RegistrationOpeningEmailProps {
     eventName: string;
     eventUrl: string;
-    /** Ferdig formatert åpningstidspunkt, f.eks. "12. august kl. 12:00". */
     registrationStart: string;
     logoUrl: string;
 }

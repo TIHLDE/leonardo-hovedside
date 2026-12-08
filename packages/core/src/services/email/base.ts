@@ -29,7 +29,6 @@ export type ContentOptions =
           html: string;
       };
 
-/** One templated email, for the bulk variants below. */
 export type TemplatedEmail<
     TName extends EmailTemplateName = EmailTemplateName,
 > = {
@@ -51,13 +50,6 @@ export interface EmailService {
         templateProps: EmailTemplateOptions<TName>,
     ): Promise<void>;
 
-    /**
-     * Hand over a whole batch at once.
-     *
-     * A caller with one mail per member — the registration resolver, once a
-     * sign-up wave is decided — otherwise pays a round trip each to hand them
-     * over, one after the other.
-     */
     sendEmailTemplates(emails: TemplatedEmail[]): Promise<void>;
 
     sendPasswordResetMail(options: { to: string; url: string }): Promise<void>;
@@ -70,11 +62,6 @@ export abstract class BaseEmailService implements EmailService {
         content: ContentOptions,
     ): Promise<void>;
 
-    /**
-     * Hand several emails over in one go. The default is the honest loop —
-     * a transport with no bulk of its own gains nothing from pretending —
-     * and {@link QueuedEmailService} overrides it with a single enqueue.
-     */
     async sendRawEmails(
         emails: Array<{ options: SendOptions; content: ContentOptions }>,
     ): Promise<void> {

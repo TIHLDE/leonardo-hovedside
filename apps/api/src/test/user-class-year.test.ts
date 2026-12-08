@@ -3,16 +3,6 @@ import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Klassetrinnet på de admin-listene som før regnet det ut selv.
- *
- * De tre rutene her bar bare `studyStartYear`, og kvark gjorde om det til et
- * klassetrinn i nettleseren. Kullåret alene kan ikke svare: masterens første
- * år er 4. klasse, og om årstallet hører til masteren eller bacheloren foran
- * den står ikke i tallet. Alle 37 masterstudentene i prod sto derfor tre trinn
- * for lavt i brukeroversikten og på påmeldingslistene, mens profilen og
- * svarlista — som spør serveren — hadde dem riktig.
- */
 describe("Klassetrinn i admin-listene", () => {
     integrationTest(
         "gir masterstudenten 4. klasse, ikke masteropptaket regnet som kull",
@@ -23,8 +13,6 @@ describe("Klassetrinn i admin-listene", () => {
 
             await ctx.utils.setupGroups();
 
-            // Bacheloren først, så masteren: den vanlige veien gjennom TIHLDE,
-            // og den eneste formen der de to årstallene kan komme i utakt.
             const masterIntake = currentAcademicYear();
             const bachelorIntake = masterIntake - 3;
 
@@ -96,7 +84,6 @@ describe("Klassetrinn i admin-listene", () => {
             const listed = users.items.find((item) => item.id === master.id);
             expect(listed).toMatchObject({
                 studyProgram: "Digital transformasjon",
-                // Kullåret er masteropptaket. Klassetrinnet er ikke 1.
                 studyStartYear: masterIntake,
                 classYear: 4,
                 isAlumni: false,

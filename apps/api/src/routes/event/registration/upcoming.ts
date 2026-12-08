@@ -6,13 +6,6 @@ import { route } from "~/lib/route";
 import { requireAuth } from "~/middleware/auth";
 import { myUpcomingEventsSchema } from "../schema";
 
-/**
- * Everything the caller is signed up for that has not happened yet — the
- * counterpart to `/my-registrations`, which stops at events that are over.
- * Waitlisted and pending registrations are included: from the member's side
- * those are still something they signed up for and need to keep an eye on.
- * Nothing filters on category, so activities show up alongside the rest.
- */
 export const getMyUpcomingEventsRoute = route().get(
     "/my-upcoming-registrations",
     describeRoute({
@@ -53,8 +46,6 @@ export const getMyUpcomingEventsRoute = route().get(
                 schema.event,
                 eq(schema.eventRegistration.eventId, schema.event.id),
             )
-            // Left join: an event without an organizing group still belongs in
-            // the list, it just has no badge.
             .leftJoin(
                 schema.group,
                 eq(schema.event.organizerGroupSlug, schema.group.slug),

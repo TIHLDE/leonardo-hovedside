@@ -57,7 +57,6 @@ describe("event contact person", () => {
                 },
             });
 
-            // Adressen skal ikke kunne høstes fra de åpne sidene.
             const anonymous = ctx.utils.client();
             const publicResponse = await anonymous.api.event[":eventId"].$get({
                 param: { eventId },

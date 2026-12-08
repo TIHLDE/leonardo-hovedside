@@ -2,21 +2,6 @@ import { defineRelations } from "drizzle-orm";
 
 import * as schema from "./schema";
 
-/**
- * Relations for the relational query builder (`db.query`), in Drizzle's v2
- * format. Every relation names both ends explicitly, so nothing depends on
- * Drizzle pairing up the two sides on its own.
- *
- * Each schema file defines the relations of its own tables as a
- * `defineRelationsPart`, at the bottom of the file because a part reads its
- * tables as soon as it is created. The auth tables are the exception: `auth.ts`
- * is generated and imports nothing, while `user` relates to tables that import
- * it.
- *
- * Order matters here. `defineRelations` lists every table and a spread replaces
- * a table's whole entry, so it has to come first, and a table can only have its
- * relations in one part.
- */
 export const relations = {
     ...defineRelations(schema, (r) => ({
         user: {
@@ -44,13 +29,6 @@ export const relations = {
                 from: r.user.id,
                 to: r.oauthConsent.userId,
             }),
-            /**
-             * Declared from this side, not from `userSettings`, so a user with no
-             * settings row still answers: three accounts in production have none,
-             * and `approvalStatus` — read alongside the settings on every
-             * `get-session` — would silently read as "approved" for them if the
-             * query started at the settings table.
-             */
             settings: r.one.userSettings({
                 from: r.user.id,
                 to: r.userSettings.userId,

@@ -11,11 +11,6 @@ import {
 } from "~/lib/group";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Tests for group positions (verv/titler), the two-level guardrails,
- * leader-role auto-assignment and baseline role sync.
- */
-
 describe("group positions", () => {
     describe("create position guardrails", () => {
         integrationTest(
@@ -174,7 +169,6 @@ describe("group positions", () => {
                 });
                 expect(global.status).toBe(201);
 
-                // A verv saved before the rule still renames without a cleanup.
                 const [legacy] = await ctx.db
                     .insert(schema.groupPosition)
                     .values({
@@ -281,7 +275,6 @@ describe("group positions", () => {
                     `forms:manage@group:${group.slug}`,
                 );
 
-                // Unassign removes the permission again
                 const unassignResponse = await client.api.groups[
                     ":groupSlug"
                 ].positions[":positionId"].holders[":userId"].$delete({
@@ -342,7 +335,6 @@ describe("group positions", () => {
                 });
                 expect(assignFirst.status).toBe(200);
 
-                // Same user again is idempotent
                 const assignAgain = await client.api.groups[
                     ":groupSlug"
                 ].positions[":positionId"].holders.$post({
@@ -351,8 +343,6 @@ describe("group positions", () => {
                 });
                 expect(assignAgain.status).toBe(200);
 
-                // To økonomiansvarlige deler ett verv i stedet for å tvinge
-                // gruppa til å holde to like rader i sync (issue #646).
                 const assignSecond = await client.api.groups[
                     ":groupSlug"
                 ].positions[":positionId"].holders.$post({
@@ -370,7 +360,6 @@ describe("group positions", () => {
                     shared?.holders.map((holder) => holder.userId).sort(),
                 ).toEqual([first.id, second.id].sort());
 
-                // Og begge har faktisk tilgangen vervet gir.
                 for (const holder of [first, second]) {
                     const permissions = await getUserPermissions(
                         ctx,
@@ -443,7 +432,6 @@ describe("group positions", () => {
                 ]);
                 await ctx.utils.giveUserPermissions(rootUser, ["root"]);
 
-                // Root user creates the root-granting title
                 const rootClient = await ctx.utils.clientForUser(rootUser);
                 const createResponse = await rootClient.api.groups[
                     ":groupSlug"
@@ -458,7 +446,6 @@ describe("group positions", () => {
                 expect(createResponse.status).toBe(201);
                 const position = await createResponse.json();
 
-                // AU member (no root) cannot assign it
                 const auClient = await ctx.utils.clientForUser(auMember);
                 const forbidden = await auClient.api.groups[
                     ":groupSlug"
@@ -468,7 +455,6 @@ describe("group positions", () => {
                 });
                 expect(forbidden.status).toBe(403);
 
-                // Root holder can
                 const allowed = await rootClient.api.groups[
                     ":groupSlug"
                 ].positions[":positionId"].holders.$post({
@@ -558,12 +544,8 @@ describe("group positions", () => {
                     subgroup.slug,
                     "member",
                 );
-                // The outgoing leader already sits in HS, so a removal on
-                // handover would show up below.
                 await addUserToGroup(ctx, leader.id, "hs", "member");
 
-                // The leader hands the leadership over — the path the old
-                // sync used to seat the successor in HS.
                 const response = await client.api.groups[":groupSlug"].members[
                     ":userId"
                 ].$patch({
@@ -579,7 +561,6 @@ describe("group positions", () => {
                     hsMembers.map((m) => ({ userId: m.userId, role: m.role })),
                 ).toEqual([{ userId: leader.id, role: "member" }]);
 
-                // No verv is conjured up in HS either.
                 const positions = await ctx.db
                     .select()
                     .from(schema.groupPosition)
@@ -610,7 +591,6 @@ describe("group positions", () => {
                     })
                     .returning();
 
-                // Index gives its leader root; the HS verv gives nothing.
                 const leaderWrite = await client.api.groups[":groupSlug"][
                     "leader-permissions"
                 ].$patch({
@@ -623,7 +603,6 @@ describe("group positions", () => {
                 });
                 expect(leaderWrite.status).toBe(200);
 
-                // Editing the verv leaves Index's leader role alone.
                 const vervWrite = await client.api.groups[
                     ":groupSlug"
                 ].positions[":positionId"].$patch({
@@ -644,15 +623,12 @@ describe("group positions", () => {
                 expect(verv?.permissions).toEqual([]);
                 expect(verv?.name).toBe("Digitalminister");
 
-                // Each page reports only its own role.
                 const leaderRead = await client.api.groups[":groupSlug"][
                     "leader-permissions"
                 ].$get({ param: { groupSlug: index.slug } });
                 const leaderJson = await leaderRead.json();
                 expect(leaderJson.globalPermissions).toEqual(["root"]);
 
-                // The leader of Index has root from the leader role, whatever
-                // the HS verv says — and loses it with the leadership.
                 const leader = await ctx.utils.createTestUser();
                 await addUserToGroup(ctx, leader.id, "hs", "member");
                 await addUserToGroup(ctx, leader.id, index.slug, "leader");
@@ -757,7 +733,6 @@ describe("group positions", () => {
                     { positionId: vp!.id, userId: visepresident.id },
                 ]);
 
-                // Losing a subgroup's leadership.
                 await updateGroupMemberRole(
                     ctx,
                     leader.id,
@@ -765,7 +740,6 @@ describe("group positions", () => {
                     "member",
                 );
 
-                // Losing an AU verv.
                 const unassign = await client.api.groups[
                     ":groupSlug"
                 ].positions[":positionId"].holders[":userId"].$delete({
@@ -777,7 +751,6 @@ describe("group positions", () => {
                 });
                 expect(unassign.status).toBe(200);
 
-                // An AU verv being deleted outright.
                 const deleted = await client.api.groups[":groupSlug"].positions[
                     ":positionId"
                 ].$delete({
@@ -816,18 +789,15 @@ describe("group positions", () => {
 
                 const scoped = `events:payments:refund@group:${group.slug}`;
 
-                // A plain member does not hold the leader's set
                 expect(await getUserPermissions(ctx, user.id)).not.toContain(
                     scoped,
                 );
 
-                // Promote to leader → granted, with nothing written to sync
                 await updateGroupMemberRole(ctx, user.id, group.slug, "leader");
                 expect(await getUserPermissions(ctx, user.id)).toContain(
                     scoped,
                 );
 
-                // Demote → gone again on the next check
                 await updateGroupMemberRole(ctx, user.id, group.slug, "member");
                 expect(await getUserPermissions(ctx, user.id)).not.toContain(
                     scoped,
@@ -841,8 +811,6 @@ describe("group positions", () => {
             async ({ ctx }) => {
                 const user = await ctx.utils.createTestUser();
                 const group = await ctx.utils.createTestGroup();
-                // Explicit slug: createTestGroup derives one from Date.now(),
-                // so two in the same millisecond collide on the primary key.
                 const other = await ctx.utils.createTestGroup({
                     slug: `member-perms-other-${crypto.randomUUID()}`,
                 });
@@ -865,12 +833,10 @@ describe("group positions", () => {
                 expect(permissions).toContain(
                     `events:create@group:${group.slug}`,
                 );
-                // Scoped, so it never reaches another group's events
                 expect(permissions).not.toContain(
                     `events:create@group:${other.slug}`,
                 );
                 expect(permissions).not.toContain("events:create");
-                // The global list is unscoped on purpose
                 expect(permissions).toContain("news:view");
             },
             500_000,
@@ -898,11 +864,6 @@ describe("group positions", () => {
                 const alumnus = await ctx.utils.createTestUser();
                 const stranger = await ctx.utils.createTestUser();
 
-                // Only a study-programme membership counts as proof that we
-                // once saw someone enrolled. Group memberships do not: every
-                // member migrated from Lepton has those, so treating them as
-                // history demoted the whole membership the first time Feide
-                // came back empty.
                 const [program] = await ctx.db
                     .insert(schema.studyProgram)
                     .values({
@@ -914,11 +875,6 @@ describe("group positions", () => {
                     .returning();
                 if (!program) throw new Error("Could not seed study programme");
 
-                // `feideActive` er det som gjør raden til bevis: bare en
-                // Feide-innlogging skriver den, og den skriver den hver gang —
-                // `false` også, siden et utløpt medlemskap fortsatt kommer med
-                // i `showAll=true`. En rad uten den er et gjett (fadderuka-
-                // registreringa, eller en manuell kullretting), ikke historikk.
                 await ctx.db.insert(schema.studyProgramMembership).values({
                     userId: alumnus.id,
                     studyProgramId: program.id,
@@ -929,9 +885,6 @@ describe("group positions", () => {
 
                 await ctx.db.transaction(async (tx) => {
                     await syncBaselineRoles(tx, student.id, true);
-                    // Fixed date, outside the semester registration window: an
-                    // inactive reading is deliberately no verdict inside it, so
-                    // with the wall clock this case would flip every September.
                     await syncBaselineRoles(
                         tx,
                         alumnus.id,
@@ -948,9 +901,6 @@ describe("group positions", () => {
                 expect(strangerRoles).not.toContain("member");
                 expect(strangerRoles).not.toContain("alumni");
 
-                // A group membership alone must never cost anyone "member":
-                // an empty Feide result is equally consistent with the
-                // programme simply not coming through.
                 const group = await ctx.utils.createTestGroup();
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: student.id,
@@ -962,10 +912,6 @@ describe("group positions", () => {
                 });
                 expect(await getUserRoles(ctx, student.id)).toContain("member");
 
-                // Graduating: once a login has seen them enrolled, an empty
-                // Feide result does mean they finished. `feideActive: false`
-                // is that login — the lapsed membership `showAll=true` still
-                // returns.
                 await ctx.db.insert(schema.studyProgramMembership).values({
                     userId: student.id,
                     studyProgramId: program.id,
@@ -986,8 +932,6 @@ describe("group positions", () => {
                 expect(graduated).not.toContain("member");
                 expect(graduated).toContain("alumni");
 
-                // Sanity: the member role row still exists (we removed the
-                // assignment, not the role)
                 expect(memberRole.name).toBe("member");
             },
             500_000,

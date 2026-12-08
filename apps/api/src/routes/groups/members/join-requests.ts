@@ -92,8 +92,6 @@ export const approveJoinRequestRoute = route().post(
         const userId = c.req.param("userId");
         const group = await findGroup(ctx, c.req.param("groupSlug"));
 
-        // Forespørselen kan være fra før gruppa ble arkivert eller gjort om
-        // til en annen type, og da skal den ikke kunne gi medlemskap.
         if (!acceptsJoinRequests(group)) {
             throw HTTPAppException.BadRequest(
                 "Denne gruppen tar ikke imot forespørsler",
@@ -113,10 +111,6 @@ export const approveJoinRequestRoute = route().post(
             );
         }
 
-        // Slett forespørselen før medlemskapet opprettes, så en godkjenning
-        // som kolliderer med en tilbaketrekking eller et avslag ikke legger
-        // til noen som ikke lenger ber om det. Feiler medlemskapet, rulles
-        // slettingen tilbake og forespørselen står fortsatt.
         const membership = await ctx.db.transaction(async (tx) => {
             const [request] = await tx
                 .delete(schema.groupJoinRequest)

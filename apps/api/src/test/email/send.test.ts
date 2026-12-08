@@ -11,7 +11,6 @@ describe("send email endpoint", () => {
                 Authorization: "Bearer test-email-api-key",
             });
 
-            // Send email to single recipient
             const response = await client.api.email.send.$post({
                 json: {
                     to: "test@example.com",
@@ -31,7 +30,6 @@ describe("send email endpoint", () => {
 
             const json = await response.json();
 
-            // Verify response
             expect(response.status).toBe(200);
             expect(json).toMatchObject({
                 success: true,
@@ -39,7 +37,6 @@ describe("send email endpoint", () => {
                 recipientCount: 1,
             });
 
-            // Verify Redis queue has the job
             const emailQueue =
                 ctx.queue.getQueue<EmailQueueJobData>(EMAIL_QUEUE_NAME);
             const jobs = await emailQueue.getJobs(["waiting", "active"]);
@@ -75,7 +72,6 @@ describe("send email endpoint", () => {
                 "user3@example.com",
             ];
 
-            // Send email to multiple recipients
             const response = await client.api.email.send.$post({
                 json: {
                     to: recipients,
@@ -101,7 +97,6 @@ describe("send email endpoint", () => {
 
             const json = await response.json();
 
-            // Verify response
             expect(response.status).toBe(200);
             expect(json).toMatchObject({
                 success: true,
@@ -109,20 +104,17 @@ describe("send email endpoint", () => {
                 recipientCount: 3,
             });
 
-            // Verify Redis queue has all the jobs
             const emailQueue =
                 ctx.queue.getQueue<EmailQueueJobData>(EMAIL_QUEUE_NAME);
             const jobs = await emailQueue.getJobs(["waiting", "active"]);
 
             expect(jobs).toHaveLength(3);
 
-            // Verify each job has the correct recipient
             const jobRecipients = jobs
                 .map((job) => job?.data.options.to)
                 .sort();
             expect(jobRecipients).toEqual(recipients.sort());
 
-            // Verify all jobs have the same subject and content
             for (const job of jobs) {
                 expect(job?.data.options.subject).toBe("Multi-Recipient Test");
                 const content = job?.data.content;
@@ -246,7 +238,6 @@ describe("send email endpoint", () => {
                 Authorization: "test-email-api-key",
             });
 
-            // Test without "Bearer" prefix
             const response = await client.api.email.send.$post({
                 json: {
                     to: "test@example.com",
@@ -345,8 +336,6 @@ describe("send email endpoint", () => {
 
             expect(response.status).toBe(403);
 
-            // Nothing may be queued: a refused sender that still sent would be
-            // the whole point of the check.
             const emailQueue =
                 ctx.queue.getQueue<EmailQueueJobData>(EMAIL_QUEUE_NAME);
             const jobs = await emailQueue.getJobs(["waiting", "active"]);

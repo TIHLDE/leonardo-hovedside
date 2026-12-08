@@ -9,7 +9,6 @@ import type { ApplicationWithDetails } from "./types";
 
 type ApplicationTable = typeof schema.application;
 
-/** The relational `with` clause every detailed application read shares. */
 const applicationWith = {
     expense: { with: { group: { columns: { slug: true, name: true } } } },
     support: { with: { group: { columns: { slug: true, name: true } } } },
@@ -36,12 +35,6 @@ export async function listApplications(
     ctx: AppContext,
     options: {
         types: ApplicationType[];
-        /**
-         * Per-type group restriction from a group-scoped grant. A type absent
-         * here (or mapped to null) is unrestricted; a list narrows the results
-         * to søknader belonging to those groups, so NoK's inbox holds NoK's
-         * utlegg and nothing else.
-         */
         groupSlugsByType?: Partial<Record<ApplicationType, string[] | null>>;
         status?: schema.ApplicationStatus;
         submittedById?: string;
@@ -51,9 +44,6 @@ export async function listApplications(
 ): Promise<ApplicationWithDetails[]> {
     if (options.types.length === 0) return [];
 
-    // Restricted types are matched by "type AND belongs to one of my groups";
-    // unrestricted ones by type alone. Anything else would either leak another
-    // group's utlegg or hide a Finansminister's whole inbox.
     const restricted = options.types.filter(
         (type) => (options.groupSlugsByType?.[type] ?? null) !== null,
     );
@@ -127,22 +117,6 @@ export async function listApplications(
     return rows as ApplicationWithDetails[];
 }
 
-/**
- * The signature line stamped into the PDF, e.g.
- * "brotherman: Dataingeniør - 2023".
- *
- * Derived from the session and the member's study groups. The old portal took
- * these values straight off the submitted form, which meant anyone could sign
- * as anyone; here the client cannot influence it. Falls back to just the
- * username when there is no study affiliation (alumni, honorary members).
- *
- * Reads the group projection rather than `studyProgramMembership` for the same
- * reason every other study read does — see {@link getUserStudy}. It used to
- * read the table, which has rows for 8 of 1707 members, so almost every
- * application was signed with a bare username; and it interpolated the year
- * unguarded, so the members who did have a row but no cohort were signed
- * "Digital Forretningsutvikling - null".
- */
 export async function buildSignature(
     ctx: AppContext,
     userId: string,
@@ -158,19 +132,11 @@ export async function buildSignature(
 
     if (!studyProgram) return label;
 
-    // A programme with no cohort still says more than the username alone.
     if (studyStartYear === null) return `${label}: ${studyProgram}`;
 
     return `${label}: ${studyProgram} - ${studyStartYear}`;
 }
 
-/**
- * Render the PDF and store it as a private asset, returning its key.
- *
- * Callers treat a failure here as non-fatal: a submission must never be lost
- * because one attachment was malformed. `POST /:id/pdf/regenerate` is the
- * repair path.
- */
 export async function generateApplicationPdf(
     ctx: AppContext,
     application: ApplicationWithDetails,
@@ -194,14 +160,6 @@ export async function generateApplicationPdf(
     return key;
 }
 
-/**
- * Claim the staged assets a submission refers to.
- *
- * Verifies each key belongs to the submitting user and is still staged before
- * promoting it. Without this check a member could attach someone else's
- * staged upload to their own søknad and then read it back through the
- * authorized attachment route.
- */
 export async function claimAttachments(
     ctx: AppContext,
     assetKeys: string[],

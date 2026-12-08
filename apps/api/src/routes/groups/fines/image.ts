@@ -6,8 +6,6 @@ import { isValidUUID } from "~/lib/validation/uuid";
 import { captureAuth } from "~/middleware/auth";
 import { canViewFines, requireFinesGroup } from "./permissions";
 
-// 404 og ikke 403 på alle avslag: en 403 ville bekreftet at boten finnes og
-// har et bilde, og det er nettopp det en utenforstående ikke skal lære.
 function notFound(): HTTPException {
     return new HTTPException(404, { message: "Fine image not found" });
 }
@@ -61,8 +59,6 @@ confirms that a given fine or picture exists.`,
 
         if (!fine || fine.groupSlug !== groupSlug) throw notFound();
 
-        // Begge parter i boten beholder den uansett hva medlemslista sier —
-        // samme regel som GET /:groupSlug/fines/:fineId.
         const isParty =
             fine.userId === user.id || fine.createdByUserId === user.id;
 
@@ -91,7 +87,6 @@ confirms that a given fine or picture exists.`,
                 "Content-Disposition": `inline; filename="${encodeURIComponent(
                     asset?.originalFilename ?? "bot-bilde",
                 )}"`,
-                // Tilgangen følger medlemskap, og medlemskap endrer seg.
                 "Cache-Control": "private, no-store",
             },
         });

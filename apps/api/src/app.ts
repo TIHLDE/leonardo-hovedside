@@ -38,17 +38,12 @@ import { toddelRoutes } from "./routes/toddel";
 import { notificationRoutes } from "./routes/notification";
 import { userRoutes } from "./routes/user";
 
-/**
- * Hono context variables type definition.
- * This allows accessing services via c.get('services').
- */
 type Variables = {
     ctx: AppContext;
     service: AppServices;
 };
 
 export const createApp = async (variables?: Variables) => {
-    // Use or generate app context
     let ctx: AppContext;
     let service: AppServices;
     if (variables) {
@@ -58,11 +53,9 @@ export const createApp = async (variables?: Variables) => {
         ctx = await createAppContext();
         service = createAppServices(ctx);
 
-        // Setup cron jobs and workers
         const { startBackgroundJobs } = await import("./lib/jobs");
         startBackgroundJobs(ctx);
 
-        // Seed DB with default values if necessary
         if (env.SEED_DB) {
             import("./db/seed").then(({ default: seed }) => seed(ctx));
         }
@@ -72,9 +65,6 @@ export const createApp = async (variables?: Variables) => {
         .basePath("/api")
         .on(["POST", "GET"], "/auth/*", async (c) => {
             const { auth } = c.get("ctx");
-            // Sign-in and sign-out are also where a session cookie left over
-            // from the host-only days gets expired — see
-            // {@link clearStaleHostOnlySessionCookies}.
             return clearStaleHostOnlySessionCookies(
                 await auth.handler(c.req.raw),
             );
@@ -114,13 +104,6 @@ export const createApp = async (variables?: Variables) => {
         .use(
             "*",
             cors({
-                // Credentialed requests need an explicit origin — never "*".
-                // WEBSITE_ORIGINS is WEBSITE_URL plus the other frontend
-                // origins this deployment answers on (see env.ts).
-                // Outside production, keep localhost usable even when
-                // WEBSITE_URL points somewhere else (an ngrok tunnel, say).
-                // Any localhost port is accepted in dev so worktrees/dev
-                // servers on non-default ports can talk to the API.
                 origin: (origin) => {
                     if (env.WEBSITE_ORIGINS.includes(origin)) return origin;
                     if (
@@ -131,8 +114,6 @@ export const createApp = async (variables?: Variables) => {
                     }
                     return undefined;
                 },
-                // `x-captcha-response` carries the Turnstile token on sign-up;
-                // without it the browser's preflight blocks the request.
                 allowHeaders: [
                     "Content-Type",
                     "Authorization",
@@ -206,7 +187,4 @@ export const createApp = async (variables?: Variables) => {
     return app;
 };
 
-/**
- * Type of the application, which can be used to get a type-safe client
- */
 export type App = Awaited<ReturnType<typeof createApp>>;

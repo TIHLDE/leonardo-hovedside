@@ -3,14 +3,6 @@ import { describe, expect } from "vitest";
 import seedAllergies from "~/db/seed/user";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Allergiene arrangøren trenger for å bestille mat.
- *
- * Det som testes hardest her er tellingen: «har ikke svart» og «har ingen
- * allergier» er to forskjellige svar, og kjøkkenet må ikke lese det ene som
- * det andre.
- */
-
 async function createEvent(ctx: any, slug: string) {
     await ctx.utils.setupGroups();
     await ctx.utils.setupEventCategories();
@@ -24,7 +16,6 @@ async function createEvent(ctx: any, slug: string) {
     });
 }
 
-/** Melder brukeren på og oppgir allergiene deres direkte i databasen. */
 async function joinWithAllergies(
     ctx: any,
     eventId: string,
@@ -62,8 +53,6 @@ describe("event allergies", () => {
     integrationTest(
         "counts answered, unanswered and allergic participants separately",
         async ({ ctx }) => {
-            // `gluten` og `nuts` kommer fra migrasjonen som seeder Mattilsynets
-            // 14, så de skal ikke settes inn her.
             const event = await createEvent(ctx, "immeball-tellinger");
 
             const admin = await ctx.utils.createTestUser();
@@ -100,13 +89,10 @@ describe("event allergies", () => {
             expect(body.withAllergies).toBe(2);
             expect(body.confirmedNone).toBe(1);
             expect(body.notAnswered).toBe(1);
-            // De tre tallene er en oppdeling av deltakerne, ikke tre uavhengige
-            // målinger — går de ikke opp, lyver bunnlinja i arrangørfanen.
             expect(
                 body.withAllergies + body.confirmedNone + body.notAnswered,
             ).toBe(body.totalParticipants);
 
-            // Gluten står øverst fordi to har det. Fritekst telles ved siden av.
             expect(body.summary[0]).toEqual({
                 label: "Glutenholdig korn",
                 count: 2,
@@ -118,7 +104,6 @@ describe("event allergies", () => {
                 custom: true,
             });
 
-            // Bare de som faktisk har oppgitt noe står i lista.
             expect(body.participants.length).toBe(2);
         },
         500_000,
@@ -150,7 +135,6 @@ describe("event allergies", () => {
             });
 
             const body = await response.json();
-            // Ett kjøkken-relevant tall, ikke to nesten like linjer.
             expect(body.summary).toEqual([
                 { label: "Nøtter", count: 2, custom: true },
             ]);
@@ -161,8 +145,6 @@ describe("event allergies", () => {
     integrationTest(
         "merges catalogue rows that share a label",
         async ({ ctx }) => {
-            // Slik ser Lepton-arven ut: samme allergi importert som to rader
-            // fordi fritekstsvarene hadde ulik skrivemåte.
             await ctx.db.insert(schema.allergy).values([
                 { slug: "peanotter", label: "Peanøtter" },
                 { slug: "peanøtter", label: "Peanøtter" },
@@ -177,8 +159,6 @@ describe("event allergies", () => {
             const first = await ctx.utils.createTestUser();
             const second = await ctx.utils.createTestUser();
 
-            // Én person har begge radene hengt på seg og skal likevel telle én
-            // gang; den andre har den ene.
             await joinWithAllergies(ctx, event.id, first.id, {
                 slugs: ["peanotter", "peanøtter"],
                 confirmed: true,
@@ -196,7 +176,6 @@ describe("event allergies", () => {
             expect(body.summary).toEqual([
                 { label: "Peanøtter", count: 2, custom: false },
             ]);
-            // Og personraden viser den ikke to ganger.
             const listed = body.participants.find((p) => p.userId === first.id);
             expect(listed?.allergies.length).toBe(1);
         },
@@ -206,7 +185,6 @@ describe("event allergies", () => {
     integrationTest(
         "counts a catalogue pick and the same word typed by hand as one",
         async ({ ctx }) => {
-            // `nuts` har etiketten «Nøtter» fra migrasjonen.
             const event = await createEvent(ctx, "immeball-blandet");
 
             const admin = await ctx.utils.createTestUser();
@@ -230,8 +208,6 @@ describe("event allergies", () => {
             });
 
             const body = await response.json();
-            // Kjøkkenet bryr seg om at to personer ikke tåler nøtter, ikke om
-            // hvordan de svarte.
             expect(body.summary).toEqual([
                 { label: "Nøtter", count: 2, custom: false },
             ]);
@@ -275,7 +251,6 @@ describe("event allergies", () => {
             });
 
             const body = await response.json();
-            // Kjøkkenet lager mat til dem som har plass, ikke til køen.
             expect(body.totalParticipants).toBe(1);
             expect(body.summary).toEqual([
                 { label: "Gluten", count: 1, custom: true },
@@ -296,8 +271,6 @@ describe("event allergies", () => {
                 param: { eventId: event.id },
             });
 
-            // Helseopplysninger, så tilgangen følger arrangementet — ikke det
-            // at man er innlogget.
             expect(response.status).toBe(403);
         },
         500_000,

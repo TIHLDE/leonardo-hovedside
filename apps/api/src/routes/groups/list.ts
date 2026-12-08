@@ -50,11 +50,6 @@ export const listRoute = route().get(
             orderBy: { name: "asc" },
         });
 
-        // Archived groups are open to everyone, except a private one, which
-        // stays with whoever may open its page. Asked through the very check
-        // the page uses, so the list never offers a group the page refuses,
-        // nor hides one it would open. Archived private groups are few, so
-        // the per-group check is cheap.
         const userId = c.get("user")?.id;
         const groups =
             archived === "true"
@@ -69,7 +64,6 @@ export const listRoute = route().get(
                   ).filter((group) => group !== null)
                 : found;
 
-        // Fetch member counts in one aggregated query instead of per group
         const memberCounts = await db
             .select({
                 groupSlug: schema.groupMembership.groupSlug,

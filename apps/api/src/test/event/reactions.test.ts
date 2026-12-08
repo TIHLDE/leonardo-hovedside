@@ -59,7 +59,6 @@ describe("event reactions", () => {
                 .where(eq(schema.user.id, user.id));
             const client = await ctx.utils.clientForUser(user);
 
-            // Add
             const createResponse = await client.api.event[
                 ":eventId"
             ].reactions.$post({
@@ -90,7 +89,6 @@ describe("event reactions", () => {
                 },
             ]);
 
-            // Replace — still exactly one reaction
             const replaceResponse = await client.api.event[
                 ":eventId"
             ].reactions.$post({
@@ -110,7 +108,6 @@ describe("event reactions", () => {
             expect(afterReplaceBody.reactions).toHaveLength(1);
             expect(afterReplaceBody.reactions[0]?.emoji).toBe("❤️");
 
-            // Remove
             const deleteResponse = await client.api.event[
                 ":eventId"
             ].reactions.$delete({
@@ -127,7 +124,6 @@ describe("event reactions", () => {
             }
             expect(afterDeleteBody.reactions).toHaveLength(0);
 
-            // Removing again — there is nothing to remove
             const secondDelete = await client.api.event[
                 ":eventId"
             ].reactions.$delete({
@@ -204,9 +200,6 @@ describe("event reactions", () => {
                 visibility: "members",
             });
 
-            // Not a member yet: the account waits for an admin's approval.
-            // requireAuth turns those away before the route looks at the
-            // event, so the answer is 403 rather than the detail route's 404.
             const pending = await ctx.utils.createTestUser();
             await ctx.db
                 .update(schema.user)

@@ -7,10 +7,6 @@ import {
 import { requireAuthAllowPending } from "~/middleware/auth";
 import { calendarSubscriptionSchema } from "../../schema";
 
-/**
- * URL-en brukeren limer inn i kalenderen sin. Nøkkelen lages første gang
- * ruta kalles, så brukere som aldri åpner siden får aldri noen nøkkel.
- */
 export const getCalendarSubscriptionRoute = route().get(
     "/",
     describeRoute({

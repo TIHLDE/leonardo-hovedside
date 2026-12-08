@@ -6,13 +6,6 @@ import {
 } from "~/lib/event/payment-review";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * A member displaced by a prioritised registration keeps their payment on
- * purpose — it is what lets them take a spot back without paying again. That
- * reason expires when the event starts, but the refund itself stays a decision
- * for the arranging group. These tests pin down that somebody is actually asked
- * to make it.
- */
 describe("Betalinger uten plass — varsel til arrangør", () => {
     integrationTest(
         "tells the organiser group's leaders who paid without holding a spot",
@@ -36,7 +29,6 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
                 role: "leader",
             });
 
-            // Paid, but pushed onto the waiting list.
             const displaced = await ctx.auth.api.createUser({
                 body: {
                     email: "displaced@test.com",
@@ -61,7 +53,6 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
                 receivedPaymentAt: new Date(),
             });
 
-            // Paid and holds the spot — must not be reported.
             const attending = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId: event.id,
@@ -92,7 +83,6 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
             expect(notifications[0]?.description).toContain("Fortrengt Medlem");
             expect(notifications[0]?.description).not.toContain(attending.name);
 
-            // Claimed, so a second sweep sends nothing.
             const again = await notifyOrganizersOfPaymentsWithoutSpot(
                 event.id,
                 ctx,

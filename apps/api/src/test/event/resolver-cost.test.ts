@@ -12,21 +12,6 @@ vi.mock("~/lib/vipps", () => ({
     verifyVippsWebhookRequest: vi.fn(),
 }));
 
-/**
- * What one resolver pass costs in database round trips.
- *
- * The number is the point, not the wall clock: locally every query answers in
- * microseconds, while in production each one is a round trip from a loaded API
- * container. The batch that opened the immatrikuleringsball — 121 sign-ups in
- * three seconds — took 5,5 seconds to resolve, ~70 ms per member, because the
- * pass asked seven questions per member one after the other while holding its
- * `FOR UPDATE` locks.
- *
- * Only what happens before the commit is what a member waits for: that is when
- * their spot becomes visible. The notifications after it are counted separately
- * so a regression in one is not hidden by the other.
- */
-
 const MEMBERS = 120;
 
 type CountingPglite = {
@@ -106,11 +91,6 @@ describe("Resolver cost", () => {
             });
             expect(payments).toHaveLength(MEMBERS);
 
-            /**
-             * The bound that keeps the win: a pass costs a handful of
-             * statements plus what the waitlist needs, never one per member.
-             * It was 840 before the batching, seven per member.
-             */
             expect(queriesAtCommit).toBeLessThan(MEMBERS / 2);
         },
         500_000,

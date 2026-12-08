@@ -44,18 +44,12 @@ export const createFineRoute = route().post(
         const user = c.get("user");
         const groupSlug = c.req.param("groupSlug");
 
-        /**
-         * The permission was checked against the path's group, so a body
-         * pointing somewhere else would write the fine into a group the caller
-         * was never authorised for.
-         */
         if (body.groupSlug !== groupSlug) {
             throw new HTTPException(400, {
                 message: `Body group "${body.groupSlug}" does not match the group in the URL "${groupSlug}"`,
             });
         }
 
-        // Validate group exists and has fines activated
         const group = await db
             .select()
             .from(schema.group)
@@ -75,16 +69,6 @@ export const createFineRoute = route().post(
             });
         }
 
-        /**
-         * Lepton's create rule was "admin, or a member of this group", and
-         * that is now the whole rule: bøter are membership, not a permission.
-         * The botsjef counts even if their membership lapsed, and root reaches
-         * across groups.
-         *
-         * Checked before the body is validated: someone with no business in
-         * this group must not learn from the error whether a given user exists
-         * or is a member of it.
-         */
         const isPrivileged =
             group.finesAdminId === user.id ||
             (await hasPermission(ctx, user.id, "root"));
@@ -98,7 +82,6 @@ export const createFineRoute = route().post(
             });
         }
 
-        // Validate user exists
         const targetUser = await db
             .select()
             .from(schema.user)
@@ -112,27 +95,12 @@ export const createFineRoute = route().post(
             });
         }
 
-        /**
-         * Lepton refused this in `Fine.clean()` with UserIsNotInGroup. Without
-         * it a group can fine anyone on the site, and the fined person cannot
-         * even open the page the fine lives on.
-         *
-         * Same eligibility rule as the giver, and for the same reason: in a
-         * study group the roster still lists everyone who ever took the
-         * programme, and an alumnus who cannot read the group's bøter must not
-         * be handed one either.
-         */
         if (!(await isFinesEligibleMember(ctx, body.userId, group))) {
             throw new HTTPException(400, {
                 message: `User "${body.userId}" is not a member of group "${groupSlug}"`,
             });
         }
 
-        /**
-         * A paragraph belongs to exactly one group's lovverk. Without this
-         * check a fine could cite another group's paragraph — the response
-         * would then show a title from a lovverk the members cannot read.
-         */
         if (body.lawId) {
             const law = await db
                 .select()
@@ -148,12 +116,8 @@ export const createFineRoute = route().post(
             }
         }
 
-        // Uploaded pictures are staged until a row claims them; without
-        // this the cleanup cron deletes the file after two days. Privat fordi
-        // bildet viser hvem som ble bøtelagt for hva.
         await claimPrivateAssetUrls(bucket, [body.image]);
 
-        // Create the fine
         const [created] = await db
             .insert(schema.fine)
             .values({
@@ -167,8 +131,6 @@ export const createFineRoute = route().post(
             throw new HTTPException(500, { message: "Failed to create fine" });
         }
 
-        // Re-read with the relations the response schema promises — the insert
-        // itself returns the bare row, without user, creator or paragraph.
         const newFine = await db.query.fine.findFirst({
             where: { id: created.id },
             with: {
@@ -190,18 +152,10 @@ export const createFineRoute = route().post(
             });
         }
 
-        /**
-         * Lepton told you when you had been fined; without this the bot only
-         * appears if you happen to open the group's bøter tab. A failing
-         * notification must not undo a fine that is already in the database, so
-         * the error is logged rather than thrown.
-         */
         const offence = newFine.law
             ? `paragraf "${Number(newFine.law.paragraph).toFixed(2)} ${newFine.law.title}"`
             : `"${newFine.reason}"`;
 
-        // En negativ bot er en motpost, ikke en straff: «har gitt deg -2
-        // bøter for å ha brutt ...» leser som en ny bot.
         const giver = newFine.createdByUser?.name ?? "Noen";
         const notification =
             newFine.amount < 0

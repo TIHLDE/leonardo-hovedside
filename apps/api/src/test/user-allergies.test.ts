@@ -4,14 +4,6 @@ import { describe, expect } from "vitest";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * GET/PUT /api/user/:id/allergies — correcting a member's allergies for them.
- *
- * Allergies are the one setting someone else has to be able to fix, because
- * arrangører order food from them. Everything else about a profile stays the
- * member's own answer.
- */
-
 const seedAllergies = async (db: IntegrationTestContext["db"]) => {
     await db
         .insert(schema.allergy)
@@ -41,9 +33,6 @@ describe("PUT /api/user/:id/allergies", () => {
     integrationTest(
         "sets allergies for a member who never onboarded",
         async ({ ctx }) => {
-            // The interesting case: `user_setting_allergy` points at the
-            // settings row, not at the user, and most members migrated from
-            // Lepton have no settings row at all.
             await seedAllergies(ctx.db);
 
             const admin = await ctx.utils.createTestUser();
@@ -64,7 +53,6 @@ describe("PUT /api/user/:id/allergies", () => {
                 "notter",
             ]);
 
-            // The placeholder row is recognisable as "never answered".
             const [settings] = await ctx.db
                 .select()
                 .from(schema.userSettings)
@@ -121,7 +109,6 @@ describe("PUT /api/user/:id/allergies", () => {
 
         expect(res.status).toBe(400);
 
-        // Checked before the write, so the previous set survives the attempt.
         const read = await client.api.user[":id"].allergies.$get({
             param: { id: target.id },
         });

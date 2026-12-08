@@ -5,7 +5,6 @@ export const createCreatePendingRegistration =
     (ctx: TestUtilContext) => async (eventId: string, userId: string) => {
         const now = new Date();
 
-        // Insert pending registration in database
         const [reg] = await ctx.db
             .insert(schema.eventRegistration)
             .values({

@@ -1,8 +1,6 @@
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== INPUT SCHEMAS =====
-
 export const createFineSchema = Schema(
     "CreateFine",
     z.object({
@@ -18,8 +16,6 @@ export const createFineSchema = Schema(
         amount: z
             .number()
             .int()
-            // Negativt er lov: en bot kan trekkes tilbake eller kompenseres
-            // med en motpost, og 0 er en advarsel som ikke teller i summene.
             .meta({ description: "Number of fines given (may be negative)" }),
         defense: z
             .string()
@@ -85,8 +81,6 @@ export const batchUpdateUserFinesSchema = Schema(
         status: fineStatusSchema,
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const fineSchema = Schema(
     "Fine",
@@ -186,13 +180,6 @@ export const fineListResponseSchema = Schema(
     }),
 );
 
-/**
- * Group totals, one bucket per status. The buckets are mutually exclusive
- * because a fine has exactly one status — unlike Lepton, where `payed` and
- * `approved` were independent booleans and an unapproved-but-paid fine was
- * counted twice. `rejected` is deliberately left out of every bucket: a
- * rejected fine is not owed.
- */
 export const fineStatisticsSchema = Schema(
     "FineStatistics",
     z.object({

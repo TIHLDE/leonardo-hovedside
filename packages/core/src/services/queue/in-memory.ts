@@ -65,8 +65,6 @@ export class InMemoryQueue<TData = unknown> implements QueueLike<TData> {
 
         this.jobs.push(job);
 
-        // In inline mode, delayed jobs are intentionally NOT run automatically —
-        // tests drive expiration explicitly to keep timing deterministic.
         if (this.mode === "inline" && !options?.delay) {
             await this.processInline(job);
         }

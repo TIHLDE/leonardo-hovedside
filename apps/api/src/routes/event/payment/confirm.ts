@@ -5,18 +5,6 @@ import { route } from "~/lib/route";
 import { requireAuth } from "~/middleware/auth";
 import { confirmPaymentResponseSchema } from "../schema";
 
-/**
- * "Did my payment go through?", asked by the member who just came back from
- * Vipps.
- *
- * Vipps returns the member to the event page the moment they confirm, which is
- * regularly before the webhook has reached us. Until this route existed the
- * page they landed on still said "venter på betaling", and the only way out was
- * to reload until the webhook happened to arrive.
- *
- * The route only ever looks at the caller's own payment, so it cannot be used
- * to poke at anybody else's.
- */
 export const confirmPaymentRoute = route().post(
     "/:eventId/payment/confirm",
     describeRoute({

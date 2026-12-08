@@ -22,19 +22,10 @@ import { strikeListResponseSchema } from "./schema";
 type StrikeTable = typeof schema.eventStrike;
 
 const requireStrikePermission = requireAccess({
-    // Coarse gate only: a group-scoped grant is enough to have prikker to
-    // read, and the handler narrows the listing to exactly those groups.
     permission: strikePermissions("view"),
     anyGroupScope: true,
 });
 
-/**
- * Everyone may read their own prikker — `?userId=<seg selv>` needs no grant.
- * Anything wider (all strikes, or someone else's) still requires
- * `events:strikes:view`, or the right to arrange the events they came from.
- * Without this, the "Prikker" page on a member's own profile could never load
- * anything.
- */
 const requireStrikeAccess = createMiddleware(async (c, next) => {
     const user = c.get("user");
     if (user && c.req.query("userId") === user.id) {
@@ -78,17 +69,8 @@ export const listStrikesRoute = route().get(
         const isOwnStrikes = userId === c.get("user").id;
 
         const pageOffset = getPageOffset(page, pageSize);
-        // Only list strikes that are still active (not expired / not aged out
-        // past the freeze-adjusted 20-day window).
         const activeCutoff = getStrikeActiveCutoff();
 
-        /**
-         * Narrow to the groups whose arrangementer the reader answers for.
-         *
-         * The gate above accepts a group-scoped grant, so without this a NoK
-         * verv would open every group's prikker at once. Reading your own is
-         * never narrowed — that branch skips the gate entirely.
-         */
         const scopes = isOwnStrikes
             ? "*"
             : await getPermissionGroupScopes(
@@ -111,9 +93,7 @@ export const listStrikesRoute = route().get(
                                         schema.event.organizerGroupSlug,
                                         scopes,
                                     )
-                                  : // No group at all: match nothing rather
-                                    // than everything.
-                                    sql`false`,
+                                  : sql`false`,
                           ),
                   );
 

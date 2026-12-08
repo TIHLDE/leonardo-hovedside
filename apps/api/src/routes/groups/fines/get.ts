@@ -42,8 +42,6 @@ export const getFineRoute = route().get(
 
         const group = await requireFinesGroup(ctx, groupSlug);
 
-        // Include public user info (name/image) so the UI can display names
-        // instead of user IDs
         const fine = await db.query.fine.findFirst({
             where: { id: fineId },
             with: {
@@ -83,14 +81,6 @@ export const getFineRoute = route().get(
             });
         }
 
-        /**
-         * Check authorization: a fine you are party to, membership in the
-         * group (Lepton parity), the fines admin, or root.
-         *
-         * Party is both ends of the bot — the member who got it and the one
-         * who wrote it. Neither loses sight of it by leaving the group: the
-         * receiver still owes it, and the giver still has to answer for it.
-         */
         const isParty =
             fine.userId === user.id || fine.createdByUserId === user.id;
 

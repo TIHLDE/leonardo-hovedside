@@ -43,9 +43,6 @@ export const listEventPaymentsRoute = route().get(
         })
         .build(),
     requireAuth,
-    // `hasPermission` is an exact string match with no hierarchy, so
-    // `events:manage` does NOT imply `events:payments:view`. Every permission
-    // that should grant read access has to be listed explicitly.
     requireEventAccess({
         permission: ["events:payments:view", "events:manage", "events:update"],
         ownership: isEventOwner,
@@ -83,8 +80,6 @@ export const listEventPaymentsRoute = route().get(
             },
         });
 
-        // The summary covers the whole event, not just the current page, so it
-        // is computed from an unfiltered read of every payment row.
         const allPayments = await db
             .select({
                 status: schema.eventPayment.status,

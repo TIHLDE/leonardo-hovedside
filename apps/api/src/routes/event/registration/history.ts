@@ -13,12 +13,6 @@ import {
 } from "~/middleware/pagination";
 import { myEventHistorySchema } from "../schema";
 
-/**
- * The events the caller has actually been to. Cancelled and pending
- * registrations are left out — those never became attendance — and the list
- * stops at events that have already ended, so it reads as a history rather
- * than a mix of past and upcoming.
- */
 export const getMyEventHistoryRoute = route().get(
     "/my-registrations",
     describeRoute({

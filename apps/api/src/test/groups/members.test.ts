@@ -3,11 +3,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Consolidated tests for group member operations.
- * Combines: members/add.test.ts, members/remove.test.ts, members/list.test.ts, members/update.test.ts
- */
-
 describe("group members", () => {
     describe("add group member", () => {
         integrationTest(
@@ -22,7 +17,6 @@ describe("group members", () => {
                     slug: "test-group",
                 });
 
-                // Create another user to add as member
                 const memberUser = await ctx.auth.api.createUser({
                     body: {
                         email: "member@test.com",
@@ -175,8 +169,6 @@ describe("group members", () => {
                     },
                 });
 
-                // Leadership carries the group's leader role and, for
-                // subgroups, a seat in HS — that stays with groups:manage.
                 const response = await client.api.groups[
                     ":groupSlug"
                 ].members.$post({
@@ -266,7 +258,6 @@ describe("group members", () => {
                     },
                 });
 
-                // Add member first time
                 await client.api.groups[":groupSlug"].members.$post({
                     param: { groupSlug: group.slug },
                     json: {
@@ -275,7 +266,6 @@ describe("group members", () => {
                     },
                 });
 
-                // Try to add again
                 const response = await client.api.groups[
                     ":groupSlug"
                 ].members.$post({
@@ -311,14 +301,12 @@ describe("group members", () => {
                     },
                 });
 
-                // Add member
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: memberUser.user.id,
                     groupSlug: group.slug,
                     role: "member",
                 });
 
-                // Remove member
                 const response = await client.api.groups[":groupSlug"].members[
                     ":userId"
                 ].$delete({
@@ -330,7 +318,6 @@ describe("group members", () => {
 
                 expect(response.status).toBe(204);
 
-                // Verify member was removed
                 const membership = await ctx.db.query.groupMembership.findFirst(
                     {
                         where: {
@@ -436,7 +423,6 @@ describe("group members", () => {
                     slug: "member-list",
                 });
 
-                // Add some members
                 const member1 = await ctx.auth.api.createUser({
                     body: {
                         email: "member1@test.com",
@@ -487,7 +473,6 @@ describe("group members", () => {
                 expect(userIds).toContain(member1.user.id);
                 expect(userIds).toContain(member2.user.id);
 
-                // Each member includes public user info for display
                 const m1 = json.find((m) => m.userId === member1.user.id);
                 const m2 = json.find((m) => m.userId === member2.user.id);
                 expect(m1?.user).toMatchObject({
@@ -499,7 +484,6 @@ describe("group members", () => {
                     id: member2.user.id,
                     name: "Member 2",
                 });
-                // No sensitive fields leak through the user relation
                 expect(m1?.user).not.toHaveProperty("email");
             },
             500_000,
@@ -514,8 +498,6 @@ describe("group members", () => {
                 const group = await ctx.utils.createTestGroup({
                     slug: "study-list",
                 });
-                // Lepton stores these types in UPPERCASE — the route has to
-                // match case-insensitively, so seed them that way.
                 const study = await ctx.utils.createTestGroup({
                     slug: "dataingenior",
                     name: "Dataingeniør",
@@ -591,7 +573,6 @@ describe("group members", () => {
 
                 expect(studentRow?.user).toMatchObject({
                     studyProgram: "Dataingeniør",
-                    // The most recent cohort wins when someone has several.
                     studyStartYear: 2024,
                 });
                 expect(alumniRow?.user).toMatchObject({
@@ -664,14 +645,12 @@ describe("group members", () => {
                     },
                 });
 
-                // Add as member
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: memberUser.user.id,
                     groupSlug: group.slug,
                     role: "member",
                 });
 
-                // Update to leader
                 const response = await client.api.groups[":groupSlug"].members[
                     ":userId"
                 ].$patch({
@@ -742,8 +721,6 @@ describe("group members", () => {
 
                 expect(response.status).toBe(200);
 
-                // En gruppe har en leder: den forrige er na vanlig medlem, og
-                // ikke en usynlig ekstra leder som gruppesiden hopper over.
                 const memberships = await ctx.db.query.groupMembership.findMany(
                     {
                         where: { groupSlug: group.slug },
@@ -830,14 +807,12 @@ describe("group members", () => {
                     },
                 });
 
-                // Add as leader
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: leaderUser.user.id,
                     groupSlug: group.slug,
                     role: "leader",
                 });
 
-                // Update to member
                 const response = await client.api.groups[":groupSlug"].members[
                     ":userId"
                 ].$patch({
@@ -1059,8 +1034,6 @@ describe("group members", () => {
                 const president = await ctx.utils.createTestUser();
                 const client = await ctx.utils.clientForUser(president);
 
-                // Presidenten velges pa generalforsamlingen og sitter ikke i
-                // HS for hun tar over, sa medlemskapet opprettes underveis.
                 const hs = await ctx.utils.createTestGroup({
                     slug: "hs",
                     name: "Hovedstyret",
@@ -1098,8 +1071,6 @@ describe("group members", () => {
                     memberships.map((m) => [m.userId, m.role]),
                 );
                 expect(roleByUser.get(successor.user.id)).toBe("leader");
-                // Den avgatte presidenten blir sittende som vanlig medlem:
-                // HS-medlemskap legges til og fjernes for hand.
                 expect(roleByUser.get(president.id)).toBe("member");
             },
             500_000,
@@ -1130,8 +1101,6 @@ describe("group members", () => {
                     role: "leader",
                 });
 
-                // Finansministeren sitter i AU og blir vaerende i HS selv om
-                // hun gir fra seg ledervervet.
                 const [position] = await ctx.db
                     .insert(schema.groupPosition)
                     .values({ groupSlug: hs.slug, name: "Finansminister" })
@@ -1215,7 +1184,6 @@ describe("group members", () => {
                 expect(json[0]?.role).toBe("leader");
                 expect(json[0]?.user.name).toBe("Former Member");
                 expect(json[0]?.user.username).toBe("former");
-                // The stint starts when they joined, not when they left.
                 expect(
                     new Date(json[0]?.startedAt ?? 0).getTime(),
                 ).toBeLessThanOrEqual(
@@ -1284,7 +1252,6 @@ describe("group members", () => {
                     },
                 });
 
-                // First stint: an ordinary member.
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: member.user.id,
                     groupSlug: group.slug,
@@ -1296,7 +1263,6 @@ describe("group members", () => {
                     param: { groupSlug: group.slug, userId: member.user.id },
                 });
 
-                // Second stint: back as leader, then gone again.
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: member.user.id,
                     groupSlug: group.slug,
@@ -1318,7 +1284,6 @@ describe("group members", () => {
                 expect(json).toHaveLength(1);
                 expect(json[0]?.role).toBe("leader");
 
-                // Both periods are still stored — only the display folds them.
                 const stored =
                     await ctx.db.query.groupMembershipHistory.findMany({
                         where: { userId: member.user.id },

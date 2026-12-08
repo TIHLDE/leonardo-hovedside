@@ -13,13 +13,6 @@ vi.mock("~/lib/vipps", () => ({
     verifyVippsWebhookRequest: vi.fn(),
 }));
 
-/**
- * The one case where handing out spots in a single write at the end of the pass
- * could go wrong: a member takes the last spot early in the batch, and a
- * prioritised member swaps them out later in the same batch. The demotion is
- * written immediately, so a blind write at the end would put them straight back
- * into a spot that is no longer theirs — two members on a capacity of one.
- */
 describe("Swap inside a single resolver pass", () => {
     integrationTest(
         "a member swapped out mid-pass does not get their spot written back",
@@ -45,11 +38,9 @@ describe("Swap inside a single resolver pass", () => {
                 groupSlug: "prioritert-gjeng",
             });
 
-            // Signs up first, so FIFO gives them the only spot.
             const ordinary = await ctx.utils.createTestUser();
             await ctx.utils.createPendingRegistration(event.id, ordinary.id);
 
-            // Signs up second, but is in the priority pool.
             const prioritised = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: prioritised.id,
@@ -62,7 +53,6 @@ describe("Swap inside a single resolver pass", () => {
                 createdAt: new Date(Date.now() + 1000),
             });
 
-            // Both are pending, so one pass decides both.
             await resolveRegistrationsForEvent(event.id, ctx);
 
             const rows = await ctx.db.query.eventRegistration.findMany({
@@ -77,9 +67,6 @@ describe("Swap inside a single resolver pass", () => {
                 1,
             );
 
-            // And the one who never kept a spot owes nothing: an obligation
-            // with a deadline attached to a waitlist place is a countdown to
-            // nothing.
             const payments = await ctx.db.query.eventPayment.findMany({
                 where: { eventId: event.id },
             });

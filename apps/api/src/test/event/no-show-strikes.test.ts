@@ -43,7 +43,6 @@ async function statusOf(
     return reg?.status;
 }
 
-/** An event that has already ended, one hour ago. */
 async function endedEvent(
     ctx: IntegrationTestContext,
     canCauseStrikes: boolean,
@@ -73,7 +72,6 @@ describe("No-show strikes", () => {
             expect(result.struck).toBe(1);
             expect(await statusOf(ctx, event.id, noShow.id)).toBe("no_show");
             expect(await strikeTotal(ctx, event.id, noShow.id)).toBe(2);
-            // The attendee is untouched.
             expect(await statusOf(ctx, event.id, attendee.id)).toBe("attended");
             expect(await strikeTotal(ctx, event.id, attendee.id)).toBe(0);
 
@@ -102,7 +100,6 @@ describe("No-show strikes", () => {
             expect(await strikeTotal(ctx, event.id, a.id)).toBe(0);
             expect(await strikeTotal(ctx, event.id, b.id)).toBe(0);
 
-            // Left unprocessed so a later run can pick it up after check-in.
             const updated = await ctx.db.query.event.findFirst({
                 where: { id: event.id },
             });

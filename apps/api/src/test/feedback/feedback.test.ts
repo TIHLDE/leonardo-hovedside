@@ -15,9 +15,6 @@ describe("Feedback", () => {
             const otherClient = await ctx.utils.clientForUser(other);
             const moderatorClient = await ctx.utils.clientForUser(moderator);
 
-            // === CREATE ===
-
-            // Any member may file feedback — no permission involved.
             const ideaResponse = await authorClient.api.feedback.$post({
                 json: {
                     type: "idea",
@@ -45,13 +42,10 @@ describe("Feedback", () => {
             expect(bugResponse.status).toBe(201);
             const bug = await bugResponse.json();
 
-            // A title of one character is below the minimum.
             const tooShortResponse = await authorClient.api.feedback.$post({
                 json: { type: "idea", title: "x", description: "Kort tittel." },
             });
             expect(tooShortResponse.status).toBe(400);
-
-            // === LIST AND FILTER ===
 
             const listResponse = await otherClient.api.feedback.$get({
                 query: {},
@@ -59,7 +53,6 @@ describe("Feedback", () => {
             expect(listResponse.status).toBe(200);
             const list = await listResponse.json();
             expect(list.totalCount).toBe(2);
-            // Newest first.
             expect(list.items[0]?.id).toBe(bug.id);
 
             const bugsOnly = await otherClient.api.feedback.$get({
@@ -87,8 +80,6 @@ describe("Feedback", () => {
             ).json();
             expect(ownList.items[0]?.isAuthor).toBe(true);
 
-            // === VOTES ===
-
             const upvote = await otherClient.api.feedback[":id"].vote.$put({
                 param: { id: idea.id },
                 json: { value: "up" },
@@ -100,7 +91,6 @@ describe("Feedback", () => {
                 myVote: "up",
             });
 
-            // Voting the other way replaces the vote rather than adding one.
             const switched = await otherClient.api.feedback[":id"].vote.$put({
                 param: { id: idea.id },
                 json: { value: "down" },
@@ -122,7 +112,6 @@ describe("Feedback", () => {
                 myVote: null,
             });
 
-            // The tally and the caller's own vote come back on the list too.
             await authorClient.api.feedback[":id"].vote.$put({
                 param: { id: idea.id },
                 json: { value: "up" },
@@ -133,12 +122,8 @@ describe("Feedback", () => {
                 })
             ).json();
             expect(afterVote.items[0]?.upvotes).toBe(1);
-            // `other` withdrew their vote, so this stays null for them.
             expect(afterVote.items[0]?.myVote).toBeNull();
 
-            // === UPDATE ===
-
-            // The author may edit their own text.
             const edited = await authorClient.api.feedback[":id"].$patch({
                 param: { id: idea.id },
                 json: { description: "Oppdatert beskrivelse." },
@@ -148,14 +133,12 @@ describe("Feedback", () => {
                 "Oppdatert beskrivelse.",
             );
 
-            // Someone else's feedback is off limits without a permission.
             const foreignEdit = await otherClient.api.feedback[":id"].$patch({
                 param: { id: idea.id },
                 json: { title: "Kapret" },
             });
             expect(foreignEdit.status).toBe(403);
 
-            // Status is moderation: the author cannot set it on their own.
             const selfClose = await authorClient.api.feedback[":id"].$patch({
                 param: { id: idea.id },
                 json: { status: "closed" },
@@ -176,7 +159,6 @@ describe("Feedback", () => {
             ).json();
             expect(inProgress.totalCount).toBe(1);
 
-            // Resolved items sink below open ones, even when newer.
             await moderatorClient.api.feedback[":id"].$patch({
                 param: { id: bug.id },
                 json: { status: "closed" },
@@ -190,9 +172,6 @@ describe("Feedback", () => {
                 bug.id,
             ]);
 
-            // === DELETE ===
-
-            // Not yours, and no permission.
             const foreignDelete = await otherClient.api.feedback[":id"].$delete(
                 {
                     param: { id: idea.id },
@@ -200,13 +179,11 @@ describe("Feedback", () => {
             );
             expect(foreignDelete.status).toBe(403);
 
-            // Index has started on it, so it is no longer the author's to remove.
             const ownDelete = await authorClient.api.feedback[":id"].$delete({
                 param: { id: idea.id },
             });
             expect(ownDelete.status).toBe(409);
 
-            // A moderator may remove anyone's.
             for (const id of [idea.id, bug.id]) {
                 const moderatorDelete = await moderatorClient.api.feedback[
                     ":id"
@@ -232,10 +209,6 @@ describe("Feedback", () => {
                 .api.feedback.$get({ query: {} });
             expect(anonymous.status).toBe(401);
 
-            // 403 rather than 404: access is decided before the row is
-            // looked up, and a caller who owns nothing and holds nothing is
-            // refused whether or not the id exists. The 404 branch is what a
-            // moderator gets — same as the other author-owned resources.
             const missing = await client.api.feedback[":id"].$delete({
                 param: { id: "00000000-0000-4000-8000-000000000000" },
             });

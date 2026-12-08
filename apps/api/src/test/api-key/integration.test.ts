@@ -6,7 +6,6 @@ integrationTest(
     async ({ ctx }) => {
         const { db } = ctx;
 
-        // Create a test user with api-keys permissions using the utility functions
         const testUser = await ctx.utils.createTestUser();
         await ctx.utils.giveUserPermissions(testUser, [
             "api-keys:view",
@@ -17,7 +16,6 @@ integrationTest(
 
         const client = await ctx.utils.clientForUser(testUser);
 
-        // ===== TEST 1: CREATE API KEY =====
         const createResponse = await client.api["api-keys"].$post({
             json: {
                 name: "Test Integration Key",
@@ -44,7 +42,6 @@ integrationTest(
             createdById: testUser.id,
         });
 
-        // Verify full key is returned once
         expect(createdKey.key).toBeDefined();
         expect(createdKey.key).toMatch(/^leonardo_/);
         expect(createdKey.keyPrefix).toBe(createdKey.key.substring(0, 14));
@@ -52,7 +49,6 @@ integrationTest(
         const apiKeyId = createdKey.id;
         const fullKey = createdKey.key;
 
-        // ===== TEST 2: VALIDATE API KEY (public endpoint) =====
         const validateResponse = await client.api["api-keys"].validate.$post({
             json: {
                 key: fullKey,
@@ -70,10 +66,8 @@ integrationTest(
             permissions: ["email:send", "users:view"],
         });
 
-        // Verify lastUsedAt was updated
         expect(validationResult.apiKey?.lastUsedAt).not.toBeNull();
 
-        // ===== TEST 3: VALIDATE INVALID KEY =====
         const invalidValidateResponse = await client.api[
             "api-keys"
         ].validate.$post({
@@ -88,7 +82,6 @@ integrationTest(
         expect(invalidResult.valid).toBe(false);
         expect(invalidResult.apiKey).toBeUndefined();
 
-        // ===== TEST 4: LIST API KEYS =====
         const listResponse = await client.api["api-keys"].$get();
 
         expect(listResponse.status).toBe(200);
@@ -101,10 +94,8 @@ integrationTest(
             name: "Test Integration Key",
         });
 
-        // Verify full key is NOT included in list
         expect(apiKeys[0]).not.toHaveProperty("key");
 
-        // ===== TEST 5: GET SINGLE API KEY =====
         const getResponse = await client.api["api-keys"][":id"].$get({
             param: { id: apiKeyId },
         });
@@ -118,17 +109,14 @@ integrationTest(
             permissions: ["email:send", "users:view"],
         });
 
-        // Verify full key is NOT included
         expect(apiKey).not.toHaveProperty("key");
 
-        // ===== TEST 6: GET NON-EXISTENT API KEY =====
         const nonExistentResponse = await client.api["api-keys"][":id"].$get({
             param: { id: "00000000-0000-0000-0000-000000000000" },
         });
 
         expect(nonExistentResponse.status).toBe(404);
 
-        // ===== TEST 7: UPDATE API KEY =====
         const updateResponse = await client.api["api-keys"][":id"].$patch({
             param: { id: apiKeyId },
             json: {
@@ -154,7 +142,6 @@ integrationTest(
             },
         });
 
-        // ===== TEST 8: REGENERATE API KEY =====
         const regenerateResponse = await client.api["api-keys"][
             ":id"
         ].regenerate.$post({
@@ -165,19 +152,16 @@ integrationTest(
 
         const regeneratedKey = await regenerateResponse.json();
 
-        // Verify new key is returned
         expect(regeneratedKey.key).toBeDefined();
         expect(regeneratedKey.key).toMatch(/^leonardo_/);
-        expect(regeneratedKey.key).not.toBe(fullKey); // Different from original
+        expect(regeneratedKey.key).not.toBe(fullKey);
 
-        // Verify metadata preserved
         expect(regeneratedKey).toMatchObject({
             id: apiKeyId,
             name: "Updated Integration Key",
             description: "Updated description",
         });
 
-        // ===== TEST 9: OLD KEY NO LONGER VALID =====
         const oldKeyValidation = await client.api["api-keys"].validate.$post({
             json: {
                 key: fullKey,
@@ -187,7 +171,6 @@ integrationTest(
         const oldKeyResult = await oldKeyValidation.json();
         expect(oldKeyResult.valid).toBe(false);
 
-        // ===== TEST 10: NEW KEY IS VALID =====
         const newKeyValidation = await client.api["api-keys"].validate.$post({
             json: {
                 key: regeneratedKey.key,
@@ -198,7 +181,6 @@ integrationTest(
         expect(newKeyResult.valid).toBe(true);
         expect(newKeyResult.apiKey?.id).toBe(apiKeyId);
 
-        // ===== TEST 11: DELETE API KEY =====
         const deleteResponse = await client.api["api-keys"][":id"].$delete({
             param: { id: apiKeyId },
         });
@@ -208,7 +190,6 @@ integrationTest(
         const deleteResult = await deleteResponse.json();
         expect(deleteResult.message).toBe("API key deleted successfully");
 
-        // ===== TEST 12: DELETED KEY NO LONGER VALID =====
         const deletedKeyValidation = await client.api[
             "api-keys"
         ].validate.$post({
@@ -220,19 +201,16 @@ integrationTest(
         const deletedKeyResult = await deletedKeyValidation.json();
         expect(deletedKeyResult.valid).toBe(false);
 
-        // ===== TEST 13: DELETED KEY NOT IN LIST =====
         const finalListResponse = await client.api["api-keys"].$get();
         const finalList = await finalListResponse.json();
         expect(finalList).toHaveLength(0);
 
-        // ===== TEST 14: DELETED KEY CANNOT BE RETRIEVED =====
         const deletedGetResponse = await client.api["api-keys"][":id"].$get({
             param: { id: apiKeyId },
         });
 
         expect(deletedGetResponse.status).toBe(404);
 
-        // ===== TEST 15: UNAUTHORIZED ACCESS (no permissions) =====
         const unauthorizedUser = await ctx.utils.createTestUser();
         const unauthorizedClient =
             await ctx.utils.clientForUser(unauthorizedUser);
@@ -249,7 +227,6 @@ integrationTest(
 
         expect(unauthorizedCreateResponse.status).toBe(403);
 
-        // ===== TEST 16: UNAUTHENTICATED ACCESS =====
         const unauthenticatedClient = ctx.utils.client();
 
         const unauthenticatedResponse =
@@ -257,7 +234,6 @@ integrationTest(
 
         expect(unauthenticatedResponse.status).toBe(401);
 
-        // ===== TEST 17: INVALID PERMISSIONS =====
         const invalidPermissionsResponse = await client.api["api-keys"].$post({
             json: {
                 name: "Invalid Permissions Key",
@@ -266,8 +242,7 @@ integrationTest(
             },
         });
 
-        // The service should return a validation error for invalid permissions
         expect(invalidPermissionsResponse.status).toBe(422);
     },
-    600_000, // 10 minute timeout for comprehensive test
+    600_000,
 );

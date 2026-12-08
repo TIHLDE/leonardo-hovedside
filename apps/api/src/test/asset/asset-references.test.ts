@@ -9,11 +9,6 @@ import {
 import { runAssetCleanup } from "~/lib/asset/worker";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Column names that might hold an uploaded file. Anything matching has to be
- * classified — either it references an asset and the cleanup job must know
- * about it, or it is something else and says so in NON_ASSET_COLUMNS.
- */
 const SUSPICIOUS = /(^|_)(url|uri|uris|image|logo|photo|avatar|file|pdf|key)$/;
 
 describe("asset reference registry", () => {
@@ -33,8 +28,6 @@ describe("asset reference registry", () => {
             }
         }
 
-        // A new column here means: add it to ASSET_REFERENCE_COLUMNS if it can
-        // hold an uploaded file, or to NON_ASSET_COLUMNS with a reason if not.
         expect(unclassified).toEqual([]);
     });
 
@@ -72,8 +65,6 @@ describe("staged asset cleanup", () => {
                 uploadedById: author.id,
             });
 
-            // A route that forgot to promote: the row points at the asset, but
-            // the asset is still staged and now older than the two-day window.
             await db.insert(schema.news).values({
                 title: "Forgot to promote",
                 header: "…",
@@ -94,7 +85,6 @@ describe("staged asset cleanup", () => {
             expect(result.rescued).toBe(1);
             expect(result.deleted).toBe(0);
 
-            // The file survives, and is now permanent.
             expect(await bucket.exists(key)).toBe(true);
             expect((await bucket.getAsset(key))?.status).toBe("ready");
         },

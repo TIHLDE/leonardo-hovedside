@@ -11,8 +11,6 @@ describe("withFrontendCallback", () => {
         expect(result.searchParams.get("callbackURL")).toBe(
             "https://tihlde.org/",
         );
-        // The action link itself still points at the backend (it must —
-        // that's where the token is verified)
         expect(result.origin).toBe("https://photon.tihlde.org");
         expect(result.searchParams.get("token")).toBe("abc");
     });

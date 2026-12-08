@@ -20,17 +20,9 @@ import { user } from "./auth";
 
 const pgTable = pgTableCreator((name) => `org_${name}`);
 
-/**
- * The NTNU institutes TIHLDE's study programmes belong to. Most of them run
- * under IDI (Institutt for datateknologi og informatikk), but Digital
- * infrastruktur og cybersikkerhet belongs to IIK (Institutt for
- * informasjonssikkerhet og kommunikasjonsteknologi). Arrangements funded or
- * run on behalf of one institute may only admit that institute's students.
- */
 export const institute = pgTable("institute", {
     id: serial("id").primaryKey(),
     slug: varchar("slug", { length: 64 }).notNull().unique(),
-    /** Short form used in the UI, e.g. "IDI". */
     shortName: varchar("short_name", { length: 16 }).notNull(),
     name: varchar("name", { length: 160 }).notNull(),
     ...timestamps,
@@ -52,35 +44,10 @@ export const studyProgram = pgTable("study_program", {
     ...timestamps,
 });
 
-/**
- * The NTNU campuses TIHLDE's study programmes run on. TIHLDE covers Trondheim.
- */
 export const campus = pgEnum("org_campus", ["trondheim", "gjovik", "alesund"]);
 
 export type Campus = (typeof campus)["enumValues"][number];
 
-/**
- * Where a cohort start year came from, which decides who may overwrite it.
- *
- * NTNU does not hand out `fc:fs:kull` for every programme. Neither ITBAITBEDR
- * (Digital forretningsutvikling) nor ITMAIKTSA (the master) ever gets one — 0
- * of 217 rows in production between them — so for those two a year we work out
- * ourselves is not a stopgap until FS improves, it is the only source there
- * will ever be. Without one the member loses priority on everything aimed at
- * their own intake.
- *
- * Ranked, highest first: `manual` is a deliberate correction by the board;
- * `feide` is what NTNU says; `migrated` is the year Lepton carried over, real
- * data we have no better source for; `derived` is the one we worked out
- * ourselves. A higher rank overwrites a lower one and nothing else — equal
- * ranks leave the stored value alone, so the first answer of a given quality
- * stands.
- *
- * `derived` replaced an older `assumed`, which meant "this year's intake,
- * because you are active now". It answered the same question worse: it was
- * right only for someone who had just started, and said nothing for the far
- * larger group whose real intake was sitting in their cohort group all along.
- */
 export const studyYearSource = pgEnum("org_study_year_source", [
     "feide",
     "derived",
@@ -103,67 +70,11 @@ export const studyProgramMembership = pgTable(
             .references(() => studyProgram.id, {
                 onDelete: "cascade",
             }),
-        /**
-         * Cohort start year, or null when Feide only gave us the programme.
-         *
-         * The year comes from the `fc:fs:kull` cohort group, and that group is
-         * not always there: a member admitted on a study right without a
-         * cohort, an exchange student, or a programme that was restructured
-         * can have the programme and no cohort at all. Recording the
-         * membership without a year beats refusing the row — the row is what
-         * carries campus stickiness and proves enrolment later.
-         */
         startYear: integer("start_year"),
         ...timestamps,
-        /**
-         * The campus we have positively confirmed the member studies at, from
-         * their Feide course codes. NTNU runs BIDATA and BDIGSEC on several
-         * campuses under one programme code, so the code alone does not say
-         * where someone studies.
-         *
-         * Write-once, and deliberately not "where are they now": a member on
-         * exchange, or taking a semester at another campus, reads as something
-         * else that semester without ever having stopped being a Trondheim
-         * student. Once set to "trondheim" this is what earns them permanent
-         * access to the programme. NULL means we have never had a clear
-         * reading — everyone migrated from Lepton starts out that way, and
-         * fills in on their next login with campus-marked courses.
-         */
         confirmedCampus: campus("confirmed_campus"),
-        /**
-         * Where {@link startYear} came from; see {@link studyYearSource}.
-         *
-         * NULL means we have a row but never resolved a year — an alumnus
-         * whose Feide membership is inactive, so guessing an intake for them
-         * would stamp someone who finished years ago as a fresh first-year.
-         */
         startYearSource: studyYearSource("start_year_source"),
-        /**
-         * Whether Feide still reported this programme as active at the
-         * member's last login — `membership.active` on the Dataporten group,
-         * not the mere presence of it. The group list is fetched with
-         * `showAll=true`, so a programme someone finished years ago still
-         * comes back; this flag is what separates the two.
-         *
-         * Deliberately separate from the study groups, which are additive on
-         * purpose ("én gang TIHLDE-medlem, alltid TIHLDE-medlem") and so say
-         * nothing about who is enrolled *now*. Anything that has to tell a
-         * current student from an alumnus reads this instead — today that is
-         * bøter in a study group, see `isFinesEligibleMember`.
-         *
-         * NULL means we have never had an answer: every row migrated from
-         * Lepton starts out that way, and fills in on the member's next Feide
-         * login. NULL is not "inactive" — it is "unknown" — but a caller that
-         * needs positive proof of enrolment must treat it as a no, because
-         * that is exactly what it is: the absence of proof.
-         */
         feideActive: boolean("feide_active"),
-        /**
-         * When {@link feideActive} was last written, i.e. the last Feide login
-         * that mentioned this programme at all. Lets a reader tell a fresh
-         * "inactive" from one recorded three years ago, and is the only way to
-         * see how stale the flag is — it only ever updates on login.
-         */
         feideCheckedAt: timestamp("feide_checked_at"),
     },
     (t) => [
@@ -172,12 +83,6 @@ export const studyProgramMembership = pgTable(
         }),
     ],
 );
-/**
- * NB: `group.type` is a `varchar`, not this enum, and holds upper-case values
- * from the Lepton migration — including `SPORTSTEAM`, which is not listed
- * here. Treat this list as indicative, compare types case-insensitively, and
- * never assume a group's type is one of these values.
- */
 export const groupType = pgEnum("org_group_type", [
     "studyyear",
     "interestgroup",
@@ -192,10 +97,6 @@ export const groupType = pgEnum("org_group_type", [
 export type GroupType = (typeof groupType)["enumValues"][number];
 
 export const group = pgTable("group", {
-    /**
-     * Gruppebilde: the wide photo shown on the group's «Om»-page. A picture of
-     * the group, not its mark — use {@link group.logoUrl} for avatars.
-     */
     imageUrl: varchar("image_url", { length: 600 }),
     name: varchar("name", { length: 128 }).notNull(),
     slug: varchar("slug", { length: 128 }).notNull().primaryKey(),
@@ -206,138 +107,28 @@ export const group = pgTable("group", {
     finesActivated: boolean("fines_activated").notNull(),
     finesAdminId: text("fines_admin_id").references(() => user.id),
     ...timestamps,
-    /**
-     * The NTNU institute this group belongs to. Only meaningful for study
-     * groups (type "study"), where it decides which institute-restricted
-     * events the members may register for. NULL means "no institute", which
-     * is the case for every non-study group and is never a reason to grant
-     * access — an institute-restricted event admits nobody without a match.
-     */
     instituteId: integer("institute_id").references(() => institute.id, {
         onDelete: "set null",
     }),
-    /**
-     * Logo: the square mark rendered in avatars, chips and cards (circle or
-     * square). This is what the Lepton import filled — the old `image_url`
-     * values were logos and were moved here in migration 0039.
-     */
     logoUrl: varchar("logo_url", { length: 600 }),
-    /**
-     * Second axis below `type`, and today only meaningful for interest groups:
-     * "GRUPPE" or "IDRETTSGRUPPE". The organisation chart renders the two as
-     * separate labelled sections, and nothing else distinguishes them —
-     * `type` is INTERESTGROUP for both.
-     *
-     * Carried over from Lepton, which had the same column. Null for every
-     * other group type, and null is also legitimate for an interest group
-     * that has not been categorised (Lepton left `trakk` that way).
-     */
     subtype: varchar("subtype", { length: 50 }),
-    /**
-     * Permissions held by whoever is currently the group's leader, granted
-     * scoped to this group ("permission@group:<slug>").
-     *
-     * The leader is a membership role rather than a verv, so it had no
-     * editable permission set of its own: the only way to let a leader run
-     * their group's events was a global grant, which then let them run
-     * everyone's. This list is the group-scoped answer, edited from the same
-     * verv table as the group's positions.
-     *
-     * Read live at permission-check time from the current leadership (see
-     * getPermissionsFromLeadership), so it needs no sync when leadership
-     * changes.
-     */
     leaderPermissions: text("leader_permissions").array().notNull().default([]),
-    /**
-     * Permissions every member of this group holds, granted scoped to the
-     * group ("permission@group:<slug>"). The leader is a member too, so these
-     * stack on top of {@link leaderPermissions}.
-     *
-     * Only the domains that own a group column mean anything here — events,
-     * roles (verv administration), forms and applications. Anything else has
-     * no group to narrow against and belongs in
-     * {@link memberGlobalPermissions} instead.
-     *
-     * Stores bare permission names; the "@group:<slug>" suffix is applied at
-     * read time by getPermissionsFromMembership. Deliberately NOT stored
-     * pre-scoped: a slug rename cascades across the foreign keys but would
-     * never reach a slug buried inside a text[] element, which would silently
-     * void every grant.
-     */
     memberPermissions: text("member_permissions").array().notNull().default([]),
-    /**
-     * Permissions every member of this group holds org-wide, unscoped.
-     *
-     * This is the big hammer — Index members administering all of TIHLDE, HS
-     * running org-wide content. It replaces the old auto-assigned `admin`/`hs`
-     * RBAC roles, which did exactly this but invisibly, via {@link roleId}.
-     *
-     * Handing these out is bounded by the same rule as verv: you may only
-     * grant permissions you hold yourself, at the scope you grant them at. A
-     * group leader holds nothing globally and therefore cannot write here.
-     */
     memberGlobalPermissions: text("member_global_permissions")
         .array()
         .notNull()
         .default([]),
-    /**
-     * What this group calls its leader — "President" in HS, "Leder" everywhere
-     * else. Purely a label: leadership is still the membership role, and the
-     * permissions above still follow whoever holds it.
-     *
-     * Exists because the alternative was a verv named "President" pointing at
-     * the same person as the leader row, which then showed up twice in the
-     * admin table and needed its permissions kept in sync by hand.
-     *
-     * NULL means "no custom title" and reads as "Leder".
-     */
     leaderTitle: varchar("leader_title", { length: 128 }),
-    /**
-     * Permissions the group's leader holds org-wide, unscoped.
-     *
-     * The counterpart to {@link memberGlobalPermissions}, for the rights that
-     * belong to the person rather than the group: presidenten answering
-     * kontaktskjema for all of TIHLDE, not just for HS. Without it, the only
-     * home for those was a verv duplicating the leader row.
-     *
-     * Bounded by the same rule as everything else: you may only grant what you
-     * hold yourself, at the scope you grant it at — so a group leader, who
-     * holds nothing globally, can never write this list.
-     */
     leaderGlobalPermissions: text("leader_global_permissions")
         .array()
         .notNull()
         .default([]),
-    /**
-     * The study programme whose active students belong in this group.
-     *
-     * Set on the private group a programme runs for itself — today only
-     * Digital transformasjon has one. While it is set, the Feide sync keeps
-     * the roster in step with enrolment: an active student is enrolled on
-     * login, and someone Feide reports as finished is removed.
-     *
-     * A column rather than a slug in the code, so the next programme that
-     * wants one is a row to write instead of a deploy.
-     *
-     * Null for every other group, which is almost all of them — including the
-     * `STUDY` groups themselves. Those already mirror a programme by sharing
-     * its slug, and pointing them here too would give the sync two ways to
-     * manage the same roster.
-     */
     studyProgramId: integer("study_program_id").references(
         () => studyProgram.id,
         {
             onDelete: "set null",
         },
     ),
-    /**
-     * Set while the group is archived, null otherwise.
-     *
-     * Archiving is the reversible alternative to deleting: the row, roster,
-     * verv, bøter and laws all stay, but the group leaves the organisation
-     * chart, only its members can open it, nothing in it can be changed, and
-     * it grants no permissions. Clearing the column brings all of that back.
-     */
     archivedAt: timestamp("archived_at"),
 });
 export const groupMembershipRole = pgEnum("org_group_membership_role", [
@@ -368,19 +159,9 @@ export const groupMembership = pgTable(
         primaryKey({
             columns: [t.userId, t.groupSlug],
         }),
-        /**
-         * The primary key answers "which groups is this user in"; this index
-         * answers the other half, "who is in this group" — member lists,
-         * permission checks and priority pools all ask it, and all of them
-         * scanned the table to find out.
-         */
         index("group_membership_group_slug_idx").on(t.groupSlug),
     ],
 );
-/**
- * Pending requests to join an interest group. A row lives only until a leader
- * answers it: approving turns it into a membership, declining deletes it.
- */
 export const groupJoinRequest = pgTable(
     "group_join_request",
     {
@@ -403,22 +184,6 @@ export const groupJoinRequest = pgTable(
         index("group_join_request_group_slug_idx").on(t.groupSlug),
     ],
 );
-/**
- * Ended group memberships — the "tidligere medlemmer" list on a group page.
- *
- * `groupMembership` is the current roster and its rows are deleted outright
- * when someone leaves, so the group's history would otherwise be lost. A row
- * is appended here every time a membership is removed. It is a separate table
- * rather than a nullable `endedAt` on the membership because the same person
- * can join, leave and rejoin a group repeatedly, and each stint is its own
- * period.
- *
- * `role` is stored as free text rather than the enum on purpose. This is an
- * append-only record of what was true at the time, so it should not move when
- * `groupMembershipRole` gains or loses a value — a stint that ended as a role
- * Photon no longer offers still ended as that role. The value is only ever
- * displayed, never matched on.
- */
 export const groupMembershipHistory = pgTable(
     "group_membership_history",
     {
@@ -435,28 +200,12 @@ export const groupMembershipHistory = pgTable(
             }),
         role: varchar("role", { length: 50 }).notNull().default("member"),
         startedAt: timestamp("started_at").notNull(),
-        /**
-         * Stamped by the database, not by the API. These are `timestamp`
-         * columns without a time zone, so a `now()` default follows whatever
-         * zone the *database* runs in while a value sent from Node is written
-         * as UTC by the driver. `startedAt` is copied from the membership's
-         * `createdAt`, which `now()` stamped — so stamping `endedAt` from Node
-         * mixes two clocks, and on a database that is not in UTC (the test
-         * container is an hour ahead) a stint appears to end before it began.
-         * Keeping both ends on the database clock makes the pair consistent
-         * whatever zone it runs in.
-         */
         endedAt: timestamp("ended_at").notNull().defaultNow(),
         ...timestamps,
     },
     (t) => [
         index("group_membership_history_group_slug_idx").on(t.groupSlug),
         index("group_membership_history_user_id_idx").on(t.userId),
-        /**
-         * One row per stint. Re-running the Lepton backfill, or two removals
-         * racing, must not duplicate an entry — this mirrors Lepton's own
-         * unique_together on (user, group, end_date).
-         */
         uniqueIndex("group_membership_history_stint_idx").on(
             t.userId,
             t.groupSlug,
@@ -464,15 +213,6 @@ export const groupMembershipHistory = pgTable(
         ),
     ],
 );
-/**
- * Scope for permissions granted by a group position (verv/tittel).
- *
- * - group: permissions apply only within the position's group, i.e. they are
- *   granted as "permission@group:<slug>" (e.g. Økonomiansvarlig i Volley).
- * - global: permissions apply everywhere (e.g. HS-verv like President →
- *   roles:assign). Creating/updating global positions requires global
- *   "roles:create" — enforced in the API layer.
- */
 export const groupPositionScope = pgEnum("org_group_position_scope", [
     "group",
     "global",
@@ -481,15 +221,6 @@ export const groupPositionScope = pgEnum("org_group_position_scope", [
 export type GroupPositionScope =
     (typeof groupPositionScope)["enumValues"][number];
 
-/**
- * A named position (verv/tittel) within a group, e.g. "Økonomiansvarlig",
- * "President". Positions carry a permission list that holders receive —
- * scoped to the group or globally depending on `scope`.
- *
- * Names are intentionally NOT unique per group, and a position may be held by
- * SEVERAL users at once: two økonomiansvarlige share one verv rather than
- * forcing the group to keep two identical rows in sync (issue #646).
- */
 export const groupPosition = pgTable("group_position", {
     id: uuid("id").primaryKey().defaultRandom(),
     groupSlug: varchar("group_slug", { length: 128 })
@@ -502,23 +233,9 @@ export const groupPosition = pgTable("group_position", {
     permissions: text("permissions").array().notNull().default([]),
     scope: groupPositionScope("scope").notNull().default("group"),
     ...timestamps,
-    /**
-     * Held across all of TIHLDE by a verv that otherwise belongs to its group,
-     * like NoKs Annonsør: the group assigns it, but job postings have no group
-     * to narrow to. Always empty on a `global` verv, whose `permissions`
-     * already apply everywhere.
-     */
     globalPermissions: text("global_permissions").array().notNull().default([]),
 });
 
-/**
- * Assignment of a group position to a user. The primary key is the pair, so a
- * position may have several holders at once — a group with two
- * arrangementsansvarlige gives both the same verv instead of maintaining two
- * identical ones. Holders must be members of the position's group (enforced in
- * the API layer; membership removal also removes the user's positions in that
- * group).
- */
 export const groupPositionHolder = pgTable(
     "group_position_holder",
     {
@@ -532,7 +249,6 @@ export const groupPositionHolder = pgTable(
             .references(() => user.id, {
                 onDelete: "cascade",
             }),
-        /** User who assigned the position (audit trail) */
         grantedBy: varchar("granted_by", { length: 255 }).references(
             () => user.id,
             {
@@ -587,35 +303,13 @@ export const fine = pgTable(
         approvedAt: timestamp("approved_at"),
         paidAt: timestamp("paid_at"),
         ...timestamps,
-        /** Optional evidence image URL (migrated from Lepton's OptionalImage). */
         image: varchar("image", { length: 600 }),
-        // Amount in NOK (or minor units)
-        /**
-         * The paragraph in the group's lovverk the fine was given under.
-         *
-         * Nullable, and deliberately so in both directions: the fines migrated
-         * from Lepton carry no paragraph, and a lovverk may be rewritten long
-         * after a fine was handed out — deleting the paragraph clears the link
-         * rather than the fine.
-         */
         lawId: uuid("law_id").references((): AnyPgColumn => groupLaw.id, {
             onDelete: "set null",
         }),
     },
-    (t) => [
-        /**
-         * Fines are read per group first ("botlista for Index") and per
-         * member second, so the group leads. The uuid primary key served
-         * neither, and every listing scanned the table.
-         */
-        index("fine_group_slug_user_id_idx").on(t.groupSlug, t.userId),
-    ],
+    (t) => [index("fine_group_slug_user_id_idx").on(t.groupSlug, t.userId)],
 );
-/**
- * A group's fine law ("lovverk"): the numbered paragraphs members can be
- * fined under. Ported from Lepton's `group_law` table. `amount` is the
- * default number of units for a fine given under this paragraph.
- */
 export const groupLaw = pgTable("group_law", {
     id: uuid("id").primaryKey().defaultRandom(),
     groupSlug: varchar("group_slug", { length: 128 })
@@ -623,7 +317,6 @@ export const groupLaw = pgTable("group_law", {
         .references(() => group.slug, {
             onDelete: "cascade",
         }),
-    /** Paragraph number, e.g. 1.00 or 3.12 — mirrors Lepton's decimal(4,2). */
     paragraph: numeric("paragraph", { precision: 4, scale: 2 }).notNull(),
     title: varchar("title", { length: 100 }).notNull(),
     description: text("description").notNull().default(""),

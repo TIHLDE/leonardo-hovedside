@@ -13,18 +13,6 @@ export async function createRedisClient(url: string) {
 
 export type RedisClientType = Awaited<ReturnType<typeof createRedisClient>>;
 
-/**
- * `INCR` with a fixed window, in one atomic step.
- *
- * Only the increment that creates the key sets its expiry, so the window runs
- * from the first hit instead of sliding with each one.
- *
- * A value that is not an integer is replaced rather than failing. Better Auth
- * 1.6 stored rate-limit entries as JSON objects under the same keys 1.7
- * counts on, and plain `INCR` answers those with "value is not an integer" —
- * a 500 for that address until the old entry expired. Such a key can only
- * hold a 1.6 leftover, so starting the count over loses nothing.
- */
 const INCREMENT_SCRIPT = `
 local current = redis.call("GET", KEYS[1])
 if current and not string.match(current, "^%-?%d+$") then

@@ -4,15 +4,6 @@ import { describe, expect } from "vitest";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * An unanswered evaluation blocks every new registration.
- *
- * This is the only thing that makes an evaluation mandatory in practice, and
- * the reason a bedpres gets answers from the people who actually attended
- * rather than from whoever felt like it. Ported from Lepton.
- */
-
-/** Attaches an evaluation form to `eventId` and returns its form id. */
 const addEvaluation = async (
     db: IntegrationTestContext["db"],
     eventId: string,
@@ -174,8 +165,6 @@ describe("unanswered evaluations block registration", () => {
             const client = await ctx.utils.clientForUser(user);
 
             await addEvaluation(ctx.db, missed.id);
-            // Registered, never marked as attended — there is nothing for them
-            // to evaluate, and the submission route would refuse the answer.
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId: missed.id,
                 userId: user.id,
@@ -265,7 +254,6 @@ describe("unanswered evaluations block registration", () => {
             expect(body[0]?.formId).toBe(formId);
             expect(body[0]?.eventTitle).toBe("Bedpres med Knowit");
 
-            // And it disappears once answered.
             await ctx.db.insert(schema.formSubmission).values({
                 formId,
                 userId: user.id,
@@ -295,9 +283,6 @@ describe("unanswered evaluations block registration", () => {
             await ctx.utils.setupGroups();
             await ctx.utils.setupEventCategories();
 
-            // Lepton stopped blocking 30 days after the event ended. Dropping
-            // that window in the port locked 299 members out of every
-            // registration over evaluations going back to 2021.
             const longAgo = Date.now() - 60 * 24 * 60 * 60 * 1000;
             const attended = await ctx.utils.createTestEvent({
                 title: "Halloween",
@@ -331,8 +316,6 @@ describe("unanswered evaluations block registration", () => {
 
             expect(response.status).toBe(200);
 
-            // ...and it is gone from the profile tab too, so the member is not
-            // shown a debt the API no longer enforces.
             const listed =
                 await client.api.user.me["unanswered-evaluations"].$get();
             expect(listed.status).toBe(200);

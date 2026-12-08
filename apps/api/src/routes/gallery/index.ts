@@ -12,8 +12,6 @@ import { updateRoute } from "./update";
 export const galleryRoutes = route()
     .route("/", createRoute)
     .route("/", listRoute)
-    // Picture routes are mounted before the ":slug" album routes so that
-    // "/:slug/pictures" is not swallowed by them.
     .route("/", listPicturesRoute)
     .route("/", createPicturesRoute)
     .route("/", updatePictureRoute)

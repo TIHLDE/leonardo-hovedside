@@ -23,23 +23,14 @@ import {
 } from "@leonardo/core/services";
 import { RedisCache, InMemoryCache } from "@leonardo/core/services/cache";
 
-/**
- * Application context containing all external service dependencies.
- * This allows for dependency injection and makes testing easier.
- */
 export interface AppContext {
     db: NodePgDatabase<DbRelations>;
     auth: AuthInstance;
 
-    /** Cache service instance */
     cache: CacheService;
-    /** Queue service instance */
     queue: QueueService;
-    /** Email service instance */
     email: EmailService;
-    /** Direct email transport used by queue workers */
     emailDelivery: EmailService;
-    /** Storage bucket (S3) service instance */
     bucket: StorageService;
 }
 
@@ -61,17 +52,6 @@ export async function createAppContext(): Promise<AppContext> {
             email,
         },
         oauth: {
-            /**
-             * Absolute, and pointing at the WEBSITE — both pages are Kvark
-             * routes, and Better Auth resolves a relative path against its own
-             * origin. `/login` therefore sent people to photon.tihlde.org/login,
-             * which is a 404: the API serves no pages. Invisible until the first
-             * OAuth client existed, because nothing had ever been redirected
-             * there.
-             *
-             * The consent path is `/oauth/consent`, which is where the route
-             * actually lives (`apps/kvark/src/routes/_auth/oauth/consent.tsx`).
-             */
             pages: {
                 consent: `${env.WEBSITE_URL}/oauth/consent`,
                 login: `${env.WEBSITE_URL}/login`,
@@ -83,13 +63,10 @@ export async function createAppContext(): Promise<AppContext> {
             additionalTrusted: [env.ROOT_URL, ...env.WEBSITE_ORIGINS],
             basePath: "/api/auth",
         },
-        // Production only: dev sign-ups never meet the challenge, even with
-        // the key in .env.
         turnstile:
             env.NODE_ENV === "production" && env.TURNSTILE_SECRET_KEY
                 ? {
                       secretKey: env.TURNSTILE_SECRET_KEY,
-                      // The sites the API already trusts — never localhost here.
                       hostnames: env.WEBSITE_ORIGINS.flatMap((origin) =>
                           URL.canParse(origin)
                               ? [new URL(origin).hostname]
@@ -131,17 +108,6 @@ export async function createTestAppContext(options?: {
             email,
         },
         oauth: {
-            /**
-             * Absolute, and pointing at the WEBSITE — both pages are Kvark
-             * routes, and Better Auth resolves a relative path against its own
-             * origin. `/login` therefore sent people to photon.tihlde.org/login,
-             * which is a 404: the API serves no pages. Invisible until the first
-             * OAuth client existed, because nothing had ever been redirected
-             * there.
-             *
-             * The consent path is `/oauth/consent`, which is where the route
-             * actually lives (`apps/kvark/src/routes/_auth/oauth/consent.tsx`).
-             */
             pages: {
                 consent: `${env.WEBSITE_URL}/oauth/consent`,
                 login: `${env.WEBSITE_URL}/login`,

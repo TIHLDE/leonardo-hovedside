@@ -28,8 +28,6 @@ export const deleteRoute = route().delete(
         .notFound({ description: "News article not found" })
         .build(),
     requireAuth,
-    // Before `requireAccess`: its ownership check looks the article up by this
-    // id, so an unparseable one would reach the database there rather than here.
     validator("param", newsIdParamSchema),
     requireAccess({
         permission: ["news:delete", "news:manage"],
@@ -41,7 +39,6 @@ export const deleteRoute = route().delete(
         const { db } = ctx;
         const { id } = c.req.valid("param");
 
-        // Fetch the news article to verify it exists
         const newsArticle = await db.query.news.findFirst({
             where: { id },
         });
@@ -52,7 +49,6 @@ export const deleteRoute = route().delete(
             });
         }
 
-        // Delete the news article
         await db.delete(schema.news).where(eq(schema.news.id, id));
 
         await releaseAssetUrls(ctx, [newsArticle.imageUrl]);

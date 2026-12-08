@@ -23,17 +23,6 @@ function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
     return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
 }
 
-/**
- * Pilen skal lese som en tagg på boksen, ikke som en egen figur.
- *
- * Den ligger midt på kanten, halvparten innenfor: den innenfor-halvdelen
- * dekker boksens egen ramme, og rammen på de to yttersidene fortsetter der
- * boksens slutter. Derfor er rammen satt per side og ikke hele veien rundt —
- * en ramme på alle fire kantene tegner to streker tvers over boksen.
- *
- * Rotasjonen går med klokka, så kantene bytter plass: `border-r`/`border-b`
- * peker ned, `border-t`/`border-l` peker opp.
- */
 const ARROW_CLASSES = [
     "size-2.5 rotate-45 rounded-[2px] bg-popover border-foreground/10",
     "data-[side=top]:-bottom-[5px] data-[side=top]:border-r data-[side=top]:border-b",
@@ -75,8 +64,6 @@ function TooltipContent({
                     {...props}
                 >
                     {children}
-                    {/* Barn av popupen, så den tones ut sammen med den. Som
-                    søsken ble pilen stående igjen etter at boksen var borte. */}
                     <TooltipPrimitive.Arrow className={ARROW_CLASSES} />
                 </TooltipPrimitive.Popup>
             </TooltipPrimitive.Positioner>

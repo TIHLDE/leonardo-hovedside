@@ -4,40 +4,22 @@ import { schema } from "@leonardo/db";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
-/**
- * Number of days a strike remains active after it was given.
- * After this period the strike expires and no longer counts towards a user's
- * total (it stops affecting registration timing and prioritization).
- */
 export const STRIKE_ACTIVE_DAYS = 20;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Annual freeze periods during which strikes do not age. If a strike is still
- * active when a freeze period begins, it is held (its 20-day active clock is
- * paused) until the period is over. Boundaries are in UTC; hour-level
- * precision is irrelevant for a day-based strike system.
- * - Winter: 29 Nov – 9 Jan (wraps the year boundary)
- * - Summer: 10 May – 15 Aug
- */
 function getFreezePeriods(
     fromYear: number,
     toYear: number,
 ): Array<[number, number]> {
     const periods: Array<[number, number]> = [];
     for (let y = fromYear - 1; y <= toYear + 1; y++) {
-        // Summer: 10 May 00:00 → 16 Aug 00:00 (covers through 15 Aug)
         periods.push([Date.UTC(y, 4, 10), Date.UTC(y, 7, 16)]);
-        // Winter: 29 Nov 00:00 → 10 Jan 00:00 next year (covers through 9 Jan)
         periods.push([Date.UTC(y, 10, 29), Date.UTC(y + 1, 0, 10)]);
     }
     return periods;
 }
 
-/**
- * Total milliseconds within [fromMs, toMs] that fall inside a freeze period.
- */
 function frozenMsBetween(fromMs: number, toMs: number): number {
     if (toMs <= fromMs) return 0;
     const fromYear = new Date(fromMs).getUTCFullYear();
@@ -53,18 +35,9 @@ function frozenMsBetween(fromMs: number, toMs: number): number {
     return frozen;
 }
 
-/**
- * Returns the cutoff date for active strikes: a strike is active if its
- * `createdAt` is at or after this timestamp. A strike is active until 20
- * non-frozen days have elapsed since it was given, so the cutoff is pushed
- * further back to compensate for any freeze periods in the window.
- */
 export function getStrikeActiveCutoff(now: Date = new Date()): Date {
     const activeMs = STRIKE_ACTIVE_DAYS * DAY_MS;
     const nowMs = now.getTime();
-    // Fixed-point: cutoff = now - activeMs - frozen(cutoff, now). Extending the
-    // cutoff backwards may pull additional freeze periods into the window, so
-    // iterate until it stabilizes (converges in a couple of steps).
     let cutoff = nowMs - activeMs;
     for (let i = 0; i < 12; i++) {
         const next = nowMs - activeMs - frozenMsBetween(cutoff, nowMs);
@@ -76,10 +49,6 @@ export function getStrikeActiveCutoff(now: Date = new Date()): Date {
     return new Date(cutoff);
 }
 
-/**
- * Get the total number of currently active strikes a user has accumulated.
- * Strikes older than {@link STRIKE_ACTIVE_DAYS} days are excluded.
- */
 export async function getUserStrikeCount(
     userId: string,
     db: NodePgDatabase<DbRelations>,
@@ -97,16 +66,6 @@ export async function getUserStrikeCount(
     return sumBy(rows, (row) => row.count);
 }
 
-/**
- * The same count as {@link getUserStrikeCount}, for a whole batch of members in
- * one query.
- *
- * The registration resolver needs this for every member it decides, and asking
- * per member is what made a busy sign-up slow: 121 round trips, each one
- * scanning `event_strike` in full, while the pass held its `FOR UPDATE` locks.
- *
- * Members with no active strikes are absent from the map — read it with `?? 0`.
- */
 export async function getStrikeCountsForUsers(
     userIds: string[],
     db: NodePgDatabase<DbRelations>,
@@ -139,12 +98,6 @@ export function wasPromotedAfterStart(
     );
 }
 
-/**
- * Issue a strike to a user for an event, idempotently. If the user already has
- * any strike tied to this event, nothing is inserted — this prevents duplicate
- * strikes from job re-runs or overlapping automatic/manual paths. Returns true
- * when a strike was created, false when one already existed.
- */
 export async function issueStrike(
     db: NodePgDatabase<DbRelations>,
     input: {
@@ -179,14 +132,6 @@ export async function issueStrike(
     return true;
 }
 
-/**
- * Om arrangementet håndhever prikker i det hele tatt.
- *
- * Betalende arrangementer står utenfor prikksystemet, og `!isPaidEvent` er
- * ikke bare et belte til skjemavalideringens bukseseler: rader fra før regelen
- * kan bære begge deler. Avmeldingsruta leser den samme kombinasjonen for å
- * avgjøre om den skal dele ut en prikk.
- */
 export function eventEnforcesStrikes(event: {
     enforcesPreviousStrikes: boolean;
     isPaidEvent: boolean;
@@ -199,22 +144,10 @@ interface CanRegisterResult {
     reason?: string;
 }
 
-/**
- * Check if a user can register based on strike-based timing restrictions
- *
- * - 1 strike: must wait 3 hours after registration start
- * - 2+ strikes: must wait 12 hours after registration start
- */
 export function canRegisterBasedOnStrikes(
     strikeCount: number,
     registrationStart: Date | null,
     pendingCreatedAt: Date,
-    /**
-     * Betalende arrangementer håndhever ikke prikksystemet, sier
-     * retningslinjene, og kvark skjuler prikkevalget når man krysser av for
-     * betaling. Ventetida her leste ingen av delene, så et betalt arrangement
-     * utsatte påmeldingen likevel.
-     */
     eventEnforcesStrikes = true,
 ): CanRegisterResult {
     if (!eventEnforcesStrikes || strikeCount === 0 || !registrationStart) {

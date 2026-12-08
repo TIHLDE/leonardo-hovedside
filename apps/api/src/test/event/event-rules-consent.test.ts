@@ -10,8 +10,6 @@ describe("event rules consent", () => {
 
             const event = await ctx.utils.createTestEvent();
 
-            // A brand new member: signed up, permitted to register, but has
-            // never answered the event rules question.
             const user = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(user, [
                 "events:registrations:create",
@@ -55,8 +53,6 @@ describe("event rules consent", () => {
             ]);
             const client = await ctx.utils.clientForUser(user);
 
-            // Exactly what the checkbox in the frontend notice sends — no
-            // settings row exists yet, so this also covers the upsert.
             const acceptResponse = await client.api.user.me.settings.$patch({
                 json: { acceptsEventRules: true },
             });

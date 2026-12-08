@@ -4,11 +4,6 @@ import { describe, expect } from "vitest";
 import { removeUserFromGroup } from "~/lib/group";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Consolidated tests for fines operations.
- * Combines: fines/create.test.ts, fines/delete.test.ts, fines/get.test.ts, fines/list.test.ts, fines/update.test.ts
- */
-
 describe("fines", () => {
     describe("create fine", () => {
         integrationTest(
@@ -22,7 +17,6 @@ describe("fines", () => {
                     finesActivated: true,
                 });
 
-                // Make user a group leader
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -94,8 +88,6 @@ describe("fines", () => {
                     groupSlug: group.slug,
                 });
 
-                // 0 bøter er en gyldig registrering — en advarsel som ikke
-                // teller i summene.
                 const response = await client.api.groups[
                     ":groupSlug"
                 ].fines.$post({
@@ -144,8 +136,6 @@ describe("fines", () => {
                     groupSlug: group.slug,
                 });
 
-                // En negativ bot er en motpost: den trekker fra summen når en
-                // tidligere bot skal gjøres opp eller kompenseres.
                 const response = await client.api.groups[
                     ":groupSlug"
                 ].fines.$post({
@@ -215,7 +205,7 @@ describe("fines", () => {
                 const client = await ctx.utils.clientForUser(user);
 
                 const group = await ctx.utils.createTestGroup({
-                    finesActivated: false, // Fines not activated
+                    finesActivated: false,
                 });
 
                 const targetUser = await ctx.auth.api.createUser({
@@ -521,7 +511,6 @@ describe("fines", () => {
                 const group = await ctx.utils.createTestGroup({
                     finesActivated: true,
                 });
-                // Settling fines is the botsjef's and the leader's job
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -563,7 +552,6 @@ describe("fines", () => {
 
                 expect(response.status).toBe(204);
 
-                // Verify fine was deleted
                 const deletedFine = await ctx.db.query.fine.findFirst({
                     where: { id: fine.id },
                 });
@@ -630,7 +618,6 @@ describe("fines", () => {
                 const group = await ctx.utils.createTestGroup({
                     finesActivated: true,
                 });
-                // Settling fines is the botsjef's and the leader's job
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -659,7 +646,6 @@ describe("fines", () => {
                 const group = await ctx.utils.createTestGroup({
                     finesActivated: true,
                 });
-                // Bøter følger medlemskap: leseren må være med i gruppen.
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -725,8 +711,6 @@ describe("fines", () => {
                         password: "test123!",
                     },
                 });
-                // Boten er gitt av en annen: leseren er verken den bøtelagte
-                // eller den som ga boten, og har da ikke noe der å gjøre.
                 const giver = await ctx.auth.api.createUser({
                     body: {
                         email: "giver2@test.com",
@@ -798,7 +782,6 @@ describe("fines", () => {
                     slug: "fines-list-group",
                     finesActivated: true,
                 });
-                // Bøter følger medlemskap: leseren må være med i gruppen.
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -820,7 +803,6 @@ describe("fines", () => {
                     },
                 });
 
-                // Create some fines
                 await ctx.db.insert(schema.fine).values([
                     {
                         userId: targetUser1.user.id,
@@ -854,7 +836,6 @@ describe("fines", () => {
                 expect(json.fines.length).toBe(2);
                 expect(json.nextPage).toBeNull();
 
-                // Filtrene brukes til å plukke ut én status og én person.
                 const pending = await client.api.groups[
                     ":groupSlug"
                 ].fines.$get({
@@ -875,8 +856,6 @@ describe("fines", () => {
                 expect(byUserJson.totalCount).toBe(1);
                 expect(byUserJson.fines[0]?.reason).toBe("Fine 2");
 
-                // En side om gangen: siden det finnes to bøter skal side 0
-                // gi én rad og peke videre til side 1.
                 const firstPage = await client.api.groups[
                     ":groupSlug"
                 ].fines.$get({
@@ -910,7 +889,6 @@ describe("fines", () => {
                 const group = await ctx.utils.createTestGroup({
                     finesActivated: true,
                 });
-                // Bøter følger medlemskap: leseren må være med i gruppen.
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -1001,7 +979,6 @@ describe("fines", () => {
                         amount: 60,
                         createdByUserId: user.id,
                     },
-                    // Denne har hen ingen del i, og skal ikke følge med ut.
                     {
                         userId: other.user.id,
                         groupSlug: group.slug,
@@ -1028,7 +1005,6 @@ describe("fines", () => {
                     "Boten jeg ga",
                 ]);
 
-                // Og den enkelte boten er fortsatt mulig å slå opp.
                 if (!received) {
                     throw new Error("Failed to create fine");
                 }
@@ -1072,7 +1048,6 @@ describe("fines", () => {
                     throw new Error("Failed to create fine");
                 }
 
-                // Som medlem står saken åpen.
                 const asMember = await client.api.groups[":groupSlug"].fines[
                     ":fineId"
                 ].$patch({
@@ -1083,7 +1058,6 @@ describe("fines", () => {
 
                 await removeUserFromGroup(ctx, user.id, group.slug);
 
-                // Etterpå er den bare til å lese.
                 const afterRemoval = await client.api.groups[
                     ":groupSlug"
                 ].fines[":fineId"].$patch({
@@ -1092,7 +1066,6 @@ describe("fines", () => {
                 });
                 expect(afterRemoval.status).toBe(403);
 
-                // Og gruppesiden sier at visningen er lesevisningen.
                 const detail = await client.api.groups[":slug"].$get({
                     param: { slug: group.slug },
                 });
@@ -1121,8 +1094,6 @@ describe("fines", () => {
                     query: {},
                 });
 
-                // Bøter er gruppens indre anliggende: har du aldri vært med,
-                // får du ikke engang en tom liste å lese av.
                 expect(response.status).toBe(403);
             },
             500_000,
@@ -1157,7 +1128,6 @@ describe("fines", () => {
                 const group = await ctx.utils.createTestGroup({
                     finesActivated: true,
                 });
-                // Settling fines is the botsjef's and the leader's job
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -1217,7 +1187,6 @@ describe("fines", () => {
                 const group = await ctx.utils.createTestGroup({
                     finesActivated: true,
                 });
-                // Settling fines is the botsjef's and the leader's job
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -1328,7 +1297,6 @@ describe("fines", () => {
                 const group = await ctx.utils.createTestGroup({
                     finesActivated: true,
                 });
-                // Settling fines is the botsjef's and the leader's job
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -1384,8 +1352,6 @@ describe("fines", () => {
                 });
                 expect(mine.status).toBe(200);
 
-                // En annen bruker skal ikke kunne tømme forsvaret. Tidligere
-                // slapp `defense: ""` gjennom fordi sjekken var på truthiness.
                 const other = await ctx.utils.createTestUser();
                 const otherClient = await ctx.utils.clientForUser(other);
                 await ctx.db.insert(schema.groupMembership).values({
@@ -1471,7 +1437,6 @@ describe("fines", () => {
                 expect(after?.reason).toBe("Kom 20 minutter for sent");
                 expect(after?.amount).toBe(3);
                 expect(after?.lawId).toBe(law!.id);
-                // Editing the fine is not a ruling on it.
                 expect(after?.status).toBe("approved");
 
                 const unlinked = await client.api.groups[":groupSlug"].fines[
@@ -1787,8 +1752,6 @@ describe("fines", () => {
                 });
                 const createdJson = await created.json();
 
-                // Lovverk redigeres etter at bøter er gitt. Boten skal bli
-                // stående — bare koblingen forsvinner.
                 await ctx.db
                     .delete(schema.groupLaw)
                     .where(eq(schema.groupLaw.id, law!.id));
@@ -1820,7 +1783,6 @@ describe("fines", () => {
                     slug: "fine-stats",
                     finesActivated: true,
                 });
-                // Bøter følger medlemskap: leseren må være med i gruppen.
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user.id,
                     groupSlug: group.slug,
@@ -1907,7 +1869,6 @@ describe("fines", () => {
                     },
                 });
 
-                // Ble med, fikk bøter, og ble så fjernet fra gruppen.
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: former.user.id,
                     groupSlug: group.slug,
@@ -2346,9 +2307,6 @@ describe("fines", () => {
                     { userId: clean.user.id, groupSlug: group.slug },
                 ]);
 
-                // Flere bøter på samme person: tallet skal være summen av
-                // beløpene, ikke antall rader — og bare de aktive bøtene
-                // (pending + approved) teller. Betalte og avviste er gjort opp.
                 await ctx.db.insert(schema.fine).values([
                     {
                         userId: fined.user.id,
@@ -2389,14 +2347,12 @@ describe("fines", () => {
 
                 expect(response.status).toBe(200);
                 const json = await response.json();
-                // Lederen teller også som medlem.
                 expect(json.totalCount).toBe(3);
 
                 const finedRow = json.users.find((u) => u.id === fined.user.id);
                 expect(finedRow?.finesAmount).toBe(5);
                 expect(finedRow?.finesCount).toBe(2);
 
-                // Medlemmer uten bøter skal stå i lista med 0, ikke mangle.
                 const cleanRow = json.users.find((u) => u.id === clean.user.id);
                 expect(cleanRow?.finesAmount).toBe(0);
                 expect(cleanRow?.finesCount).toBe(0);
@@ -2428,7 +2384,6 @@ describe("fines", () => {
                     slug: "fines-batch",
                     finesActivated: true,
                 });
-                // Settling fines is the botsjef's and the leader's job
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: admin.id,
                     groupSlug: group.slug,
@@ -2479,7 +2434,6 @@ describe("fines", () => {
                 );
                 expect(rows.every((row) => row.approvedAt !== null)).toBe(true);
 
-                // Et vanlig medlem skal ikke kunne gjøre opp andres bøter.
                 const outsider = await ctx.utils.createTestUser();
                 const outsiderClient = await ctx.utils.clientForUser(outsider);
                 const forbidden = await outsiderClient.api.groups[
@@ -2502,7 +2456,6 @@ describe("fines", () => {
                     slug: "fines-batch-own",
                     finesActivated: true,
                 });
-                // Settling fines is the botsjef's and the leader's job
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: admin.id,
                     groupSlug: group.slug,

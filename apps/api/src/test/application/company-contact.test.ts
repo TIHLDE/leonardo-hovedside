@@ -19,11 +19,6 @@ const SUBMISSION = {
     extras: ["Samarbeid med Online linjeforening"],
 };
 
-/**
- * The public form is unauthenticated, so each submission needs a distinct
- * client IP — otherwise the shared rate-limit bucket makes later tests fail
- * for the wrong reason.
- */
 function publicClient(ctx: IntegrationTestContext, ip: string) {
     return ctx.utils.client({ "x-forwarded-for": ip });
 }
@@ -45,8 +40,6 @@ describe("Henvendelser fra bedrift", () => {
             });
 
             expect(stored?.status).toBe("new");
-            // No session behind a public form — the record must survive
-            // without a submitting user.
             expect(stored?.submittedById).toBeNull();
             expect(stored?.contactName).toBe(SUBMISSION.contactName);
             expect(stored?.contactEmail).toBe(SUBMISSION.contactEmail);
@@ -115,7 +108,6 @@ describe("Henvendelser fra bedrift", () => {
                 json: SUBMISSION,
             });
 
-            // Næringslivsministeren.
             const handler = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(handler, [
                 "company-contact:view",
@@ -130,7 +122,6 @@ describe("Henvendelser fra bedrift", () => {
             const items = await list.json();
             expect(items).toHaveLength(1);
             expect(items[0]?.type).toBe("company_contact");
-            // The list title is what a handler scans for.
             expect(items[0]?.title).toBe(SUBMISSION.company);
 
             const detail = await handlerClient.api.applications[":id"].$get({
@@ -141,7 +132,6 @@ describe("Henvendelser fra bedrift", () => {
                 SUBMISSION.eventTypes,
             );
 
-            // A Finansminister has no business seeing bedriftshenvendelser.
             const finance = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(finance, [
                 "applications:expense:view",
@@ -152,8 +142,6 @@ describe("Henvendelser fra bedrift", () => {
             });
             expect(await financeList.json()).toHaveLength(0);
 
-            // Neither does the all-types søknad grant: kontaktskjema is its
-            // own permission domain, not a søknad sub-type.
             const allApplications = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(allApplications, [
                 "applications:view",

@@ -70,8 +70,6 @@ describe("my upcoming registrations", () => {
             expect(response.status).toBe(200);
             const body = await response.json();
 
-            // Soonest first, and the activity is in the list rather than
-            // filtered out with the other categories.
             expect(body.map((e) => e.slug)).toEqual([
                 activity.slug,
                 bedpres.slug,
@@ -79,7 +77,6 @@ describe("my upcoming registrations", () => {
             ]);
             expect(body.map((e) => e.categorySlug)).toContain("aktivitet");
 
-            // Kortet trenger bilde, sted og arrangør, ikke bare tittel og tid.
             const activityRow = body.find((e) => e.slug === activity.slug);
             expect(activityRow?.location).toBe("Klatresenteret");
             expect(activityRow?.image).toBe("https://example.com/klatring.jpg");

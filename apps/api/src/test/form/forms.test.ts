@@ -6,7 +6,6 @@ describe("Forms System", () => {
     integrationTest(
         "Complete form lifecycle: create template, event form, group form, submissions, and statistics",
         async ({ ctx }) => {
-            // Setup users with different permissions
             const admin = await ctx.utils.createTestUser();
             const eventOrganizer = await ctx.utils.createTestUser();
             const groupLeader = await ctx.utils.createTestUser();
@@ -30,21 +29,18 @@ describe("Forms System", () => {
             const leaderClient = await ctx.utils.clientForUser(groupLeader);
             const userClient = await ctx.utils.clientForUser(regularUser);
 
-            // Make eventOrganizer a leader of the index group (so they can create event forms)
             await ctx.db.insert(schema.groupMembership).values({
                 userId: eventOrganizer.id,
                 groupSlug: "index",
                 role: "leader",
             });
 
-            // Make groupLeader a leader of a group
             await ctx.db.insert(schema.groupMembership).values({
                 userId: groupLeader.id,
                 groupSlug: "index",
                 role: "leader",
             });
 
-            // 1. Create a template form with multiple field types
             const templateResponse = await adminClient.api.forms.$post({
                 json: {
                     title: "Template Survey",
@@ -89,7 +85,6 @@ describe("Forms System", () => {
             expect(template.template).toBe(true);
             expect(template.fields).toHaveLength(3);
 
-            // 2. Create an event and add survey + evaluation forms
             const eventResponse = await adminClient.api.event.$post({
                 json: {
                     title: "Test Event",
@@ -122,7 +117,6 @@ describe("Forms System", () => {
             const eventData = await eventResponse.json();
             const eventId = eventData.eventId;
 
-            // Create survey form for event
             const surveyResponse = await organizerClient.api.event[
                 ":eventId"
             ].forms.$post({
@@ -150,7 +144,6 @@ describe("Forms System", () => {
             expect(survey.resource_type).toBe("EventForm");
             expect(survey.fields).toBeDefined();
 
-            // Create evaluation form
             const evalResponse = await organizerClient.api.event[
                 ":eventId"
             ].forms.$post({
@@ -180,7 +173,6 @@ describe("Forms System", () => {
 
             expect(evalResponse.status).toBe(201);
 
-            // List event forms
             const eventFormsResponse = await userClient.api.event[
                 ":eventId"
             ].forms.$get({
@@ -190,7 +182,6 @@ describe("Forms System", () => {
             const eventForms = await eventFormsResponse.json();
             expect(eventForms).toHaveLength(2);
 
-            // 3. Test submission to survey form (anyone can submit)
             const surveySubmitResponse = await userClient.api.forms[
                 ":formId"
             ].submissions.$post({
@@ -207,7 +198,6 @@ describe("Forms System", () => {
 
             expect(surveySubmitResponse.status).toBe(201);
 
-            // 4. Create group form with restrictions
             const groupFormResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
@@ -237,8 +227,6 @@ describe("Forms System", () => {
             expect(groupForm.resource_type).toBe("GroupForm");
             expect(groupForm.fields).toBeDefined();
 
-            // The generic form detail endpoint resolves the owner too, so the
-            // /sporreskjema page can gate on the group's submission rules.
             const groupFormDetailResponse = await leaderClient.api.forms[
                 ":id"
             ].$get({
@@ -254,7 +242,6 @@ describe("Forms System", () => {
             expect(groupFormDetail.only_for_group_members).toBe(true);
             expect(groupFormDetail.event).toBeNull();
 
-            // Non-member cannot submit to member-only form
             const nonMemberSubmitResponse = await userClient.api.forms[
                 ":formId"
             ].submissions.$post({
@@ -271,14 +258,12 @@ describe("Forms System", () => {
 
             expect(nonMemberSubmitResponse.status).toBe(403);
 
-            // Make regularUser a member
             await ctx.db.insert(schema.groupMembership).values({
                 userId: regularUser.id,
                 groupSlug: "index",
                 role: "member",
             });
 
-            // Now member can submit
             const memberSubmitResponse = await userClient.api.forms[
                 ":formId"
             ].submissions.$post({
@@ -295,7 +280,6 @@ describe("Forms System", () => {
 
             expect(memberSubmitResponse.status).toBe(201);
 
-            // Cannot submit again (can_submit_multiple = false)
             const duplicateSubmitResponse = await userClient.api.forms[
                 ":formId"
             ].submissions.$post({
@@ -312,7 +296,6 @@ describe("Forms System", () => {
 
             expect(duplicateSubmitResponse.status).toBe(409);
 
-            // 5. Test form with multiple select options and statistics
             const statsFormResponse = await adminClient.api.forms.$post({
                 json: {
                     title: "Statistics Test Form",
@@ -337,7 +320,6 @@ describe("Forms System", () => {
             const statsForm = await statsFormResponse.json();
             expect(statsForm.fields).toBeDefined();
 
-            // Submit multiple responses with different selections
             for (const user of [regularUser, groupLeader, eventOrganizer]) {
                 const client = await ctx.utils.clientForUser(user);
                 await client.api.forms[":formId"].submissions.$post({
@@ -350,11 +332,11 @@ describe("Forms System", () => {
                                     {
                                         id: statsForm.fields?.[0]?.options?.[0]
                                             ?.id!,
-                                    }, // Red
+                                    },
                                     {
                                         id: statsForm.fields?.[0]?.options?.[1]
                                             ?.id!,
-                                    }, // Blue
+                                    },
                                 ],
                             },
                         ],
@@ -362,7 +344,6 @@ describe("Forms System", () => {
                 });
             }
 
-            // Get statistics
             const statsResponse = await adminClient.api.forms[
                 ":id"
             ].statistics.$get({
@@ -372,14 +353,13 @@ describe("Forms System", () => {
             expect(statsResponse.status).toBe(200);
             const stats = await statsResponse.json();
             expect(stats.statistics).toHaveLength(1);
-            expect(stats.statistics?.[0]?.options?.[0]?.answer_amount).toBe(3); // Red selected 3 times
-            expect(stats.statistics?.[0]?.options?.[1]?.answer_amount).toBe(3); // Blue selected 3 times
-            expect(stats.statistics?.[0]?.options?.[2]?.answer_amount).toBe(0); // Green not selected
+            expect(stats.statistics?.[0]?.options?.[0]?.answer_amount).toBe(3);
+            expect(stats.statistics?.[0]?.options?.[1]?.answer_amount).toBe(3);
+            expect(stats.statistics?.[0]?.options?.[2]?.answer_amount).toBe(0);
             expect(stats.statistics?.[0]?.options?.[0]?.answer_percentage).toBe(
                 100,
             );
 
-            // 6. Test update form fields
             const updateResponse = await adminClient.api.forms[":id"].$patch({
                 param: { id: template.id! },
                 json: {
@@ -408,7 +388,6 @@ describe("Forms System", () => {
             expect(updated.fields).toHaveLength(2);
             expect(updated.fields?.[0]?.title).toBe("Updated question");
 
-            // 7. Test list submissions and permissions
             const submissionsResponse = await adminClient.api.forms[
                 ":formId"
             ].submissions.$get({
@@ -419,7 +398,6 @@ describe("Forms System", () => {
             const submissions = await submissionsResponse.json();
             expect(submissions).toHaveLength(3);
 
-            // Regular user cannot list submissions
             const unauthorizedListResponse = await userClient.api.forms[
                 ":formId"
             ].submissions.$get({
@@ -428,14 +406,12 @@ describe("Forms System", () => {
 
             expect(unauthorizedListResponse.status).toBe(403);
 
-            // 8. Test delete form
             const deleteResponse = await adminClient.api.forms[":id"].$delete({
                 param: { id: template.id! },
             });
 
             expect(deleteResponse.status).toBe(200);
 
-            // 9. Test viewer_has_answered flag
             const formsListResponse = await userClient.api.forms.$get({
                 query: { all: "true" },
             });
@@ -447,7 +423,6 @@ describe("Forms System", () => {
             );
             expect(answeredForm?.viewer_has_answered).toBe(true);
 
-            // 10. Test form field validation
             const invalidSubmitResponse = await userClient.api.forms[
                 ":formId"
             ].submissions.$post({
@@ -456,7 +431,6 @@ describe("Forms System", () => {
                     answers: [
                         {
                             field: { id: statsForm.fields?.[0]?.id! },
-                            // Both answer_text and selected_options - should fail validation
                             answer_text: "text",
                             selected_options: [
                                 {
@@ -485,7 +459,6 @@ describe("Forms System", () => {
             await ctx.utils.setupGroups();
             await ctx.utils.setupEventCategories();
 
-            // Make organizer a leader of the index group (so they can create event forms)
             await ctx.db.insert(schema.groupMembership).values({
                 userId: organizer.id,
                 groupSlug: "index",
@@ -497,7 +470,6 @@ describe("Forms System", () => {
             const nonAttendeeClient =
                 await ctx.utils.clientForUser(nonAttendee);
 
-            // Create event
             const eventResponse = await organizerClient.api.event.$post({
                 json: {
                     title: "Test Event",
@@ -529,7 +501,6 @@ describe("Forms System", () => {
             const event = await eventResponse.json();
             const eventId = event.eventId;
 
-            // Create evaluation form
             const evalResponse = await organizerClient.api.event[
                 ":eventId"
             ].forms.$post({
@@ -557,14 +528,12 @@ describe("Forms System", () => {
             const evaluation = await evalResponse.json();
             expect(evaluation.fields).toBeDefined();
 
-            // Mark attendee as attended
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId,
                 userId: attendee.id,
                 status: "attended",
             });
 
-            // Attendee can submit evaluation
             const attendeeSubmitResponse = await attendeeClient.api.forms[
                 ":formId"
             ].submissions.$post({
@@ -586,7 +555,6 @@ describe("Forms System", () => {
 
             expect(attendeeSubmitResponse.status).toBe(201);
 
-            // Non-attendee cannot submit evaluation
             const nonAttendeeSubmitResponse = await nonAttendeeClient.api.forms[
                 ":formId"
             ].submissions.$post({

@@ -1,26 +1,3 @@
-/**
- * The group's member permission sets — what EVERY member of the group holds.
- *
- * Two lists, because they are two genuinely different grants and conflating
- * them behind one checkbox would hide which one was handed out:
- *
- * - `permissions` is scoped to the group ("permission@group:<slug>"). This is
- *   the everyday case: everyone in Sosialen may arrange Sosialen's events, and
- *   nobody in NoK can touch them.
- * - `globalPermissions` is unscoped and reaches all of TIHLDE. This is what
- *   lets every Index member administer the whole site; it replaced the
- *   auto-assigned `admin` and `hs` RBAC roles, which did the same thing but
- *   were only editable in the database.
- *
- * Both are read live from the membership (see getPermissionsFromGroups), so
- * joining the group grants them and leaving revokes them with nothing to sync.
- *
- * Guardrails are the verv ones, unchanged and applied per scope: you may only
- * grant what you hold yourself, at the scope you grant it at. A group leader
- * holds nothing globally and therefore cannot write to `globalPermissions` at
- * all — which is the whole reason the global section is safe to expose here.
- */
-
 import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
@@ -138,9 +115,6 @@ export const updateMemberPermissionsRoute = route().patch(
             });
         }
 
-        // Checked per scope, and the global list is the strict one: holding
-        // "events:create@group:sosialen" lets you give it to Sosialen's
-        // members, but not to all of TIHLDE.
         if (
             !(await canGrantPositionPermissions(
                 ctx,

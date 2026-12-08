@@ -1,8 +1,6 @@
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== INPUT SCHEMAS =====
-
 export const createBannerSchema = Schema(
     "CreateBanner",
     z
@@ -59,8 +57,6 @@ export const updateBannerSchema = Schema(
         visibleUntil: z.iso.datetime().optional(),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const bannerSchema = Schema(
     "Banner",

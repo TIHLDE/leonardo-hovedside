@@ -3,14 +3,8 @@ import type { AppContext } from "~/lib/ctx";
 import { deleteAsset, getStagedAssetsForCleanup } from "./index";
 import { findAssetReferences } from "./references";
 
-/**
- * Number of days after which staged assets are eligible for cleanup
- */
 const STAGING_EXPIRY_DAYS = 2;
 
-/**
- * Maximum number of assets to clean up per run
- */
 const CLEANUP_BATCH_SIZE = 100;
 
 export type CleanupResult = {
@@ -19,14 +13,6 @@ export type CleanupResult = {
     failed: number;
 };
 
-/**
- * Delete staged assets nothing claimed, and rescue the ones something did.
- *
- * A staged asset that a row already points at is a route that forgot to
- * promote — deleting it would break a live page, so it is promoted instead and
- * logged loudly. That check is what makes a forgotten `promoteAssetUrls` a
- * warning in the log rather than a picture that disappears two days later.
- */
 export async function runAssetCleanup(ctx: AppContext): Promise<CleanupResult> {
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - STAGING_EXPIRY_DAYS);
@@ -78,12 +64,7 @@ export async function runAssetCleanup(ctx: AppContext): Promise<CleanupResult> {
     return { deleted, rescued, failed };
 }
 
-/**
- * Start the asset cleanup cron job
- * Runs every hour at minute 15 to clean up staged assets older than 2 days
- */
 export function startAssetCleanupCron(ctx: AppContext): void {
-    // Run at minute 15 of every hour
     cron.schedule("15 * * * *", async () => {
         try {
             await runAssetCleanup(ctx);

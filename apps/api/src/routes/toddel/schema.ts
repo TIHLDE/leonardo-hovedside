@@ -24,12 +24,6 @@ export const toddelListResponseSchema = Schema(
     z.array(toddelIssueSchema).describe("Every issue, newest first"),
 );
 
-/**
- * Files arrive as asset keys, never as URLs. The archive's public URLs all
- * point at this API's own `/api/assets/:key`, and letting a caller supply the
- * URL directly would make it trivial to link an issue to a file the cleanup
- * cron is still free to delete.
- */
 const issueFields = {
     title: z.string().min(1).max(200).meta({
         description: "Title of the issue, e.g. “Töddel”",

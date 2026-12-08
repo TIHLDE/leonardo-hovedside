@@ -5,17 +5,6 @@ import {
     PagniationResponseSchema,
 } from "~/middleware/pagination";
 
-// ===== INPUT SCHEMAS =====
-
-/**
- * The `:id` segment, checked before it reaches the database.
- *
- * Lepton numbered its articles, Photon uses UUIDs, and the migration kept no
- * mapping between the two — so every `/nyheter/302` still out there arrives
- * here as a non-UUID. Postgres answers that with `22P02 invalid input syntax
- * for type uuid`, which reaches the error handler as a 500: an ordinary dead
- * link reported as a server fault, ~46 times over three days in production.
- */
 export const newsIdParamSchema = z.object({
     id: z.uuid().meta({ description: "News article ID" }),
 });
@@ -70,14 +59,6 @@ export const updateNewsSchema = Schema(
     }),
 );
 
-/**
- * Which articles the list should return.
- *
- * `exclude` is the default because the list is public: an archived article is
- * one someone deliberately took off the website, so leaving it out has to be
- * what a caller gets without asking. `include` and `only` are for the admin
- * panel and need a news permission.
- */
 export const newsListFilterSchema = PaginationSchema.extend({
     archived: z.enum(["exclude", "include", "only"]).default("exclude").meta({
         description:
@@ -95,8 +76,6 @@ export const createReactionSchema = Schema(
             .meta({ description: "Emoji reaction (e.g., 👍, ❤️, 😂)" }),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const newsArticleSchema = Schema(
     "NewsArticle",

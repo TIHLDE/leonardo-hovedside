@@ -6,10 +6,6 @@ const settings = sql.identifier(getTableName(schema.userSettings));
 const settingsImage = sql.identifier(schema.userSettings.imageUrl.name);
 const settingsUser = sql.identifier(schema.userSettings.userId.name);
 
-// Opplastet avatar ligger i user_settings, mens auth_user.image er den fra
-// Feide og Lepton-importen — så den opplastede må vinne overalt, ikke bare på
-// profilsiden. Identifikatorene er rå fordi relasjonsspørringer skriver om
-// hver kolonne i en `extras` til sitt eget tabellalias.
 export function userImage(user: {
     id: AnyPgColumn;
     image: AnyPgColumn;

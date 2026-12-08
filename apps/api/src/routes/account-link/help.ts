@@ -5,15 +5,9 @@ import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { accountLinkHelpResponseSchema, accountLinkHelpSchema } from "./schema";
 
-/** Requests allowed per client within {@link RATE_LIMIT_WINDOW_SECONDS} */
 const RATE_LIMIT_MAX = 3;
 const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 
-/**
- * Unauthenticated and sends mail, so it needs a throttle. Keyed on the
- * forwarded client IP when there is one, falling back to the address they gave
- * us so a proxyless deployment still limits per sender rather than globally.
- */
 function rateLimitKey(ip: string | undefined, email: string) {
     return `account-link-help:${ip ?? `email:${email.toLowerCase()}`}`;
 }
@@ -64,13 +58,6 @@ export const accountLinkHelpRoute = route().post(
             RATE_LIMIT_WINDOW_SECONDS,
         );
 
-        /**
-         * Nothing is stored: there is no account to attach this to yet, and
-         * the whole point is that we cannot tell who they are. The mail *is*
-         * the record. It must therefore succeed loudly — telling the member
-         * "vi har varslet" when nobody was notified would leave them waiting
-         * for a reply that never comes.
-         */
         try {
             await email.sendEmailTemplate(
                 {

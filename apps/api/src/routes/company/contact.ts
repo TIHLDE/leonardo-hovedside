@@ -6,16 +6,9 @@ import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { companyContactResponseSchema, companyContactSchema } from "./schema";
 
-/** Submissions allowed per client within {@link RATE_LIMIT_WINDOW_SECONDS} */
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 
-/**
- * The endpoint is unauthenticated and sends email, so it needs a throttle.
- * Keyed on the forwarded client IP when we have one, falling back to the
- * submitted email address so a proxyless deployment still limits per sender
- * rather than globally.
- */
 function rateLimitKey(ip: string | undefined, email: string) {
     return `company-contact:${ip ?? `email:${email.toLowerCase()}`}`;
 }
@@ -67,9 +60,6 @@ export const contactRoute = route().post(
             RATE_LIMIT_WINDOW_SECONDS,
         );
 
-        // Store first: the database is the system of record, so an enquiry
-        // must survive a mail outage. The submitter is external, hence no
-        // submittedById — the signature says where it came from instead.
         const [stored] = await db
             .insert(schema.application)
             .values({
@@ -94,9 +84,6 @@ export const contactRoute = route().post(
             comment: body.comment || null,
         });
 
-        // Non-fatal from here on: the enquiry is already saved and visible in
-        // /admin/kontaktskjema, so a mail failure must not tell the company their
-        // submission was lost.
         try {
             await email.sendEmailTemplate(
                 {

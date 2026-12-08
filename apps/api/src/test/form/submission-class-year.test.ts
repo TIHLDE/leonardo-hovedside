@@ -3,19 +3,6 @@ import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Hva svarlista sier om hvor i løpet den som svarte står.
- *
- * Den skrev kullet, altså året på programraden til det studiet personen går på
- * nå. For en masterstudent er det masteropptaket, mens kullet deres overalt
- * ellers — kullgruppa, klassetrinnet på profilen, prioriteringspoolene — er
- * bacheloråret de begynte. Svarlista sa altså «kull 2026» om den samme
- * personen profilen kalte 4. klasse, og kulldiagrammet talte mastere som
- * førsteklassinger.
- *
- * Nå sendes klassetrinnet, regnet ut med `computeUserClassYear`, som er den
- * samme funksjonen profilen og prioriteringspoolene bruker.
- */
 describe("Study on a form submission", () => {
     integrationTest(
         "gives a master student their class year, not the master intake",
@@ -29,12 +16,6 @@ describe("Study on a form submission", () => {
                 { userId: master.id, groupSlug: "index", role: "member" },
             ]);
 
-            /**
-             * Bacheloren først, så masteren: den vanlige veien gjennom TIHLDE,
-             * og den eneste formen der de to årstallene kan komme i utakt.
-             * Kullgruppa er bachelorens, slik `syncDerivedStudyGroups` lager
-             * den — en master eier ingen kullgruppe.
-             */
             const masterIntake = currentAcademicYear();
             const bachelorIntake = masterIntake - 3;
 
@@ -150,17 +131,9 @@ describe("Study on a form submission", () => {
             expect(submissions).toHaveLength(1);
             expect(submissions[0]?.user).toMatchObject({
                 study_program: "Digital transformasjon",
-                // Masterens første år er 4. klasse — ikke masteropptaket,
-                // som lista skrev som «kull» før.
                 class_year: 4,
             });
 
-            /**
-             * De to andre rutene deler `submissionUserSchema`, og fylte det
-             * med kullet uten at noe fanget det opp: `c.json` typesjekkes ikke
-             * mot skjemaet, så kontrakten kunne love ett felt mens svaret bar
-             * et annet.
-             */
             const mineResponse = await masterClient.api.forms[
                 ":formId"
             ].submissions.me.$get({ param: { formId: form.id! } });
@@ -179,14 +152,6 @@ describe("Study on a form submission", () => {
         },
     );
 
-    /**
-     * `class_year: null` betyr «vi klarer ikke plassere dem», ikke «ferdig».
-     * De to må skilles av serveren, som har både startåret og programmets
-     * lengde: å lese alumni ut av null ville stemplet begge kontoene i prod som
-     * svarte på «Bli medlem av TIHLDE Diskgolf!» som utdannet — den ene er tre
-     * dager gammel og har ingen studiegruppe i det hele tatt, fordi de studerer
-     * noe annet ved NTNU.
-     */
     integrationTest(
         "skiller den som er ferdig fra den vi ikke vet noe om",
         async ({ ctx }) => {
@@ -201,7 +166,6 @@ describe("Study on a form submission", () => {
                 { userId: outsider.id, groupSlug: "index", role: "member" },
             ]);
 
-            // Ferdig: treårig bachelor, begynt for fem år siden.
             await ctx.db.insert(schema.groupMembership).values([
                 {
                     userId: alumnus.id,
@@ -273,7 +237,6 @@ describe("Study on a form submission", () => {
                 is_alumni: true,
             });
 
-            // Uten studiegruppe vet vi ingenting — og da påstår vi ingenting.
             expect(byUser.get(outsider.id)).toMatchObject({
                 study_program: null,
                 class_year: null,

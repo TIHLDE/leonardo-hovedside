@@ -25,21 +25,10 @@ import { attrsFromSchema } from "./zod-to-attrs";
 
 export type BuildOptions = {
     placeholder?: string;
-    /** Norsk stavekontroll i appen. På som standard. */
     spellcheck?: boolean;
-    /** Kalles når brukeren klikker på et ord med rød strek. */
     onSpellcheckSelect?: (selection: SpellcheckSelection | null) => void;
 };
 
-/**
- * Build the TipTap extension array for the rich editor.
- *
- * Base extensions (StarterKit + Link + Placeholder) plus one custom Node
- * per directive in the registry. Directive nodes:
- *  - Use the directive's Zod schema to derive their attribute defaults.
- *  - Render through the directive's `Edit` React component via NodeView.
- *  - Use group/content/inline/atom rules driven by the directive `kind`.
- */
 export function buildTiptapExtensions(
     registry: DirectiveRegistry,
     options: BuildOptions = {},
@@ -49,9 +38,6 @@ export function buildTiptapExtensions(
             link: false,
             heading: { levels: [1, 2, 3, 4, 5, 6] },
         }),
-        // Bilder finnes både som markdown og som `<img>` i gammelt
-        // Lepton-innhold. Uten denne noden kjenner ikke editoren dem igjen,
-        // og hele innholdet forsvinner når det lastes inn.
         Image.configure({ allowBase64: false }),
         Link.configure({
             openOnClick: false,

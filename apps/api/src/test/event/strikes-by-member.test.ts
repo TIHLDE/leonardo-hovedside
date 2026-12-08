@@ -4,11 +4,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Adminlista grupperer på medlem. Totalen er summen av `count`, ikke antall
- * rader — en enkelt rad kan være verdt to eller tre prikker, og det var
- * nettopp det den flate lista skjulte.
- */
 describe("strikes grouped by member", () => {
     integrationTest(
         "summerer prikkene per medlem og sider over medlemmer",
@@ -68,8 +63,6 @@ describe("strikes grouped by member", () => {
             );
             expect(withOne?.totalStrikes).toBe(1);
 
-            // Sidene teller medlemmer, så det ene medlemmets tre prikker kan
-            // ikke bli delt over to sider og vise feil total.
             const paged = await client.api.event.strikes.members.$get({
                 query: { pageSize: "1" },
             });
@@ -243,9 +236,6 @@ describe("strikes grouped by member", () => {
             expect(response.status).toBe(200);
             const body = await response.json();
 
-            // Medlemmet har tre prikker, men bare den ene hører til gruppa
-            // hans. Totalen må stemme med radene under, ellers står det ett
-            // tall utenpå og noe annet inni.
             expect(body.members).toHaveLength(1);
             expect(body.members[0]?.user.id).toBe(member.id);
             expect(body.members[0]?.totalStrikes).toBe(1);

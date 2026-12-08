@@ -8,12 +8,6 @@ import type { IntegrationTestContext } from "~/test/config/integration";
 
 const HOUR = 60 * 60 * 1000;
 
-/**
- * To faste regler for betalte arrangementer:
- * - de gir aldri prikker, verken for sen avmelding eller no-show
- * - en plass man har betalt for kan ikke meldes av
- */
-
 async function strikeTotal(
     ctx: IntegrationTestContext,
     eventId: string,
@@ -25,7 +19,6 @@ async function strikeTotal(
     return sumBy(rows, (r) => r.count);
 }
 
-/** Standardkroppen til POST /event, med feltene testen bryr seg om overstyrt. */
 function createEventBody(overrides: Record<string, unknown>) {
     return {
         title: "Test Event",
@@ -153,7 +146,6 @@ describe("Paid event rules", () => {
 
             expect(res.status).toBe(400);
 
-            // Registreringen skal fortsatt stå — sjekken kjører før slettingen.
             const registration = await ctx.db.query.eventRegistration.findFirst(
                 {
                     where: { eventId: event.id, userId: user.id },
@@ -195,9 +187,6 @@ describe("Paid event rules", () => {
 
             expect(res.status).toBe(200);
 
-            // Uten plassen er det ingenting igjen å betale for. Blir kravet
-            // stående som `pending`, lever nedtellingen videre og faller til
-            // forfall mot en påmelding brukeren gjør senere.
             const payment = await ctx.db.query.eventPayment.findFirst({
                 where: { eventId: event.id, userId: user.id },
             });
@@ -211,8 +200,6 @@ describe("Paid event rules", () => {
         async ({ ctx }) => {
             await ctx.utils.setupEventCategories();
             const now = Date.now();
-            // Kombinasjonen avvises av skjemaet i dag, men gamle rader kan ha
-            // den — derfor sperren i selve avmeldingen.
             const event = await ctx.utils.createTestEvent({
                 canCauseStrikes: true,
                 cancellationDeadline: new Date(now - 2 * HOUR),
@@ -279,8 +266,6 @@ describe("Paid event rules", () => {
         async ({ ctx }) => {
             await ctx.utils.setupEventCategories();
 
-            // Påmeldingen åpnet for en time siden, så to prikker ville krevd
-            // tolv timers venting på et gratis arrangement.
             const paid = await ctx.utils.createTestEvent({
                 isPaidEvent: true,
                 priceMinor: 10_000,
@@ -334,8 +319,6 @@ describe("Paid event rules", () => {
             expect(created.status).toBe(201);
             const { eventId } = await created.json();
 
-            // Kallet nevner ikke betaling, så skjemaet ser ingen konflikt.
-            // Regelen må leses på arrangementet slik det allerede står.
             for (const patch of [
                 { enforcesPreviousStrikes: true },
                 { canCauseStrikes: true },
@@ -380,8 +363,6 @@ describe("Paid event rules", () => {
             expect(created.status).toBe(201);
             const { eventId } = await created.json();
 
-            // Kallet ber ikke om noe ulovlig — det gjør arrangementet betalt,
-            // og da har prikkene ingenting der å gjøre lenger.
             const response = await client.api.event[":id"].$put({
                 param: { id: eventId },
                 json: { isPaidEvent: true, price: 100 },
@@ -408,8 +389,6 @@ describe("Paid event rules", () => {
             await ctx.utils.giveUserPermissions(user, ["events:update"]);
             const client = await ctx.utils.clientForUser(user);
 
-            // Raden bærer kombinasjonen fra før — slik testhjelperen og
-            // eldre rader gjør det.
             const event = await ctx.utils.createTestEvent({
                 slug: `betalt-med-prikker-${Date.now()}`,
                 isPaidEvent: true,
@@ -438,8 +417,6 @@ describe("Paid event rules", () => {
             await ctx.utils.setupEventCategories();
             await ctx.utils.setupGroups();
 
-            // Kombinasjonen skjemaet nå avviser, lagt rett i basen slik en rad
-            // fra før regelen ser ut.
             const event = await ctx.utils.createTestEvent({
                 slug: `betalt-gammelt-flagg-${Date.now()}`,
                 capacity: 1,
@@ -475,8 +452,6 @@ describe("Paid event rules", () => {
                 where: { eventId: event.id, userId: clean.id },
             });
 
-            // Prikkene teller ikke her, så plassen hans står — på et gratis
-            // arrangement ville han blitt byttet ut.
             expect(strikenEnd?.status).toBe("registered");
             expect(cleanEnd?.status).toBe("waitlisted");
         },
@@ -491,12 +466,6 @@ describe("Paid event rules", () => {
 
             const DAY = 24 * HOUR;
 
-            /**
-             * To like arrangementer, én betalt og én gratis, med samme tre
-             * medlemmer i samme rekkefølge. Alle tre er prioritert ved navn,
-             * så det eneste som skiller dem er prikkene — og påmeldingen
-             * åpnet for et døgn siden, så ventetida ikke blander seg inn.
-             */
             async function seed(paid: boolean) {
                 const event = await ctx.utils.createTestEvent({
                     slug: `${paid ? "betalt" : "gratis"}-venteliste-${Date.now()}`,
@@ -523,8 +492,6 @@ describe("Paid event rules", () => {
                     reason: "Test",
                 });
 
-                // Plassen tas først, så de to andre stiller seg i kø i denne
-                // rekkefølgen: prikkebæreren foran den uten prikker.
                 for (const user of [holder, striken, clean]) {
                     await ctx.utils.createPendingRegistration(
                         event.id,
@@ -549,11 +516,9 @@ describe("Paid event rules", () => {
             const onPaid = await seed(true);
             const onFree = await seed(false);
 
-            // Betalt: prikkene teller ikke, så køen er ren FIFO.
             expect(onPaid.striken).toBe(1);
             expect(onPaid.clean).toBe(2);
 
-            // Gratis: tre prikker nedprioriterer, og den uten prikker går forbi.
             expect(onFree.striken).toBe(2);
             expect(onFree.clean).toBe(1);
         },

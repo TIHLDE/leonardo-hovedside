@@ -3,13 +3,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Event access is answered per organiser group, not only globally: a leader
- * with `events:create@group:<slug>` arranges their own group's events and
- * nobody else's. A global grant still matches every group, so the old
- * behaviour is unchanged — the non-regression case below pins that down.
- */
-
 const eventBody = (organizerGroupSlug: string) => ({
     title: "Test Event",
     description: "A test event description",
@@ -127,10 +120,6 @@ describe("group-scoped event access", () => {
         500_000,
     );
 
-    /**
-     * Arranging the group's own events is baseline for every leader — no
-     * `leaderPermissions` configured, no verv, no role beyond the default.
-     */
     integrationTest(
         "the group's leaderPermissions let its leader create, update and delete its events",
         async ({ ctx }) => {
@@ -174,7 +163,6 @@ describe("group-scoped event access", () => {
             });
             expect(updated.status).toBe(200);
 
-            // Someone else's event stays closed.
             const foreign = await ctx.utils.createTestEvent({
                 organizerGroupSlug: "index",
             });
@@ -192,12 +180,6 @@ describe("group-scoped event access", () => {
         500_000,
     );
 
-    /**
-     * The set the migration gave every group stops short of money and prikker:
-     * a leader sees who has paid for their own arrangement, but refunds and
-     * manual strikes are someone else's call — and being leader does not
-     * quietly add them back.
-     */
     integrationTest(
         "a leader set with payments:view and check-in may strike, but still cannot refund",
         async ({ ctx }) => {
@@ -234,7 +216,6 @@ describe("group-scoped event access", () => {
                 organizerGroupSlug: group.slug,
                 isPaidEvent: true,
             });
-            // "registered", not pending — only a real spot can be checked in.
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId: event.id,
                 userId: attendee.id,
@@ -255,8 +236,6 @@ describe("group-scoped event access", () => {
             });
             expect(checkin.status).toBe(200);
 
-            // Access is checked before the payment is looked up, so a made-up
-            // id still proves the grant is missing rather than the row.
             const refund = await client.api.event[":eventId"].payments[
                 ":paymentId"
             ].refund.$post({
@@ -267,9 +246,6 @@ describe("group-scoped event access", () => {
             });
             expect(refund.status).toBe(403);
 
-            // Prikker ride with the arrangement: `events:update` for the
-            // organiser group is the right to deal with its no-shows, so no
-            // separate `events:strikes:create` is needed.
             const strike = await client.api.event.strikes.$post({
                 json: {
                     userId: attendee.id,

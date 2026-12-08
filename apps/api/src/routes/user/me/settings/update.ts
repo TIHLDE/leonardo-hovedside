@@ -31,8 +31,6 @@ export const updateSettingsRoute = route().patch(
         const body = c.req.valid("json");
         const ctx = c.get("ctx");
 
-        // Creates the row when it is missing: a member who never onboarded
-        // must still be able to accept the event rules.
         const updatedSettings = await updateUserSettings(userId, body, ctx);
 
         return c.json(updatedSettings, 200);

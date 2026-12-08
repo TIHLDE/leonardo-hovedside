@@ -5,7 +5,6 @@ import {
     isUserPrioritized,
 } from "~/lib/event/priority";
 
-/** Pinned so the tests do not change meaning every August. */
 const AUTUMN_2026 = new Date("2026-10-01T12:00:00Z");
 const SPRING_2026 = new Date("2026-03-01T12:00:00Z");
 
@@ -34,9 +33,6 @@ describe("computeUserClassYear", () => {
     });
 
     it("rolls over in August, not in January", () => {
-        // The 2025 intake is in its first year until the 2026 academic year
-        // starts. Getting this wrong shifts every class-level pool by one for
-        // eight months of the year.
         expect(
             computeUserClassYear([BACHELOR, cohort(2025)], SPRING_2026),
         ).toBe(1);
@@ -66,13 +62,6 @@ describe("computeUserClassYear", () => {
     });
 
     it("stops counting a bachelor at three years, not five", () => {
-        /**
-         * The ceiling used to be a flat five for everyone, so a finished
-         * three-year bachelor kept counting: the 2023 intake read as 4. klasse
-         * and the 2022 intake as 5., and 398 members in production sat in that
-         * state. Any pool asking for 4. or 5. klasse without naming a study
-         * would have pulled them in ahead of the master students it was for.
-         */
         expect(
             computeUserClassYear([BACHELOR, cohort(2023)], AUTUMN_2026),
         ).toBeNull();
@@ -80,19 +69,12 @@ describe("computeUserClassYear", () => {
             computeUserClassYear([BACHELOR, cohort(2022)], AUTUMN_2026),
         ).toBeNull();
 
-        // The last year that is still a real class level.
         expect(
             computeUserClassYear([BACHELOR, cohort(2024)], AUTUMN_2026),
         ).toBe(3);
     });
 
     it("uses the master's own intake when we have it", () => {
-        /**
-         * With the programme's own start year there is nothing to infer: year
-         * one of a master is 4. klasse. The cohort group here says 2023, the
-         * year their *bachelor* began — reading that instead is the confusion
-         * the programme row exists to end.
-         */
         const master = { ...MASTER, isMaster: true, startYear: 2026 };
         expect(computeUserClassYear([master, cohort(2023)], AUTUMN_2026)).toBe(
             4,
@@ -105,17 +87,12 @@ describe("computeUserClassYear", () => {
     });
 
     it("still reads the cohort group when the master has no year of its own", () => {
-        // The 1423 members migrated from Lepton have groups and no programme
-        // row, so this path has to keep working.
         expect(computeUserClassYear([MASTER, cohort(2023)], AUTUMN_2026)).toBe(
             4,
         );
     });
 
     it("puts a master's first year on 4. klasse, not 1.", () => {
-        // Someone who came to the master from another school has only the
-        // master's own intake year. Read naively that is "1. klasse", which
-        // would both miss the digtrans pools and wrongly match first-years.
         expect(computeUserClassYear([MASTER, cohort(2026)], AUTUMN_2026)).toBe(
             4,
         );
@@ -125,16 +102,11 @@ describe("computeUserClassYear", () => {
     });
 
     it("keeps a bachelor-then-master member on the master's class levels", () => {
-        // Memberships are additive, so this member carries both cohorts. The
-        // newest one wins, and the master offset applies to it.
         const groups = [BACHELOR, MASTER, cohort(2023), cohort(2026)];
         expect(computeUserClassYear(groups, AUTUMN_2026)).toBe(4);
     });
 
     it("reads a master cohort that never got its own intake year", () => {
-        // No `fc:fs:kull` for the master, so the newest cohort is still the
-        // bachelor's. 2023 + 3 years of bachelor lands on 4. klasse already,
-        // and adding the offset again would read as an alumnus.
         expect(computeUserClassYear([MASTER, cohort(2023)], AUTUMN_2026)).toBe(
             4,
         );
@@ -160,17 +132,12 @@ describe("findSupersededStudySlugs", () => {
     });
 
     it("says nothing about a lone inactive programme", () => {
-        // Finished, quit, on leave, on exchange, or — every August and
-        // September, when the autumn's pools are decided — not registered for
-        // the term yet. Taking a place away on this would hit all five.
         expect(findSupersededStudySlugs([study("dataingenir", false)])).toEqual(
             new Set(),
         );
     });
 
     it("says nothing about a programme never checked against Feide", () => {
-        // 1346 study-group memberships in production have no programme row at
-        // all, and 157 have one with no flag. A missing answer is not a no.
         expect(
             findSupersededStudySlugs([
                 study("dataingenir", null),
@@ -181,9 +148,6 @@ describe("findSupersededStudySlugs", () => {
     });
 
     it("names every programme that is over, not just the newest", () => {
-        // A member who took the bachelor, switched once, and is now on the
-        // master has two dead programmes behind them. Both have to go, or the
-        // one left behind still hands out priority.
         expect(
             findSupersededStudySlugs([
                 study("digital-forretningsutvikling", false),
@@ -208,8 +172,6 @@ describe("findSupersededStudySlugs", () => {
     });
 
     it("leaves cohort groups out of it", () => {
-        // A cohort is a year, not an enrolment. It cannot lapse, and a pool
-        // naming one must keep working for someone who changed programme.
         expect(
             findSupersededStudySlugs([
                 cohort(2023),
@@ -246,7 +208,6 @@ describe("isUserPrioritized", () => {
         isNamedIndividually: false,
     };
 
-    /** Innpakning: reglene er pooler pluss navngitte, og her testes poolene. */
     const withPools = (
         pools: Array<{ groupSlug: string | null; classYear: number | null }>,
     ) => ({ pools, priorityUsers: [] });
@@ -298,7 +259,6 @@ describe("isUserPrioritized", () => {
             }),
         ).toBe(true);
 
-        // Right study, wrong year.
         expect(
             isUserPrioritized({
                 ...base,
@@ -308,7 +268,6 @@ describe("isUserPrioritized", () => {
             }),
         ).toBe(false);
 
-        // Right year, wrong study.
         expect(
             isUserPrioritized({
                 ...base,
@@ -334,8 +293,6 @@ describe("isUserPrioritized", () => {
     });
 
     it("never matches an empty pool", () => {
-        // Unreachable through the API and the CHECK constraint, but an empty
-        // pool asks nothing — read literally it would prioritize everyone.
         expect(
             isUserPrioritized({
                 ...base,
@@ -347,10 +304,6 @@ describe("isUserPrioritized", () => {
     });
 
     it("stops giving a study pool to someone who left that study", () => {
-        // The group membership survives a change of programme on purpose, so
-        // the pool has to ask which programme is the current one. Real case:
-        // a DigSec graduate now on the Digital samhandling master, holding a
-        // seat on a DigSec bedpres.
         expect(
             isUserPrioritized({
                 ...base,
@@ -373,8 +326,6 @@ describe("isUserPrioritized", () => {
     });
 
     it("still gives them the pool for the study they are on now", () => {
-        // The member who switched programmes mid-degree loses the old pool
-        // and keeps the new one — both halves of the same rule.
         expect(
             isUserPrioritized({
                 ...base,
@@ -394,8 +345,6 @@ describe("isUserPrioritized", () => {
     });
 
     it("leaves every other kind of group asking only about membership", () => {
-        // Index is a subgroup, not a programme. Nothing about a study ever
-        // makes someone less of a member of it.
         expect(
             isUserPrioritized({
                 ...base,
@@ -408,7 +357,6 @@ describe("isUserPrioritized", () => {
     });
 
     it("keeps a named individual named, whatever they study now", () => {
-        // Being singled out by the organizer is not a claim about enrolment.
         expect(
             isUserPrioritized({
                 ...base,
@@ -424,8 +372,6 @@ describe("isUserPrioritized", () => {
     });
 
     it("prioritizes on membership alone when nothing is known to be over", () => {
-        // The default, and the one that carries most of the organization:
-        // no evidence of departure means the group still counts.
         expect(
             isUserPrioritized({
                 ...base,
@@ -451,9 +397,6 @@ describe("isUserPrioritized", () => {
     });
 
     it("keeps every other pool on the same event reachable", () => {
-        // Losing one pool must not cost the member the ones they still meet:
-        // the pools are alternatives, and the loop has to carry on past the
-        // one it just rejected.
         expect(
             isUserPrioritized({
                 ...base,

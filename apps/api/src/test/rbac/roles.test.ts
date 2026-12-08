@@ -90,7 +90,6 @@ describe("RBAC role system", () => {
                 const roles = await getAllRoles(ctx);
 
                 expect(roles.length).toBeGreaterThanOrEqual(3);
-                // Should be ordered by position descending (highest first)
                 const positions = roles.map((r) => r.position);
                 for (let i = 1; i < positions.length; i++) {
                     const prev = positions[i - 1];
@@ -146,7 +145,7 @@ describe("RBAC role system", () => {
                 });
 
                 await assignUserRole(ctx, user.id, "idempotent-role");
-                await assignUserRole(ctx, user.id, "idempotent-role"); // Should not throw
+                await assignUserRole(ctx, user.id, "idempotent-role");
 
                 const roles = await getUserRoles(ctx, user.id);
                 expect(
@@ -182,7 +181,6 @@ describe("RBAC role system", () => {
             async ({ ctx }) => {
                 const user = await ctx.utils.createTestUser();
 
-                // Should not throw
                 await removeUserRole(ctx, user.id, "nonexistent-role");
             },
             500_000,
@@ -470,8 +468,8 @@ describe("RBAC role system", () => {
                 });
 
                 await assignRolePermissions(ctx, "dup-perm-role", [
-                    "users:view", // Already exists
-                    "users:delete", // New
+                    "users:view",
+                    "users:delete",
                 ]);
 
                 const role = await getRoleByName(ctx, "dup-perm-role");
@@ -530,7 +528,6 @@ describe("RBAC role system", () => {
         integrationTest(
             "createRole creates role at creator's position and shifts others up",
             async ({ ctx }) => {
-                // Setup: create admin user with position 10
                 const admin = await ctx.utils.createTestUser();
                 await createTestingRole(ctx, {
                     name: "admin",
@@ -539,28 +536,23 @@ describe("RBAC role system", () => {
                 });
                 await assignUserRole(ctx, admin.id, "admin");
 
-                // Create an existing role at position 5
                 await createTestingRole(ctx, {
                     name: "moderator",
                     position: 5,
                     permissions: [],
                 });
 
-                // Admin creates a new role
                 const newRole = await createRole(ctx, admin.id, {
                     name: "event-manager",
                     permissions: ["events:view", "events:create"],
                 });
 
-                // New role should be at admin's position (10)
                 expect(newRole.position).toBe(10);
                 expect(newRole.name).toBe("event-manager");
 
-                // Admin should have been shifted up to 11
                 const adminRole = await getRoleByName(ctx, "admin");
                 expect(adminRole?.position).toBe(11);
 
-                // Moderator should remain at 5 (below the new role's position)
                 const modRole = await getRoleByName(ctx, "moderator");
                 expect(modRole?.position).toBe(5);
             },
@@ -634,11 +626,9 @@ describe("RBAC role system", () => {
 
                 await deleteRole(ctx, admin.id, toDelete.id);
 
-                // Role above deleted position should shift down by 1
                 const aboveRole = await getRoleByName(ctx, "above-deleted");
                 expect(aboveRole?.position).toBe(6);
 
-                // Admin role should also shift down
                 const adminRole = await getRoleByName(ctx, "admin-shift");
                 expect(adminRole?.position).toBe(9);
             },
@@ -756,7 +746,6 @@ describe("RBAC role system", () => {
                 const movedRole = await getRoleByName(ctx, "move-up");
                 expect(movedRole?.position).toBe(7);
 
-                // Role in between should shift down
                 const betweenRole = await getRoleByName(ctx, "in-between");
                 expect(betweenRole?.position).toBe(4);
             },
@@ -791,7 +780,6 @@ describe("RBAC role system", () => {
                 const movedRole = await getRoleByName(ctx, "move-down");
                 expect(movedRole?.position).toBe(3);
 
-                // Role in between should shift up
                 const betweenRole = await getRoleByName(ctx, "in-between-down");
                 expect(betweenRole?.position).toBe(6);
             },

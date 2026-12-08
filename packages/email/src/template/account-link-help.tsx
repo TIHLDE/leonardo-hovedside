@@ -10,23 +10,13 @@ import {
 import { colors } from "../components/theme";
 
 export interface AccountLinkHelpEmailProps {
-    /** Name as Feide reports it — authenticated, unlike anything typed in. */
     feideName: string;
-    /** NTNU username from the Feide login, when the claim carried one. */
     feideUsername?: string;
-    /** Where to reach the member. */
     contactEmail: string;
-    /** Anything they remember about the old account. */
     note?: string;
     logoUrl: string;
 }
 
-/**
- * Sent when a member cannot reach their old TIHLDE account on their own —
- * their Lepton username differs from their NTNU one, and they no longer have
- * the email address the old account was registered with. Nothing in the flow
- * can verify them at that point, so a human has to.
- */
 export const AccountLinkHelpEmail = ({
     feideName = "Ola Nordmann",
     feideUsername,

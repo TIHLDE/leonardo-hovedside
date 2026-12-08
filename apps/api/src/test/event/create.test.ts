@@ -261,8 +261,6 @@ describe("create event", () => {
 
             await ctx.utils.giveUserPermissions(user, ["events:create"]);
 
-            // Arrangementer man bare møter opp på. Både frist og kapasitet må
-            // kunne være null her — ellers er de umulige å opprette.
             const response = await client.api.event.$post({
                 json: {
                     title: "Facebook-vegg",

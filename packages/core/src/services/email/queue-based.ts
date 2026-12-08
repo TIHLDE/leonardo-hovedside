@@ -18,11 +18,6 @@ export type EmailQueueJobData = {
     content: ContentOptions;
 };
 
-/**
- * Six tries over about half an hour rides out a mail server restart. The job
- * body is the whole email, password reset links included, so it must not stay
- * in Redis once the queue is done with it.
- */
 export const EMAIL_JOB_OPTIONS = {
     attempts: 6,
     backoff: { type: "exponential", delay: 60_000 },
@@ -44,7 +39,6 @@ export class QueuedEmailService extends BaseEmailService {
             .add("send-email", { options, content }, EMAIL_JOB_OPTIONS);
     }
 
-    /** The whole batch onto the queue in one round trip. */
     override async sendRawEmails(
         emails: Array<{ options: SendOptions; content: ContentOptions }>,
     ): Promise<void> {

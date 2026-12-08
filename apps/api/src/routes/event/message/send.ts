@@ -65,8 +65,6 @@ export const sendEventMessageRoute = route().post(
 
         const { message, recipientIds } = await ctx.db.transaction(
             async (tx) => {
-                // Serialises sends per event, so a double click cannot slip
-                // two copies past the duplicate check below.
                 const [locked] = await tx
                     .select({ id: schema.event.id })
                     .from(schema.event)

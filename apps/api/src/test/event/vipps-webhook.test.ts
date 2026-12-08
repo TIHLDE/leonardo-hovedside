@@ -7,12 +7,6 @@ import { describe, expect, it } from "vitest";
 
 const SECRET = "super-secret-webhook-key";
 
-/**
- * Builds a set of request parts signed exactly the way Vipps signs webhook
- * callbacks, so we can assert the verifier accepts genuine requests and rejects
- * tampered ones.
- * See https://developer.vippsmobilepay.com/docs/APIs/webhooks-api/request-authentication/
- */
 function signRequest(
     body: string,
     overrides: Partial<Omit<VippsWebhookRequestParts, "rawBody">> = {},

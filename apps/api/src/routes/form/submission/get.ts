@@ -39,7 +39,6 @@ export const getSubmissionRoute = route().get(
             });
         }
 
-        // Get submission
         const submission = await db.query.formSubmission.findFirst({
             where: { id: submissionId, formId },
             with: {
@@ -62,7 +61,6 @@ export const getSubmissionRoute = route().get(
             });
         }
 
-        // Check permissions: own submission OR can manage form
         const isOwnSubmission = submission.userId === user.id;
         const canManage = await canManageForm(ctx, formId, user.id);
 
@@ -86,7 +84,6 @@ export const getSubmissionRoute = route().get(
                 name: submission.user.name,
                 email: submission.user.email,
                 study_program: study.studyProgram,
-                // Klassetrinn, ikke kull — se `submissionUserSchema`.
                 class_year: standing.classYear,
                 is_alumni: standing.isAlumni,
             },

@@ -18,15 +18,8 @@ export type RichEditorProps = {
     placeholder?: string;
     autoFocus?: boolean;
     className?: string;
-    /** Ordboken nettleseren staveretter mot. Innholdet er norsk. */
     lang?: string;
-    /** Rød strek under skrivefeil. På som standard. */
     spellCheck?: boolean;
-    /**
-     * Id-en til en <label> utenfor editoren. Skrivefeltet er en
-     * contenteditable, ikke en <textarea>, så `htmlFor` binder ikke — navnet
-     * må kobles på med aria.
-     */
     ariaLabelledBy?: string;
 };
 
@@ -47,8 +40,6 @@ export function RichEditor({
         null,
     );
 
-    // Stavekontrollen bygges én gang og kan ikke se React-state, så den melder
-    // fra gjennom en ref som alltid peker på gjeldende setter.
     const selectRef = useRef(setMisspelling);
     selectRef.current = setMisspelling;
     const onSpellcheckSelect = useCallback(
@@ -68,7 +59,6 @@ export function RichEditor({
 
     const initialContent = useMemo(
         () => mdastToTiptap(parseMarkdown(value, registry), registry),
-        // Only on first mount — subsequent value changes are handled below.
         // oxlint-disable: react-hooks/exhaustive-deps
         [],
     );
@@ -80,16 +70,8 @@ export function RichEditor({
         autofocus: autoFocus ? "end" : false,
         editorProps: {
             attributes: {
-                // Innholdet skrives på norsk, og stavekontrollen slås på
-                // eksplisitt: teksten her ender opp på arrangementer og
-                // nyheter, der skrivefeil blir stående lenge.
                 lang,
                 spellcheck: String(spellCheck),
-                // Be Grammarly holde seg unna. Utvidelsen overtar felt den
-                // kobler seg på og slår av nettleserens egen stavekontroll,
-                // men retter bare engelsk — resultatet på et norsk felt er
-                // ingen rød strek i det hele tatt. Uten Grammarly installert
-                // gjør attributtene ingenting.
                 "data-gramm": "false",
                 "data-gramm_editor": "false",
                 "data-enable-grammarly": "false",
@@ -99,8 +81,6 @@ export function RichEditor({
             },
         },
         onUpdate: ({ editor: instance }) => {
-            // Posisjonene i boblen gjelder teksten slik den var, så den lukkes
-            // så snart noe skrives.
             setMisspelling(null);
             const json = instance.getJSON();
             const mdast = tiptapToMdast(json, registry);
@@ -127,8 +107,6 @@ export function RichEditor({
                 .chain()
                 .focus()
                 .command(({ tr }) => {
-                    // Ordet kan stå i en lenke eller i fet skrift, og de
-                    // markene skal følge med over på rettelsen.
                     const marks = tr.doc.resolve(from + 1).marks();
                     tr.replaceWith(
                         from,

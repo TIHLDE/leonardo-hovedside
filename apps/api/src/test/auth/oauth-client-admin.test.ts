@@ -4,21 +4,6 @@ import {
     integrationTest,
 } from "~/test/config/integration";
 
-/**
- * Hvem som får administrere OAuth-klienter.
- *
- * Klientendepunktene ligger i @better-auth/oauth-provider, ikke bak vår egen
- * `requireAccess`, og plugin-en spør i utgangspunktet bare om du har en
- * sesjon: enhver innlogget bruker kunne opprette en klient, mens listing og
- * redigering var låst til den som opprettet raden. `oauth-clients:*` kunne
- * dermed gis bort uten å bety noe.
- *
- * Nå eier TIHLDE radene (`clientReference`) og tilgangen avgjør alt
- * (`clientPrivileges`). Testene pinner begge halvdeler: at tilgangen slipper
- * deg til klienter du ikke har laget selv, og at fraværet av den stenger deg
- * ute selv om du er logget inn.
- */
-
 type OAuthClient = { client_id: string; client_name?: string };
 
 async function signInAndGetCookie(

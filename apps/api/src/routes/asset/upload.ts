@@ -50,7 +50,6 @@ Pass an optional "visibility" field set to "private" for files that must not be 
     async (c) => {
         const { bucket } = c.get("ctx");
 
-        // Parse multipart form data
         const formData = await c.req.formData();
         const file = formData.get("file");
 
@@ -60,28 +59,22 @@ Pass an optional "visibility" field set to "private" for files that must not be 
             );
         }
 
-        // Validate file size
         if (file.size > MAX_FILE_SIZE) {
             throw HTTPAppException.BadRequest(
                 `File size exceeds maximum allowed size of ${MAX_FILE_SIZE / 1024 / 1024}MB`,
             );
         }
 
-        // Validate MIME type
         if (!isAllowedMimeType(file.type)) {
             throw HTTPAppException.BadRequest(
                 `File type '${file.type}' is not allowed. Allowed types: ${ALLOWED_MIME_TYPES.join(", ")}`,
             );
         }
 
-        // Get uploader ID (from session user or API key owner)
         const user = c.get("user");
         const apiKey = c.get("apiKey");
         const uploadedById = user?.id ?? apiKey?.createdById ?? undefined;
 
-        // Callers may opt a file out of the open download route. Anyone may
-        // do so: "private" only removes a way to read the file, it never
-        // grants access.
         const visibilityField = formData.get("visibility");
         if (
             visibilityField !== null &&
@@ -94,14 +87,9 @@ Pass an optional "visibility" field set to "private" for files that must not be 
         }
         const visibility = visibilityField === "private" ? "private" : "public";
 
-        // Convert file to buffer
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
 
-        // Re-encode images to WebP before they reach storage. Clients compress
-        // too, but this is the only step every upload passes through — API keys
-        // and migration scripts included — so it is what actually guarantees no
-        // oversized original is ever served.
         const optimized = await optimizeImage(
             buffer,
             file.type,
@@ -113,10 +101,8 @@ Pass an optional "visibility" field set to "private" for files that must not be 
         const storedFilename = optimized?.filename ?? file.name;
         const storedContentType = optimized?.contentType ?? file.type;
 
-        // Generate unique key
         const key = generateAssetKey(storedFilename);
 
-        // Upload to storage
         await bucket.upload(key, storedBuffer, {
             originalFilename: storedFilename,
             contentType: storedContentType,
@@ -124,7 +110,6 @@ Pass an optional "visibility" field set to "private" for files that must not be 
             visibility,
         });
 
-        // Get the created asset
         const asset = await bucket.getAsset(key);
 
         if (!asset) {

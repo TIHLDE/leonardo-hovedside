@@ -24,7 +24,6 @@ export const updateFavoriteRoute = route().put(
         .notFound({ description: "Event not found" })
         .build(),
     requireAuth,
-    // requirePermissions("events:create"),
     validator("json", updateFavoriteSchema),
     async (c) => {
         const body = c.req.valid("json");
@@ -47,9 +46,6 @@ export const updateFavoriteRoute = route().put(
         }
 
         if (body.isFavorite) {
-            // Add to favorites. (user_id, event_id) is the primary key, so a
-            // repeated "favorite" — a double tap, or a stale UI state — would
-            // otherwise fail on the unique violation rather than being a no-op.
             await db
                 .insert(schema.eventFavorite)
                 .values({
@@ -58,7 +54,6 @@ export const updateFavoriteRoute = route().put(
                 })
                 .onConflictDoNothing();
         } else {
-            // Remove from favorites
             await db
                 .delete(schema.eventFavorite)
                 .where(

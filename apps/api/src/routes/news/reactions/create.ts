@@ -39,7 +39,6 @@ export const createReactionRoute = route().post(
         const { db } = c.get("ctx");
         const { id: newsId } = c.req.valid("param");
 
-        // Check if news exists and reactions are allowed
         const newsArticle = await db.query.news.findFirst({
             where: { id: newsId },
         });
@@ -50,9 +49,6 @@ export const createReactionRoute = route().post(
             });
         }
 
-        // Same answer the detail route gives: an archived article is off the
-        // website, so it cannot be reacted to either. Reached only by someone
-        // holding on to a URL from before it was archived.
         if (newsArticle.archivedAt) {
             throw new HTTPException(404, {
                 message: "News article not found",
@@ -65,13 +61,11 @@ export const createReactionRoute = route().post(
             });
         }
 
-        // Check if user already has a reaction
         const existingReaction = await db.query.newsReaction.findFirst({
             where: { userId, newsId },
         });
 
         if (existingReaction) {
-            // Update existing reaction
             const [updatedReaction] = await db
                 .update(schema.newsReaction)
                 .set({ emoji: body.emoji })
@@ -86,7 +80,6 @@ export const createReactionRoute = route().post(
             return c.json(updatedReaction);
         }
 
-        // Create new reaction
         const [newReaction] = await db
             .insert(schema.newsReaction)
             .values({

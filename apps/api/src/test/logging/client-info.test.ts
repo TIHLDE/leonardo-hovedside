@@ -85,7 +85,6 @@ describe("parseUserAgent", () => {
 });
 
 describe("getClientInfo", () => {
-    // What Bun passes to `fetch` as its second argument (Hono's `c.env`).
     const bunServer = {
         requestIP: () => ({ address: "10.0.0.5" }),
     };

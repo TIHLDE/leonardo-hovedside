@@ -7,14 +7,6 @@ import {
     integrationTest,
 } from "~/test/config/integration";
 
-/**
- * Cloudflare Turnstile on the public forms that create accounts or send mail:
- * sign-up and password reset.
- *
- * The suite's shared context runs without a secret key, so the check is off
- * everywhere else; these tests build an auth instance with one. Cloudflare is
- * never reached — `fetch` is stubbed with what siteverify would answer.
- */
 describe("Turnstile", () => {
     afterEach(() => {
         vi.unstubAllGlobals();
@@ -50,10 +42,6 @@ describe("Turnstile", () => {
         });
     }
 
-    /**
-     * Answer Cloudflare's siteverify with `success`, for a token solved on
-     * `hostname` by a widget rendered with `action`.
-     */
     function stubSiteverify(
         success: boolean,
         { action = "signup", hostname = "tihlde.org" } = {},
@@ -125,10 +113,6 @@ describe("Turnstile", () => {
         return row !== undefined;
     }
 
-    /**
-     * The website and the API are different origins, so the browser asks
-     * first whether it may send the token header at all.
-     */
     integrationTest(
         "CORS lets the website send the token header",
         async ({ ctx }) => {
@@ -203,11 +187,6 @@ describe("Turnstile", () => {
         expect(await userExists(ctx, "kari.nordmann@gmail.com")).toBe(true);
     });
 
-    /**
-     * Fadderuka creates accounts through `signUpEmail` on the server. There is
-     * no browser on the other end to solve a challenge, and the API key has
-     * already vouched for the request.
-     */
     integrationTest(
         "a trusted server-side sign-up needs no token",
         async ({ ctx }) => {

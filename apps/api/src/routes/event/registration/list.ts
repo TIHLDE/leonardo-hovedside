@@ -60,8 +60,6 @@ export const getAllRegistrationsForEventsRoute = route().get(
         const { pageSize, page, status } = c.req.valid("query");
         const eventId = c.req.param("eventId");
 
-        // Email, payment status, waitlist position and photo consent are all
-        // admin-facing: only include them for callers who can manage events.
         const user = c.get("user");
         const isEventAdmin = await canActOnEvent(ctx, user.id, eventId, [
             "events:update",
@@ -113,9 +111,6 @@ export const getAllRegistrationsForEventsRoute = route().get(
         );
 
         const registrations = await db.query.eventRegistration.findMany({
-            // Eldste først, samme vei som ventelista leses. Nyeste først gjorde
-            // at den som sist rykket opp fra ventelista sto øverst og så ut til
-            // å ha vært først inne.
             orderBy: { createdAt: "asc" },
             where: {
                 RAW: (registration) => filters(registration) ?? EmptyFilter,
@@ -134,9 +129,6 @@ export const getAllRegistrationsForEventsRoute = route().get(
             },
         });
 
-        // `eventRegistration` and `eventPayment` have no relation — payment
-        // references (userId, eventId) independently — so payments for the
-        // current page are fetched separately and joined in memory.
         type PaymentRow = typeof schema.eventPayment.$inferSelect;
         const paymentByUserId = new Map<string, PaymentRow>();
 
@@ -146,9 +138,6 @@ export const getAllRegistrationsForEventsRoute = route().get(
                 where: { eventId, userId: { in: userIds } },
             });
 
-            // A user can hold several payment rows for one event (a new
-            // checkout is allowed after a failed or refunded attempt). Pick
-            // deterministically: paid wins, then pending, then most recent.
             const rank = (s: string) =>
                 s === "paid" ? 2 : s === "pending" ? 1 : 0;
             for (const payment of payments) {
@@ -164,10 +153,6 @@ export const getAllRegistrationsForEventsRoute = route().get(
             }
         }
 
-        // Study programme and cohort, for the admin-facing breakdown of who
-        // signed up. Loaded for the whole page in one query and derived with
-        // the shared ranking, so the study shown here and the one on the
-        // member's profile can never be two different programmes.
         const studyByUser = isEventAdmin
             ? await loadStudyGroupRows(
                   ctx,
@@ -181,13 +166,6 @@ export const getAllRegistrationsForEventsRoute = route().get(
             const payment = paymentByUserId.get(r.userId);
             const studyRows = studyByUser.get(r.userId) ?? [];
             const study = deriveStudyFromGroups(studyRows);
-            /**
-             * Served rather than left to the client: a master's first year is
-             * 4. klasse, and `studyStartYear` alone does not say whether the
-             * year belongs to the master or the bachelor it followed. kvark
-             * computed it from that year and showed master students three
-             * class levels too low.
-             */
             const standing = computeClassStanding(studyRows);
             return {
                 id: r.userId,

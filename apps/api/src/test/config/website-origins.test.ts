@@ -2,15 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { parseEnv } from "@leonardo/core/env";
 
-/**
- * WEBSITE_ORIGINS is the set of frontend origins the API accepts, both for
- * CORS (see app.ts) and Better Auth's trustedOrigins (see lib/ctx.ts).
- *
- * It exists because the website moves from new.tihlde.org to tihlde.org while
- * WEBSITE_URL is set in Drift's environment, not this repo: the Vercel domain
- * move and that variable cannot change in the same instant. Production must
- * therefore accept both ends of the cutover.
- */
 describe("WEBSITE_ORIGINS", () => {
     it("accepts both sides of the tihlde.org cutover in production", () => {
         const env = parseEnv({

@@ -6,7 +6,6 @@ import { env } from "~/lib/env";
 import type { LoggerType } from "~/middleware/logger";
 import { buildEmailDetails } from "./serialize";
 
-/** Who a submitter is told their søknad went to. */
 const handlerLabels: Record<ApplicationWithDetails["type"], string> = {
     expense: "Finansminister",
     support: "Finansminister og Hovedstyret",
@@ -24,10 +23,6 @@ const headlines: Record<ApplicationWithDetails["type"], string> = {
 };
 
 const logoUrl = () => `${env.WEBSITE_URL}/logo512.png`;
-/**
- * Where the handler lands when following the link in the notification email.
- * Bedriftshenvendelser have their own admin page, the rest share Søknader.
- */
 const adminUrl = (application: ApplicationWithDetails) => {
     const page =
         application.type === "company_contact" ? "kontaktskjema" : "soknader";
@@ -35,13 +30,6 @@ const adminUrl = (application: ApplicationWithDetails) => {
 };
 const myApplicationsUrl = () => `${env.WEBSITE_URL}/soknader?tab=mine`;
 
-/**
- * Notify the handlers and confirm to the submitter.
- *
- * Both go through the queued email service, so neither blocks the request.
- * A failure here must not fail the submission — the søknad is already stored
- * and visible in the dashboard, which is the system of record now.
- */
 export async function notifyApplicationSubmitted(
     ctx: AppContext,
     logger: LoggerType,
@@ -102,11 +90,6 @@ export async function notifyApplicationSubmitted(
     }
 }
 
-/**
- * Tell the submitter their søknad was approved or rejected.
- *
- * Only for final decisions — "under behandling" would be noise.
- */
 export async function notifyApplicationDecided(
     ctx: AppContext,
     logger: LoggerType,

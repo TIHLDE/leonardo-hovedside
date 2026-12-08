@@ -4,13 +4,6 @@ import { route } from "~/lib/route";
 import { requireAuth } from "~/middleware/auth";
 import { unansweredEvaluationsSchema } from "../../schema";
 
-/**
- * The evaluations the member still owes an answer to.
- *
- * Drives the "Spørreskjemaer" tab on the profile, and is the same list the
- * registration route refuses new sign-ups over — so the member can see exactly
- * what is in their way rather than only meeting it as an error.
- */
 export const listUnansweredEvaluationsRoute = route().get(
     "/unanswered-evaluations",
     describeRoute({

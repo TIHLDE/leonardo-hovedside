@@ -8,11 +8,6 @@ export class DuplicateSubmissionException extends HTTPException {
     }
 }
 
-/**
- * Et gruppeskjema med svar kan fortsatt redigeres — det er bare endringene som
- * ville tatt svar med seg som stoppes, og meldingen sier hvilke. Se
- * `findDestructiveFieldChanges`.
- */
 export class FormHasSubmissionsException extends HTTPException {
     constructor(problems: string[] = []) {
         super(409, {
@@ -24,10 +19,6 @@ export class FormHasSubmissionsException extends HTTPException {
     }
 }
 
-/**
- * Et skjema kan planlegges både til å åpne og til å stenge, og en frist som
- * ligger før åpningen ville gitt et skjema som aldri tar imot et svar.
- */
 export class FormScheduleOutOfOrderException extends HTTPException {
     constructor() {
         super(400, {

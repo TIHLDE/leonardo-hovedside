@@ -5,11 +5,7 @@ import {
     PaginationSchema,
 } from "~/middleware/pagination";
 
-// ===== INPUT SCHEMAS =====
-
 export const notificationListQuerySchema = PaginationSchema.extend({
-    // stringbool parses the "true"/"false" a query string actually carries;
-    // z.coerce.boolean() would read "false" as true.
     isRead: z.stringbool().optional().meta({
         type: "boolean",
         description:
@@ -47,8 +43,6 @@ export const markReadSchema = Schema(
         }),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const notificationSchema = Schema(
     "Notification",

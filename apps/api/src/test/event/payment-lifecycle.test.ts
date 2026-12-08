@@ -16,8 +16,6 @@ import * as vipps from "~/lib/vipps";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-// The refund path talks to Vipps; stub the whole module so the lifecycle can be
-// exercised without a live payment processor.
 vi.mock("~/lib/vipps", () => ({
     refundPayment: vi.fn().mockResolvedValue(undefined),
     capturePayment: vi.fn().mockResolvedValue(undefined),
@@ -27,7 +25,6 @@ vi.mock("~/lib/vipps", () => ({
     verifyVippsWebhookRequest: vi.fn(),
 }));
 
-// The deadline is a constant now, not something an event carries.
 const GRACE_MINUTES = DEFAULT_PAYMENT_GRACE_MINUTES;
 
 async function getPaymentTimerJobs(ctx: {
@@ -76,7 +73,6 @@ describe("Paid event payment lifecycle", () => {
                 expect(payment?.amountMinor).toBe(10000);
                 expect(payment?.providerPaymentId).toBeNull();
 
-                // Expiration should be roughly now + grace period.
                 const expiresAt = payment?.expiresAt?.getTime() ?? 0;
                 expect(expiresAt).toBeGreaterThanOrEqual(
                     before + GRACE_MINUTES * 60 * 1000,
@@ -85,7 +81,6 @@ describe("Paid event payment lifecycle", () => {
                     after + GRACE_MINUTES * 60 * 1000 + 1000,
                 );
 
-                // A delayed timer job pointing at this payment should be queued.
                 const jobs = await getPaymentTimerJobs(ctx);
                 expect(jobs).toHaveLength(1);
                 expect(jobs[0]?.name).toBe("payment-expiration");
@@ -151,7 +146,6 @@ describe("Paid event payment lifecycle", () => {
                 await ctx.utils.createPendingRegistration(event.id, user2.id);
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // user1 registered (with obligation), user2 waitlisted.
                 const payment1 = await ctx.db.query.eventPayment.findFirst({
                     where: { eventId: event.id, userId: user1.id },
                 });
@@ -162,14 +156,12 @@ describe("Paid event payment lifecycle", () => {
                 });
                 expect(waitReg?.status).toBe("waitlisted");
 
-                // Fire the timer for user1's unpaid obligation.
                 await handlePaymentExpiration(ctx, {
                     eventId: event.id,
                     userId: user1.id,
                     paymentId: payment1?.id ?? "",
                 });
 
-                // user1 is cancelled, obligation failed.
                 const reg1 = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user1.id },
                 });
@@ -182,7 +174,6 @@ describe("Paid event payment lifecycle", () => {
                 );
                 expect(failedPayment?.status).toBe("failed");
 
-                // user2 promoted into the freed spot, with their own obligation.
                 const reg2 = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user2.id },
                 });
@@ -220,7 +211,6 @@ describe("Paid event payment lifecycle", () => {
                     where: { eventId: event.id, userId: user.id },
                 });
 
-                // Mark as paid before the timer fires.
                 await ctx.db
                     .update(schema.eventPayment)
                     .set({ status: "paid", receivedPaymentAt: new Date() })
@@ -245,13 +235,6 @@ describe("Paid event payment lifecycle", () => {
         integrationTest(
             "keeps the payment when a prioritized user takes the spot",
             async ({ ctx }) => {
-                /**
-                 * A member who is pushed off by a prioritised registration
-                 * keeps their money. Refunding here would mean paying again —
-                 * and racing a fresh deadline — if a spot frees up later.
-                 * Whether the money goes back is an organiser's call at the
-                 * event's start, not the resolver's.
-                 */
                 const refundMock = vi.mocked(vipps.refundPayment);
                 refundMock.mockClear();
 
@@ -264,14 +247,12 @@ describe("Paid event payment lifecycle", () => {
                     priceMinor: 7500,
                 });
 
-                // Priority pool requiring "index" membership.
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
                     groupSlug: "index",
                     classYear: null,
                 });
 
-                // Non-prioritized user grabs the single spot first, and pays.
                 const nonPrioritized = await ctx.utils.createTestUser();
                 await ctx.utils.createPendingRegistration(
                     event.id,
@@ -294,7 +275,6 @@ describe("Paid event payment lifecycle", () => {
 
                 await delay(10);
 
-                // Prioritized user registers → should swap out the paid user.
                 const prioritizedData = await ctx.auth.api.createUser({
                     body: {
                         email: "prioritized@test.com",
@@ -328,7 +308,6 @@ describe("Paid event payment lifecycle", () => {
                     });
                 expect(swappedReg?.status).toBe("waitlisted");
 
-                // No money moved, and the payment is still theirs.
                 expect(refundMock).not.toHaveBeenCalled();
 
                 const untouched = await ctx.db.query.eventPayment.findFirst({
@@ -342,13 +321,6 @@ describe("Paid event payment lifecycle", () => {
         integrationTest(
             "gives a promoted, already-paid member no new deadline",
             async ({ ctx }) => {
-                /**
-                 * The trap this pins down: promoting a member who kept their
-                 * payment used to hand them a fresh obligation and countdown.
-                 * They cannot pay it — the checkout route refuses a second
-                 * payment for the same event — so the timer would cancel the
-                 * spot they had just got back.
-                 */
                 await ctx.utils.setupEventCategories();
 
                 const event = await ctx.utils.createTestEvent({
@@ -377,7 +349,6 @@ describe("Paid event payment lifecycle", () => {
                     })
                     .where(eq(schema.eventPayment.id, payment?.id ?? ""));
 
-                // Put them on the waiting list, as a displacement would.
                 await ctx.db
                     .update(schema.eventRegistration)
                     .set({ status: "waitlisted", waitlistPosition: 1 })
@@ -403,7 +374,6 @@ describe("Paid event payment lifecycle", () => {
                 });
                 expect(reg?.status).toBe("registered");
 
-                // No second obligation, and no new countdown to lose the spot to.
                 const payments = await ctx.db.query.eventPayment.findMany({
                     where: { eventId: event.id, userId: paidUser.id },
                 });
@@ -424,7 +394,6 @@ describe("Paid event payment lifecycle", () => {
                     capacity: 1,
                     isPaidEvent: true,
                     priceMinor: 7500,
-                    // Far enough out that the deadline is not capped by it.
                     start: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
                     end: new Date(Date.now() + 31 * 24 * 60 * 60 * 1000),
                 });
@@ -442,8 +411,6 @@ describe("Paid event payment lifecycle", () => {
                             eq(schema.eventRegistration.userId, waiting.id),
                         ),
                     );
-                // Drop the obligation the direct registration created, so only
-                // the promotion's own obligation is left to look at.
                 await ctx.db
                     .delete(schema.eventPayment)
                     .where(eq(schema.eventPayment.eventId, event.id));
@@ -483,7 +450,6 @@ describe("Paid event payment lifecycle", () => {
                     capacity: 10,
                     isPaidEvent: true,
                     priceMinor: 5000,
-                    // Two hours, on an event that starts in twenty minutes.
                     start,
                     end: new Date(start.getTime() + 2 * 60 * 60 * 1000),
                 });
@@ -508,8 +474,6 @@ describe("Paid event payment lifecycle", () => {
             const now = new Date();
             const started = new Date(now.getTime() - 60 * 60 * 1000);
 
-            // An obligation created after the start would otherwise expire on
-            // arrival, cancelling the spot the moment it was given.
             const deadline = paymentDeadline(120, started, now);
             expect(deadline.getTime()).toBe(now.getTime() + 120 * 60 * 1000);
         });
@@ -545,7 +509,6 @@ describe("Paid event payment lifecycle", () => {
                     where: { eventId: event.id, userId: user.id },
                 });
 
-                // They are in the middle of a checkout when the timer fires.
                 await ctx.db
                     .update(schema.eventPayment)
                     .set({
@@ -560,7 +523,6 @@ describe("Paid event payment lifecycle", () => {
                     paymentId: payment?.id ?? "",
                 });
 
-                // The spot survives, and the extension is recorded.
                 const reg = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user.id },
                 });
@@ -572,9 +534,6 @@ describe("Paid event payment lifecycle", () => {
                 expect(extended?.status).toBe("pending");
                 expect(extended?.deadlineExtendedAt).not.toBeNull();
 
-                // Fire again, with the checkout still open: the extension is
-                // spent, so this time the spot is reclaimed. That is what stops
-                // a member holding a spot forever by keeping a session alive.
                 await handlePaymentExpiration(ctx, {
                     eventId: event.id,
                     userId: user.id,
@@ -593,8 +552,6 @@ describe("Paid event payment lifecycle", () => {
         integrationTest(
             "keeps the spot when Vipps says the payment went through",
             async ({ ctx }) => {
-                // The webhook is late (or lost). Asking Vipps directly is what
-                // stops a paid member from losing their spot to our own clock.
                 vi.mocked(vipps.getPaymentDetails).mockResolvedValue({
                     state: "AUTHORIZED",
                     aggregate: {
@@ -684,8 +641,6 @@ describe("Paid event payment lifecycle", () => {
                     paymentId: payment?.id ?? "",
                 });
 
-                // Vipps downtime is not the member's fault: the spot stands,
-                // but an organiser is told the outcome rested on a guess.
                 const reg = await ctx.db.query.eventRegistration.findFirst({
                     where: { eventId: event.id, userId: user.id },
                 });
@@ -704,14 +659,6 @@ describe("Paid event payment lifecycle", () => {
         integrationTest(
             "still reclaims the spot when the timer's own payment row already failed",
             async ({ ctx }) => {
-                /**
-                 * Regression: a member aborts their first checkout (the webhook
-                 * marks that row `failed`) and starts a second one. The timer
-                 * still points at the first row. Idempotency therefore cannot
-                 * key on that row being `pending` — it never is again — or the
-                 * spot is never reclaimed and the member holds it unpaid
-                 * forever. The claim keys on the registration instead.
-                 */
                 vi.mocked(vipps.getPaymentDetails).mockResolvedValue({
                     state: "ABORTED",
                     aggregate: {
@@ -738,7 +685,6 @@ describe("Paid event payment lifecycle", () => {
                     where: { eventId: event.id, userId: user.id },
                 });
 
-                // The abort webhook has already landed on the first attempt.
                 await ctx.db
                     .update(schema.eventPayment)
                     .set({
@@ -749,7 +695,6 @@ describe("Paid event payment lifecycle", () => {
                     })
                     .where(eq(schema.eventPayment.id, first?.id ?? ""));
 
-                // A second attempt they also abandoned.
                 await ctx.db.insert(schema.eventPayment).values({
                     eventId: event.id,
                     userId: user.id,
@@ -771,7 +716,6 @@ describe("Paid event payment lifecycle", () => {
                 });
                 expect(reg?.status).toBe("cancelled");
 
-                // Both attempts are closed out, so nothing is left pending.
                 const payments = await ctx.db.query.eventPayment.findMany({
                     where: { eventId: event.id, userId: user.id },
                 });
@@ -783,8 +727,6 @@ describe("Paid event payment lifecycle", () => {
         integrationTest(
             "judges a member on their newest checkout, not the first one",
             async ({ ctx }) => {
-                // Abort one checkout, start another: the timer points at the
-                // dead row, but the live attempt is what counts.
                 vi.mocked(vipps.getPaymentDetails).mockImplementation(
                     async (reference: string) =>
                         ({
@@ -829,8 +771,6 @@ describe("Paid event payment lifecycle", () => {
                     })
                     .where(eq(schema.eventPayment.id, first?.id ?? ""));
 
-                // A second attempt, as the checkout route creates after an
-                // aborted one.
                 await ctx.db.insert(schema.eventPayment).values({
                     eventId: event.id,
                     userId: user.id,
@@ -857,12 +797,6 @@ describe("Paid event payment lifecycle", () => {
     });
 
     describe("Timer left behind by a previous sign-up", () => {
-        /**
-         * Signing off a paid event deletes the registration but the obligation
-         * from that sign-up keeps its countdown. Sign up again and the old
-         * timer falls due against the new spot — which on Silent Disco 2026
-         * cancelled a spot the member had already paid for.
-         */
         async function seedAbandonedSignup(
             ctx: IntegrationTestContext,
             secondAttempt: { status: "pending" | "paid" },
@@ -876,8 +810,6 @@ describe("Paid event payment lifecycle", () => {
             });
             const user = await ctx.utils.createTestUser();
 
-            // First sign-up: registration, obligation, then off again — the
-            // route deletes the registration row.
             await ctx.utils.createPendingRegistration(event.id, user.id);
             await resolveRegistrationsForEvent(event.id, ctx);
 
@@ -894,8 +826,6 @@ describe("Paid event payment lifecycle", () => {
                     ),
                 );
 
-            // Second sign-up, a moment later: fresh registration, fresh
-            // obligation, fresh deadline.
             await delay(10);
             await ctx.utils.createPendingRegistration(event.id, user.id);
             await resolveRegistrationsForEvent(event.id, ctx);
@@ -936,13 +866,6 @@ describe("Paid event payment lifecycle", () => {
             500_000,
         );
 
-        /**
-         * The same story as above, but driven entirely through the routes the
-         * member actually uses. The seed above deletes the registration row
-         * directly, which skips the unregister route — and it is that route
-         * that closes the abandoned obligation. Without going through it, the
-         * fix looked like it worked while production still cancelled the spot.
-         */
         integrationTest(
             "signing off and on again through the routes keeps the new spot",
             async ({ ctx }) => {
@@ -989,8 +912,6 @@ describe("Paid event payment lifecycle", () => {
                 });
                 await resolveRegistrationsForEvent(event.id, ctx);
 
-                // The timer from the first sign-up falls due against the spot
-                // the second one is holding.
                 await handlePaymentExpiration(ctx, {
                     eventId: event.id,
                     userId: user.id,

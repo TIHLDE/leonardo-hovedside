@@ -20,12 +20,6 @@ import { updateRoute } from "./update";
 
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-/**
- * Nothing in an archived group can be changed. One guard in front of every
- * route below instead of a check in each handler, so a route added later is
- * covered without anyone remembering to. Restoring and deleting are the two
- * ways out and stay open.
- */
 const blockWritesWhenArchived = createMiddleware(async (c, next) => {
     const slug = c.req.param("slug");
     const slugIndex = c.req.routePath.split("/").indexOf(":slug");
@@ -55,7 +49,6 @@ const blockWritesWhenArchived = createMiddleware(async (c, next) => {
 });
 
 export const groupsRoutes = route()
-    // Matches "/:slug" itself too, so one registration covers every route.
     .use("/:slug/*", blockWritesWhenArchived)
     .route("/", listRoute)
     .route("/", mineRoute)

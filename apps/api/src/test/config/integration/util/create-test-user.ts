@@ -14,7 +14,6 @@ export const createCreateTestUser =
             },
         });
 
-        // Make sure email verified is true
         await ctx.db.update(schema.user).set({
             emailVerified: true,
         });

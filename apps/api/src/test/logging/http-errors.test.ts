@@ -27,7 +27,6 @@ describe("HTTP error logging", () => {
             });
             const app = new Hono<{ Variables: { logger: LoggerType } }>()
                 .use(async (c, next) => {
-                    // The production request middleware supplies this child logger.
                     c.set("logger", logger);
                     await next();
                 })

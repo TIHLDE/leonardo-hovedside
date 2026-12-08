@@ -4,11 +4,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * The `study` and `studyyear` groups are a projection of what Feide reports,
- * not something anyone maintains by hand. These cover the projection itself;
- * `parse-valid-study-programs.test.ts` covers reading Feide's group payload.
- */
 describe("derived study groups", () => {
     integrationTest(
         "adds the member to both the study group and the cohort group",
@@ -136,8 +131,6 @@ describe("derived study groups", () => {
                 .from(schema.groupMembership)
                 .where(eq(schema.groupMembership.userId, user.id));
 
-            // The study group still applies; there is simply no cohort to join,
-            // and inventing a year would put them in the wrong intake.
             expect(memberships.map((m) => m.groupSlug)).toEqual([
                 "dataingenir",
             ]);

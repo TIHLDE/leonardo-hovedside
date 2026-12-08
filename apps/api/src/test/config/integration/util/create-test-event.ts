@@ -11,10 +11,10 @@ export const createCreateTestEvent =
             title: "Test Event",
             slug: `test-event-${now}`,
             categorySlug: "bedpres",
-            start: new Date(now + 7 * 24 * 60 * 60 * 1000), // 1 week from now
-            end: new Date(now + 7 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000), // +2 hours
-            registrationStart: new Date(now - 1 * 60 * 60 * 1000), // 1 hour ago
-            registrationEnd: new Date(now + 6 * 24 * 60 * 60 * 1000), // 6 days from now
+            start: new Date(now + 7 * 24 * 60 * 60 * 1000),
+            end: new Date(now + 7 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000),
+            registrationStart: new Date(now - 1 * 60 * 60 * 1000),
+            registrationEnd: new Date(now + 6 * 24 * 60 * 60 * 1000),
             capacity: 10,
             requiresSigningUp: true,
             isRegistrationClosed: false,

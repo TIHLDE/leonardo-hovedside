@@ -6,7 +6,6 @@ describe("News System", () => {
     integrationTest(
         "Complete news lifecycle: create, list, get, update, delete, reactions",
         async ({ ctx }) => {
-            // Setup users with different permissions
             const admin = await ctx.utils.createTestUser();
             const editor = await ctx.utils.createTestUser();
             const creator = await ctx.utils.createTestUser();
@@ -24,9 +23,6 @@ describe("News System", () => {
             const creatorClient = await ctx.utils.clientForUser(creator);
             const userClient = await ctx.utils.clientForUser(regularUser);
 
-            // === CREATE NEWS ===
-
-            // 1. Creator creates news article
             const createResponse = await creatorClient.api.news.$post({
                 json: {
                     title: "Breaking News",
@@ -41,7 +37,6 @@ describe("News System", () => {
             expect(newsArticle.title).toBe("Breaking News");
             expect(newsArticle.createdById).toBe(creator.id);
 
-            // 2. Regular user cannot create news without permission
             const unauthorizedCreateResponse = await userClient.api.news.$post({
                 json: {
                     title: "Unauthorized News",
@@ -53,7 +48,6 @@ describe("News System", () => {
 
             expect(unauthorizedCreateResponse.status).toBe(403);
 
-            // 3. Create news with image
             const newsWithImageResponse = await editorClient.api.news.$post({
                 json: {
                     title: "News with Image",
@@ -71,21 +65,14 @@ describe("News System", () => {
                 "https://example.com/image.jpg",
             );
 
-            // === LIST NEWS ===
-
-            // 4. Anyone can list news (public endpoint)
             const listResponse = await userClient.api.news.$get({ query: {} });
             expect(listResponse.status).toBe(200);
             const newsList = await listResponse.json();
             expect(newsList.items.length).toBeGreaterThanOrEqual(2);
 
-            // Verify newest first (ordered by -createdAt)
             expect(newsList.items[0]?.title).toBe("News with Image");
             expect(newsList.items[1]?.title).toBe("Breaking News");
 
-            // === GET SINGLE NEWS ===
-
-            // 5. Anyone can get a single news article (public endpoint)
             const getResponse = await userClient.api.news[":id"].$get({
                 param: { id: newsArticle.id },
             });
@@ -98,30 +85,18 @@ describe("News System", () => {
             expect(fetchedNews.creator?.id).toBe(creator.id);
             expect(fetchedNews.creator).not.toHaveProperty("email");
 
-            // 6. 404 for non-existent news
             const notFoundResponse = await userClient.api.news[":id"].$get({
                 param: { id: "00000000-0000-0000-0000-000000000000" },
             });
 
             expect(notFoundResponse.status).toBe(404);
 
-            /**
-             * 6b. A Lepton-era link is a dead link, not a server fault.
-             *
-             * `/nyheter/302` still circulates: Lepton numbered its articles and
-             * the migration kept no mapping to the UUIDs. Passed straight to
-             * Postgres this raised `22P02` and surfaced as a 500 — ~46 times
-             * over three days in production before it was caught.
-             */
             const legacyIdResponse = await userClient.api.news[":id"].$get({
                 param: { id: "302" },
             });
 
             expect(legacyIdResponse.status).toBe(404);
 
-            // === UPDATE NEWS ===
-
-            // 7. Creator can update their own news
             const creatorUpdateResponse = await creatorClient.api.news[
                 ":id"
             ].$patch({
@@ -137,7 +112,6 @@ describe("News System", () => {
             expect(updatedByCreator.title).toBe("Updated Breaking News");
             expect(updatedByCreator.body).toBe("Updated content");
 
-            // 8. Editor with global permission can update any news
             const editorUpdateResponse = await editorClient.api.news[
                 ":id"
             ].$patch({
@@ -151,7 +125,6 @@ describe("News System", () => {
             const updatedByEditor = await editorUpdateResponse.json();
             expect(updatedByEditor.header).toBe("Updated by editor");
 
-            // 9. Regular user cannot update news they don't own
             const unauthorizedUpdateResponse = await userClient.api.news[
                 ":id"
             ].$patch({
@@ -163,7 +136,6 @@ describe("News System", () => {
 
             expect(unauthorizedUpdateResponse.status).toBe(403);
 
-            // 10. Test scoped permission for update
             await ctx.db.insert(schema.userPermission).values({
                 userId: regularUser.id,
                 permission: "news:update",
@@ -181,7 +153,6 @@ describe("News System", () => {
 
             expect(scopedUpdateResponse.status).toBe(200);
 
-            // But scoped permission doesn't work for other news
             const scopedUpdateFailResponse = await userClient.api.news[
                 ":id"
             ].$patch({
@@ -193,9 +164,6 @@ describe("News System", () => {
 
             expect(scopedUpdateFailResponse.status).toBe(403);
 
-            // === REACTIONS ===
-
-            // 11. Regular user can add reaction to news with reactions enabled
             const reactionResponse = await userClient.api.news[
                 ":id"
             ].reactions.$post({
@@ -210,7 +178,6 @@ describe("News System", () => {
             expect(reaction.emoji).toBe("👍");
             expect(reaction.userId).toBe(regularUser.id);
 
-            // 12. Update existing reaction
             const updateReactionResponse = await userClient.api.news[
                 ":id"
             ].reactions.$post({
@@ -224,7 +191,6 @@ describe("News System", () => {
             const updatedReaction = await updateReactionResponse.json();
             expect(updatedReaction.emoji).toBe("❤️");
 
-            // 13. Cannot add reaction to news with reactions disabled
             const reactionDisabledResponse = await userClient.api.news[
                 ":id"
             ].reactions.$post({
@@ -236,7 +202,6 @@ describe("News System", () => {
 
             expect(reactionDisabledResponse.status).toBe(403);
 
-            // 14. Verify reactions are included when getting news
             const newsWithReactionsResponse = await userClient.api.news[
                 ":id"
             ].$get({
@@ -248,7 +213,6 @@ describe("News System", () => {
             expect(newsWithReactions.reactions.length).toBe(1);
             expect(newsWithReactions.reactions[0]?.emoji).toBe("❤️");
 
-            // 15. Delete reaction
             const deleteReactionResponse = await userClient.api.news[
                 ":id"
             ].reactions.$delete({
@@ -257,7 +221,6 @@ describe("News System", () => {
 
             expect(deleteReactionResponse.status).toBe(200);
 
-            // 16. Cannot delete non-existent reaction
             const deleteAgainResponse = await userClient.api.news[
                 ":id"
             ].reactions.$delete({
@@ -266,9 +229,6 @@ describe("News System", () => {
 
             expect(deleteAgainResponse.status).toBe(404);
 
-            // === DELETE NEWS ===
-
-            // 17. Regular user cannot delete news they don't own
             const unauthorizedDeleteResponse = await userClient.api.news[
                 ":id"
             ].$delete({
@@ -277,7 +237,6 @@ describe("News System", () => {
 
             expect(unauthorizedDeleteResponse.status).toBe(403);
 
-            // 18. Creator can delete their own news
             const creatorDeleteResponse = await creatorClient.api.news[
                 ":id"
             ].$delete({
@@ -286,14 +245,12 @@ describe("News System", () => {
 
             expect(creatorDeleteResponse.status).toBe(200);
 
-            // Verify it's deleted
             const deletedCheckResponse = await userClient.api.news[":id"].$get({
                 param: { id: newsArticle.id },
             });
 
             expect(deletedCheckResponse.status).toBe(404);
 
-            // 19. Admin can delete any news
             const adminDeleteResponse = await adminClient.api.news[
                 ":id"
             ].$delete({
@@ -302,7 +259,6 @@ describe("News System", () => {
 
             expect(adminDeleteResponse.status).toBe(200);
 
-            // 20. Test scoped delete permission
             const newsForScopedDelete = await editorClient.api.news.$post({
                 json: {
                     title: "Test Scoped Delete",
@@ -359,8 +315,6 @@ describe("News System", () => {
 
             expect(created.archivedAt).toBeNull();
 
-            // === ARCHIVE ===
-
             const archiveResponse = await editorClient.api.news[":id"].$patch({
                 param: { id: created.id },
                 json: { archived: true },
@@ -370,7 +324,6 @@ describe("News System", () => {
             const archived = await archiveResponse.json();
             expect(archived.archivedAt).not.toBeNull();
 
-            // Gone from the public list...
             const publicList = await anonClient.api.news
                 .$get({ query: {} })
                 .then((r) => r.json());
@@ -378,27 +331,21 @@ describe("News System", () => {
                 false,
             );
 
-            // ...and from the public detail page.
             const publicGet = await anonClient.api.news[":id"].$get({
                 param: { id: created.id },
             });
             expect(publicGet.status).toBe(404);
 
-            // A signed-in member without news permissions sees the same thing.
             const memberGet = await userClient.api.news[":id"].$get({
                 param: { id: created.id },
             });
             expect(memberGet.status).toBe(404);
 
-            // But an editor still reaches it.
             const editorGet = await editorClient.api.news[":id"].$get({
                 param: { id: created.id },
             });
             expect(editorGet.status).toBe(200);
 
-            // Reactions are allowed on this article, so a 404 here can only be
-            // the archiving: an article that is off the website cannot be
-            // reacted to by someone holding an old URL.
             const reactionResponse = await userClient.api.news[":id"][
                 "reactions"
             ].$post({
@@ -407,8 +354,6 @@ describe("News System", () => {
             });
             expect(reactionResponse.status).toBe(404);
 
-            // Arkivering på nytt flytter ikke datoen: ingenting endret seg,
-            // så «av sidene siden» skal ikke stille seg til i dag.
             const archivedAgain = await editorClient.api.news[":id"]
                 .$patch({
                     param: { id: created.id },
@@ -416,8 +361,6 @@ describe("News System", () => {
                 })
                 .then((r) => r.json());
             expect(archivedAgain.archivedAt).toBe(archived.archivedAt);
-
-            // === ADMIN LISTING ===
 
             const adminList = await editorClient.api.news
                 .$get({ query: { archived: "include" } })
@@ -431,8 +374,6 @@ describe("News System", () => {
                 true,
             );
 
-            // Asking for archived articles without the permission is refused,
-            // so the filter cannot be used to read past the archive.
             const forbiddenList = await userClient.api.news.$get({
                 query: { archived: "include" },
             });
@@ -442,8 +383,6 @@ describe("News System", () => {
                 query: { archived: "only" },
             });
             expect(anonList.status).toBe(403);
-
-            // === RESTORE ===
 
             const restored = await editorClient.api.news[":id"]
                 .$patch({
@@ -460,7 +399,6 @@ describe("News System", () => {
                 listAfterRestore.items.some((n) => n.id === created.id),
             ).toBe(true);
 
-            // An ordinary edit leaves the archive state alone.
             const editedWhileLive = await editorClient.api.news[":id"]
                 .$patch({
                     param: { id: created.id },

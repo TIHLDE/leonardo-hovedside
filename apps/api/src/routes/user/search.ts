@@ -28,21 +28,6 @@ export const userSearchResultSchema = Schema(
     ),
 );
 
-/**
- * Søket brukes til tre ting: å tildele roller/verv (admin), å finne noen som
- * skal legges til i en gruppe, og å peke ut enkeltpersoner på et arrangement
- * (prioritert påmelding). Tilgangen speiler handlingen søket tjener — en
- * undergruppeleder har lov til å legge til medlemmer i sin egen gruppe, og må
- * derfor kunne søke opp folk når `groupSlug` peker på den gruppen. Uten
- * `groupSlug` er det fortsatt bare `users:view`/`roles:assign` som gjelder, så
- * hele brukerregisteret ikke blir åpent for enhver leder.
- *
- * Arrangøren slipper inn på `events:create`/`events:update`/`events:manage`
- * holdt for minst én gruppe. Den prioriterte kan være hvem som helst på
- * nettsiden — en foredragsholder, en fadder, en som fikk plass lovet — så det
- * finnes ingen gruppe å begrense søket til, og et arrangement er ikke bundet
- * til arrangørgruppas medlemmer.
- */
 const requireUserSearchAccess = createMiddleware<{
     Variables: {
         user: { id: string } | null;

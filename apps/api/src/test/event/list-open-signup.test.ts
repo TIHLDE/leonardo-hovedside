@@ -12,7 +12,6 @@ describe("event list openSignUp filter", () => {
 
             const now = Date.now();
 
-            // Vinduet omslutter nå — den eneste som skal bli med.
             const open = await ctx.utils.createTestEvent({
                 title: "Open",
                 slug: `open-${now}`,
@@ -31,7 +30,6 @@ describe("event list openSignUp filter", () => {
                 registrationStart: new Date(now - 2 * DAY),
                 registrationEnd: new Date(now - DAY),
             });
-            // `isRegistrationClosed` overstyrer vinduet, slik den gjør ellers.
             const manuallyClosed = await ctx.utils.createTestEvent({
                 title: "Manually closed",
                 slug: `manually-closed-${now}`,
@@ -60,7 +58,6 @@ describe("event list openSignUp filter", () => {
             expect(ids).not.toContain(deadlinePassed.id);
             expect(ids).not.toContain(manuallyClosed.id);
             expect(ids).not.toContain(noSignUp.id);
-            // totalCount driver pagineringen, så den må filtreres like hardt.
             expect(body.totalCount).toBe(1);
         },
         500_000,
@@ -73,9 +70,6 @@ describe("event list openSignUp filter", () => {
 
             const now = Date.now();
 
-            // Null betyr «åpnet med én gang» og «ingen frist». Uten eksplisitt
-            // null-håndtering faller begge ut av et vindusfilter, og et
-            // arrangement som tar imot påmeldinger ser stengt ut.
             const noBounds = await ctx.utils.createTestEvent({
                 title: "No bounds",
                 slug: `no-bounds-${now}`,

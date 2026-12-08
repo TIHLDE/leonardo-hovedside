@@ -3,13 +3,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * PATCH /api/user/:id/status — deactivating and reactivating a member.
- *
- * Deactivation writes Better Auth's own `banned` column, which is what blocks
- * sign-in, and drops the member's sessions so it takes hold immediately rather
- * than whenever the current session happens to expire.
- */
 describe("PATCH /api/user/:id/status", () => {
     integrationTest("requires users:manage", async ({ ctx }) => {
         const caller = await ctx.utils.createTestUser();
@@ -34,8 +27,6 @@ describe("PATCH /api/user/:id/status", () => {
             const client = await ctx.utils.clientForUser(admin);
 
             const target = await ctx.utils.createTestUser();
-            // Signing in gives the target a session, which deactivation has to
-            // clear — otherwise they keep their access until it expires.
             await ctx.utils.clientForUser(target);
 
             const before = await ctx.db

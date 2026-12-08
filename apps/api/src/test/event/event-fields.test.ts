@@ -200,7 +200,6 @@ describe("registration allowPhoto", () => {
             await ctx.utils.giveUserPermissions(user, [
                 "events:registrations:create",
             ]);
-            // Samtykket styres fra profilinnstillingene, ikke per arrangement.
             await ctx.db.insert(schema.userSettings).values({
                 userId: user.id,
                 gender: "other",
@@ -305,7 +304,6 @@ describe("onlyAllowPrioritized sign-up enforcement", () => {
             await ctx.utils.giveUserPermissions(outsider, [
                 "events:registrations:create",
             ]);
-            // Accepted, so the 403 below can only come from the priority pool.
             await ctx.utils.acceptEventRules(outsider.id);
             const outsiderClient = await ctx.utils.clientForUser(outsider);
 

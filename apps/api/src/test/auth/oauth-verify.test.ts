@@ -4,15 +4,6 @@ import { SignJWT, exportJWK, generateKeyPair } from "jose";
 import type { JWTPayload } from "jose";
 import { beforeAll, describe, expect, test } from "vitest";
 
-/**
- * `verifyJWTAccessToken` is what turns a bearer token into a signed-in member,
- * so a token it accepts is a login. Every token here is signed with the key
- * the verifier trusts — the signature is never the thing being tested. What is
- * tested is everything else a genuine token from us can still get wrong:
- * the wrong issuer, the wrong audience, no expiry, or the wrong purpose (an ID
- * token, which carries the same `sub`/`sid` pair).
- */
-
 const backend = "http://localhost:4000";
 const frontend = "http://localhost:3000";
 const authBase = `${backend}/api/auth`;
@@ -25,8 +16,6 @@ beforeAll(async () => {
     privateKey = pair.privateKey;
     const publicJwk = { ...(await exportJWK(pair.publicKey)), kid: "test" };
 
-    // Only the two things the verifier reads: the JWKS and the base URL
-    // configuration it derives issuer and audience from.
     auth = {
         options: {
             baseURL: {
@@ -42,7 +31,6 @@ beforeAll(async () => {
 
 const now = () => Math.floor(Date.now() / 1000);
 
-/** The shape `/oauth2/token` issues when the client asks for our resource. */
 function accessTokenClaims(): JWTPayload {
     return {
         sub: "user-1",
@@ -83,8 +71,6 @@ describe("verifyJWTAccessToken", () => {
     });
 
     test("accepts a token issued through the frontend host", async () => {
-        // baseURL is resolved per request, so a token minted through the
-        // website's proxy names the website as issuer and audience.
         const frontendBase = `${frontend}/api/auth`;
         const verified = await verifyJWTAccessToken(
             auth,
@@ -99,8 +85,6 @@ describe("verifyJWTAccessToken", () => {
     });
 
     test("accepts a token issued on a wildcard-allowed dev host", async () => {
-        // `*localhost*` lets a worktree run the API on any port, and Better
-        // Auth stamps whatever host the token request came through.
         const devBase = "http://localhost:5123/api/auth";
         const verified = await verifyJWTAccessToken(
             auth,
@@ -111,13 +95,9 @@ describe("verifyJWTAccessToken", () => {
     });
 
     test("accepts the host exactly as the token request spelled it", async () => {
-        // Better Auth keeps the `Host` header as sent, case and default port
-        // included, so the issuer can carry either.
         for (const base of [
             "http://LOCALHOST:4000/api/auth",
             "http://localhost:80/api/auth",
-            // Fails Better Auth's Host-header syntax check, so it resolves
-            // from the request URL instead — and still matches `*localhost*`.
             "http://localhost.:5123/api/auth",
         ]) {
             const verified = await verifyJWTAccessToken(
@@ -140,8 +120,6 @@ describe("verifyJWTAccessToken", () => {
     });
 
     test("rejects an allowed host under the wrong protocol", async () => {
-        // The configured protocol wins when Better Auth resolves the base
-        // URL, so it could never have issued this.
         const httpsBase = "https://localhost:4000/api/auth";
         const token = await sign({
             ...accessTokenClaims(),
@@ -196,8 +174,6 @@ describe("verifyJWTAccessToken", () => {
     });
 
     test("rejects an ID token, even one carrying a live sid", async () => {
-        // What `/oauth2/token` hands a client with end-session enabled:
-        // audience is the client, and no `azp`/`scope`.
         const token = await sign({
             sub: "user-1",
             sid: "session-1",
@@ -214,8 +190,6 @@ describe("verifyJWTAccessToken", () => {
     });
 
     test("rejects an ID-token-shaped payload even with our audience", async () => {
-        // The second lock: should an ID token ever carry our audience, its
-        // claims still give it away.
         const token = await sign({
             ...accessTokenClaims(),
             nonce: "n",

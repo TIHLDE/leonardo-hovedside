@@ -13,24 +13,11 @@ import { requireAuth } from "~/middleware/auth";
 import { applicationDetailSchema } from "./schema";
 import { serializeApplicationDetail } from "./serialize";
 
-/**
- * Authorize a read of a single søknad.
- *
- * Middleware cannot do this: the required permission depends on the row's
- * type, which is only known after loading it. Same shape as
- * `streamSignedPdf` in routes/contracts/signed-pdf.ts.
- *
- * @returns whether the caller is reading as a handler (and may therefore see
- * the internal note) rather than as the submitter.
- */
 export async function authorizeApplicationRead(
     ctx: AppContext,
     application: ApplicationWithDetails,
     userId: string,
 ): Promise<{ isHandler: boolean }> {
-    // A group-scoped grant only reaches that group's søknader, so the check
-    // has to know which group this one belongs to — a NoK member handling
-    // NoKs utlegg must not open Sosialens.
     const access = await visibleApplicationAccess(ctx, userId);
     const isHandler = accessCovers(
         access,
@@ -41,7 +28,6 @@ export async function authorizeApplicationRead(
 
     if (application.submittedById === userId) return { isHandler: false };
 
-    // Don't confirm the id exists to someone with no business seeing it.
     throw HTTPAppException.NotFound("Søknad");
 }
 

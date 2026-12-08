@@ -14,11 +14,6 @@ import { requireAccess } from "~/middleware/access";
 import { requireAuth } from "~/middleware/auth";
 import { assignRoleSchema, roleMessageSchema } from "./schema";
 
-/**
- * Shared hierarchy gate for assigning/removing a role: the actor's highest
- * position must be strictly above the target role's position. Prevents e.g.
- * an AU member (below root) from handing out or revoking the root role.
- */
 async function requireAboveRole(
     ctx: Parameters<typeof getRoleById>[0],
     userId: string,

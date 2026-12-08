@@ -1,12 +1,10 @@
-# Leonardo-hovedside - Claude Code Guide
+# Leonardo - Claude Code Guide
 
-This is a TypeScript backend project for Kvark, porting and improving the Python-based [TIHLDE/Lepton](https://github.com/TIHLDE/Lepton) to a modern, type-safe API server built with Hono.
-
-**Important**: This is NOT a 1:1 port. We're actively improving, reorganizing, and upgrading solutions while migrating from Lepton.
+The website and API for Leonardo, the student association for industrial design at NTNU. The API started as a copy of TIHLDE's Photon and is now maintained here on its own.
 
 ## Project Overview
 
-Leonardo-hovedside is a complete backend solution featuring:
+The API provides:
 
 - Feide OAuth2 authentication via Better Auth
 - Event management with registration and payment handling
@@ -21,7 +19,7 @@ Leonardo-hovedside is a complete backend solution featuring:
 This is a **Turborepo monorepo** using **Bun** as the package manager and runtime.
 
 ```
-Leonardo-hovedside/
+leonardo-hovedside/
 ├── apps/
 │   └── api/                     # Hono API server (@leonardo/api)
 │       ├── src/
@@ -40,7 +38,11 @@ Leonardo-hovedside/
 │   │   └── drizzle/             # Generated migrations
 │   ├── email/                   # React Email templates & mailer (@leonardo/email)
 │   │   └── src/template/        # Email templates (.tsx)
+│   ├── sdk/                     # Typed API client generated from OpenAPI (@leonardo/sdk)
+│   ├── ui/                      # Shared React components on Base UI (@leonardo/ui)
 │   └── tsconfig/                # Shared TypeScript configs
+├── docs/
+│   └── adr/                     # Architecture decision records
 ├── infra/
 │   └── docker/                  # Docker Compose files & Dockerfile
 ├── turbo.json                   # Turborepo pipeline config
@@ -179,6 +181,13 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 - **Imports**: Prefer named imports. Use `@leonardo/*` for cross-package imports, `~/` path alias within `apps/api`
 - **File naming**: kebab-case for files, PascalCase for types/classes
 
+### Comments and ADRs
+
+- **No comments in source code.** `bun run lint:comments` (in CI) fails on any comment in `.ts`, `.tsx`, `.js`, `.mjs` and `.css` files, and `bun run lint:comments:fix` removes them. Only tool directives survive: `oxlint-*`, `eslint-*`, `@ts-*`, `prettier-ignore`, coverage ignores, `@vite-ignore`, `@license`, `#__PURE__` and triple-slash references. Generated code is skipped.
+- **Put the _why_ where it lasts:** a name that says it, a test that pins the edge case, the PR description, or an ADR in `docs/adr/`. If code only makes sense with a comment, change the code.
+- **Read `docs/adr/` before changing how something is built.** If an ADR covers it, follow it, or say which ADR you want to replace and why before changing course.
+- **Write an ADR without being asked** when a decision in the session is hard to reverse, would surprise a future reader, and came from a real trade-off. All three must hold. Number it after the highest existing one (`0001-short-slug.md`), write it in Norwegian, and include it in the same PR as the change. One short paragraph is enough: the context, what was decided, and why. Add `Status: erstattet av ADR-NNNN` to an ADR that a newer one replaces instead of deleting it.
+
 ### TypeScript
 
 - Strict mode enabled across all packages
@@ -195,17 +204,9 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 - **Error handling**: Use appropriate HTTP status codes
 - **Middleware**: Chain middleware using Hono patterns
 
-### Frontend (apps/kvark)
+### Frontend
 
-**Components come from `@leonardo/ui`, and kvark never restyles them.** The rules are enforced by [`@shadcn/lint`](https://github.com/shadcn-ui/lint), configured in `apps/kvark/.oxlintrc.json` and run by `bun run lint`.
-
-- `className` on a `@leonardo/ui` component may only set layout and spacing. For anything else, use a variant, or add one in `packages/ui`.
-- Colors must be theme tokens (`text-muted-foreground`, `bg-destructive`), never the raw palette (`bg-red-500`).
-- Theme tokens such as `text-sm` and `text-muted-foreground` are fine on plain elements.
-- No arbitrary values (`p-[13px]`), no inline `style`, no classes Tailwind cannot generate.
-- The surrounding code is not the standard: kvark still has older findings, shown as lint warnings. Don't copy them.
-- Read `apps/kvark/AGENTS.md` before changing the frontend. It is not loaded automatically when files are read through the shell.
-- A Claude hook lints each edited kvark file and reports findings back immediately. Fix the ones in the code you changed.
+The website will live in `apps/web` (TanStack Start, Tailwind, `@leonardo/ui` on Base UI), built from Leonardo's own Figma design. Nothing visual is copied from TIHLDE. The design system is documented in `docs/design-system.md` once it exists; build pages from its components instead of one-off markup.
 
 ### Database
 
@@ -228,19 +229,18 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 
 ### Time & Timezones
 
-TIHLDE happens in Norwegian time, but nothing the code runs on does. The API
-container runs UTC, kvark's SSR server runs UTC, and the browser runs
+Leonardo happens in Norwegian time, but nothing the code runs on does. The API
+container runs UTC, the SSR server runs UTC, and the browser runs
 `Europe/Oslo` — so anything that formats or buckets a date without naming a
 zone is two hours off for half the day, and differs between server and client.
 
 - **Never call `toLocaleString` / `toLocaleDateString` / `toLocaleTimeString`
   or construct `Intl.DateTimeFormat` directly.** oxlint blocks it. Use
-  `formatOsloDate` / `formatOsloDateTime` from `apps/kvark/src/lib/date.ts`
-  (frontend), `apps/api/src/lib/oslo-day.ts` (API) or
+  `formatOsloDate` / `formatOsloDateTime` from `apps/api/src/lib/oslo-day.ts` (API) or
   `packages/email/src/date.ts` (email templates).
 - **Calendar-day logic** — "today", "this month", the year an academic term
   belongs to — must read the Norwegian day, not `getDate()`/`getMonth()`. Use
-  `startOfTodayInOslo` / `isoDateInOslo` (API), `todayInOslo` (kvark) or
+  `startOfTodayInOslo` / `isoDateInOslo` (API) or
   `osloDateParts` (`packages/auth/src/academic-year.ts`).
 - **Instants are fine as they are.** Comparing two `Date`s, storing a
   timestamp, or emitting iCal `Z`-times needs no zone — only rendering and
@@ -322,11 +322,6 @@ SMTP_PORT=1025
 
 ## Important Notes
 
-### Migration from Lepton
-
-- This is a **port with improvements**, not a direct translation
-- Use TypeScript best practices, not Python patterns
-
 ### Testing
 
 - `bun run test` needs no Docker: the suite runs on an in-memory PGlite
@@ -368,7 +363,7 @@ When server is running:
 9. **Follow existing patterns** in the codebase
 10. **Create migrations** for schema changes (`bun run db:generate`)
 11. **Use GitHub CLI (`gh`)** for GitHub operations
-12. **Never restyle `@leonardo/ui` components** - `bun run lint` checks kvark with `@shadcn/lint` (see Frontend above)
+12. **No comments in code** - see Comments and ADRs above
 
 ## Quick Start for Claude
 

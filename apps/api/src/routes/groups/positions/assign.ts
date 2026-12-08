@@ -54,8 +54,6 @@ export const assignPositionRoute = route().post(
             });
         }
 
-        // Flere kan dele ett verv (#646), så en ny holder legges bare til.
-        // Å tildele på nytt til samme person er et null-trekk.
         await db
             .insert(schema.groupPositionHolder)
             .values({

@@ -11,10 +11,6 @@ export interface UploadMetadata {
     originalFilename: string;
     contentType?: string;
     uploadedById?: string;
-    /**
-     * Whether GET /api/assets/:key may serve this asset. Defaults to "public".
-     * Use "private" for anything that must go through its own authorization.
-     */
     visibility?: "public" | "private";
 }
 
@@ -30,19 +26,8 @@ export interface AssetStorageService {
     delete(key: string): Promise<void>;
     exists(key: string): Promise<boolean>;
     getAsset(key: string): Promise<schema.Asset | null>;
-    /**
-     * Read a cached image variant, or `null` when it has not been generated.
-     *
-     * Variants live in the object store only — no `asset` row — because they
-     * are a cache: derivable from the original at any time, and never anything
-     * a user uploaded or can address directly.
-     */
     getObject(key: string): Promise<Buffer | null>;
     putObject(key: string, body: Buffer, contentType: string): Promise<void>;
-    /**
-     * Delete an object without touching the `asset` table. For variants and
-     * other derived files, which have no row of their own.
-     */
     deleteObject(key: string): Promise<void>;
     listAssets(options?: {
         uploadedById?: string;
@@ -130,8 +115,6 @@ export class DatabaseAssetStorageService implements AssetStorageService {
         try {
             return await this.objectStorage.get(key);
         } catch {
-            // A missing variant is the normal path on first request, not an
-            // error worth propagating — the caller regenerates it.
             return null;
         }
     }

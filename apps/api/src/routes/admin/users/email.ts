@@ -9,30 +9,6 @@ import {
     updateUserEmailResponseSchema,
 } from "../schema";
 
-/**
- * Change a member's e-mail address on their behalf.
- *
- * The address is the account's login and where password resets go, so whoever
- * can change it can take the account over. That is why this sits behind
- * `root` and not `users:manage`.
- *
- * The usual reason to need it is a member who has lost the inbox on file — an
- * expired `@stud.ntnu.no` address — and so cannot verify or reset their way in.
- * The new address is therefore marked verified: root's word is the proof, and
- * leaving it unverified would lock out exactly the person this is for, since
- * password sign-in demands a verified address and a later Feide link would
- * revoke the password (see `revokeUnprovenCredentials`).
- *
- * The write goes through Better Auth's own `internalAdapter.updateUser` rather
- * than a raw update, so its database hooks run and the member's cached
- * sessions in secondary storage pick up the new address instead of serving
- * the old one until they expire.
- *
- * Sessions are not revoked: changing the address says nothing about who is
- * signed in. Password-reset links already mailed to the old address live in
- * Better Auth's secondary storage keyed by token, so they cannot be found by
- * user here; they expire on their own within the hour.
- */
 export const updateUserEmailRoute = route().patch(
     "/:id/email",
     describeRoute({

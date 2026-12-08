@@ -3,18 +3,9 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * DELETE /api/user/:id — removing an account for good.
- *
- * The destructive counterpart to `PATCH /api/user/:id/status`: everything
- * hanging off the user goes with the row, so the tests below check both that
- * the cascade actually runs and that the one non-cascading reference
- * (`group.fines_admin_id`) does not abort it.
- */
 describe("DELETE /api/user/:id", () => {
     integrationTest("requires users:delete", async ({ ctx }) => {
         const caller = await ctx.utils.createTestUser();
-        // `users:manage` is enough to deactivate, deliberately not to delete.
         await ctx.utils.giveUserPermissions(caller, ["users:manage"]);
         const client = await ctx.utils.clientForUser(caller);
 

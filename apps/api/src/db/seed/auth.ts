@@ -2,11 +2,7 @@ import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 
-/**
- * Seed auth-related tables (user, session, account, verification)
- */
 export default async ({ db, auth }: AppContext) => {
-    // Create test user if it doesn't exist
     const users = await db
         .select()
         .from(schema.user)
@@ -45,9 +41,6 @@ export default async ({ db, auth }: AppContext) => {
             isOnboarded: true,
         });
 
-        // Give the dev test user the root RBAC role so every flow (incl.
-        // event registration, which requires events:registrations:create)
-        // works out of the box.
         const [rootRole] = await db
             .select({ id: schema.role.id })
             .from(schema.role)
@@ -66,7 +59,6 @@ export default async ({ db, auth }: AppContext) => {
             .onConflictDoNothing();
     }
 
-    // Create a regular development user for testing non-admin access.
     const memberUsers = await db
         .select()
         .from(schema.user)

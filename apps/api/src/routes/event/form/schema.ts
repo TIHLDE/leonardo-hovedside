@@ -1,8 +1,6 @@
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== SHARED SUB-SCHEMAS =====
-
 export const eventFormTypeSchema = z.enum(["survey", "evaluation"]);
 
 const formFieldSchema = z.object({
@@ -20,14 +18,10 @@ const formFieldSchema = z.object({
     ),
 });
 
-// ===== INPUT SCHEMAS =====
-
 export const eventFormParamsSchema = z.object({
     eventId: z.uuid(),
     type: eventFormTypeSchema,
 });
-
-// ===== RESPONSE SCHEMAS =====
 
 export const eventFormDetailSchema = Schema(
     "EventFormDetail",

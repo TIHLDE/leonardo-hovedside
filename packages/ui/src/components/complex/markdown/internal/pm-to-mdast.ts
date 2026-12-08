@@ -36,12 +36,6 @@ const MARK_PRIORITY: Record<string, number> = {
 
 const DIRECTIVE_NODE_PREFIX = "directive-";
 
-/**
- * Convert a TipTap JSON document back to an mdast tree. Standard TipTap
- * nodes have a fixed mapping; nodes whose type starts with `directive-`
- * are converted back into mdast directive nodes using the registry to
- * determine the directive kind (text/leaf/container).
- */
 export function tiptapToMdast(
     doc: JSONContent,
     registry: DirectiveRegistry,
@@ -101,10 +95,6 @@ function convertBlock(
 
 function convertParagraph(node: JSONContent): Paragraph {
     const children = convertInlineRun(node.content ?? []);
-    // Et tomt avsnitt er to enter på rad, altså et bevisst mellomrom. Markdown
-    // har ingen skrivemåte for det — blanke linjer slås sammen — så det lagres
-    // som et avsnitt med et non-breaking space, slik gammelt Lepton-innhold
-    // også gjør. Parseren gjør det tilbake til et tomt avsnitt.
     if (children.length === 0) {
         return {
             type: "paragraph",
@@ -249,7 +239,6 @@ function convertDirective(
         };
         return directive;
     }
-    // text directive — only legal inline; if found at block level, wrap in paragraph
     const directive: TextDirective = {
         type: "textDirective",
         name: directiveName,
@@ -297,8 +286,6 @@ function convertInlineNode(
     if (type === "hardBreak") return { type: "break" };
     if (type === "image") return convertImage(node);
     if (type.startsWith(DIRECTIVE_NODE_PREFIX)) {
-        // A directive used inline. Need a registry to resolve, but we don't
-        // have it here; fall back to returning the node's text content.
         const text = (node.content ?? [])
             .map((c) => c.text)
             .filter((t): t is string => typeof t === "string")
@@ -337,7 +324,6 @@ function applyMark(node: PhrasingContent, mark: Mark): PhrasingContent {
         case "strike":
             return { type: "delete", children: [node] };
         case "code":
-            // inlineCode replaces — must come from text only
             if (node.type === "text") {
                 return { type: "inlineCode", value: node.value };
             }

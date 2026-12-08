@@ -3,13 +3,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Prikker follow the arrangement.
- *
- * Whoever may edit a group's arrangementer handles the prikker they produce —
- * no separate `events:strikes:*` needed. It stays narrow: the grant is scoped
- * to a group, so it reaches that group's own events and nobody else's.
- */
 describe("prikker follow the event's arrangør", () => {
     integrationTest(
         "a group leader without events:strikes:* may give and remove prikker on their own group's event",
@@ -24,8 +17,6 @@ describe("prikker follow the event's arrangør", () => {
             const group = await ctx.utils.createTestGroup({
                 slug: "arrangorgruppa",
             });
-            // Exactly what NoK's leader holds in production: the event
-            // permissions, and no strike permission anywhere.
             await ctx.db
                 .update(schema.group)
                 .set({ leaderPermissions: ["events:update", "events:create"] })

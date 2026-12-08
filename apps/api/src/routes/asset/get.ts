@@ -38,8 +38,6 @@ public than its bytes.`,
             throw HTTPAppException.NotFound("Asset");
         }
 
-        // Samme regel som nedlastingsruta: størrelsen og filnavnet på et
-        // galleribilde er ikke mer offentlig enn bytene.
         if (asset.visibility === "private") {
             const signedIn = c.get("user") !== undefined;
             if (!signedIn || !(await isMemberReadableAsset(ctx, key))) {

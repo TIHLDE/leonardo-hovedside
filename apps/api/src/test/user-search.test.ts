@@ -19,7 +19,6 @@ describe("user search", () => {
                 },
             });
 
-            // By name fragment (case-insensitive)
             const byName = await client.api.user.search.$get({
                 query: { q: "søketest" },
             });
@@ -27,7 +26,6 @@ describe("user search", () => {
             const nameResults = await byName.json();
             expect(nameResults.some((u) => u.id === target.user.id)).toBe(true);
 
-            // By username fragment
             const byUsername = await client.api.user.search.$get({
                 query: { q: "karisoe" },
             });
@@ -37,7 +35,6 @@ describe("user search", () => {
                 true,
             );
 
-            // Without permission → 403
             const plain = await ctx.utils.createTestUser();
             const plainClient = await ctx.utils.clientForUser(plain);
             const forbidden = await plainClient.api.user.search.$get({
@@ -51,9 +48,6 @@ describe("user search", () => {
     integrationTest(
         "lets a group leader search for their own group, but not otherwise",
         async ({ ctx }) => {
-            // Lederen har lov til å legge til medlemmer, men har ingen av de
-            // globale tilgangene søket krevde — uten `groupSlug` ser et 403 ut
-            // som at personen ikke finnes.
             const group = await ctx.utils.createTestGroup({ slug: "plask" });
             const otherGroup = await ctx.utils.createTestGroup({
                 slug: "annen-gruppe",
@@ -83,13 +77,11 @@ describe("user search", () => {
                 (await forOwnGroup.json()).some((u) => u.id === target.user.id),
             ).toBe(true);
 
-            // En annen gruppe er ikke lederens bord.
             const forOtherGroup = await client.api.user.search.$get({
                 query: { q: "plasketest", groupSlug: otherGroup.slug },
             });
             expect(forOtherGroup.status).toBe(403);
 
-            // Og uten gruppe gjelder fortsatt users:view/roles:assign.
             const withoutGroup = await client.api.user.search.$get({
                 query: { q: "plasketest" },
             });

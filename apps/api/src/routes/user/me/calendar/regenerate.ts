@@ -7,7 +7,6 @@ import {
 import { requireAuthAllowPending } from "~/middleware/auth";
 import { calendarSubscriptionSchema } from "../../schema";
 
-/** Lager en ny URL og gjør den forrige ubrukelig. */
 export const regenerateCalendarSubscriptionRoute = route().post(
     "/regenerate",
     describeRoute({

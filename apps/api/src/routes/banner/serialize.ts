@@ -2,7 +2,6 @@ import type { Banner } from "@leonardo/db/schema";
 import type z from "zod";
 import type { bannerSchema } from "./schema";
 
-/** Map a DB row to the admin-facing banner response shape. */
 export function serializeBanner(
     row: Banner,
     now: Date = new Date(),

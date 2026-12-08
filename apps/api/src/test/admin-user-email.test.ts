@@ -3,12 +3,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * PATCH /api/admin/users/:id/email — root changing a member's address.
- *
- * The address is the login and where resets go, so changing it is an account
- * takeover in all but name: `users:manage` is not enough.
- */
 describe("PATCH /api/admin/users/:id/email", () => {
     integrationTest("refuses users:manage without root", async ({ ctx }) => {
         const caller = await ctx.utils.createTestUser();

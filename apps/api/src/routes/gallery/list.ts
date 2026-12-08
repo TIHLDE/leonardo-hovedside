@@ -46,13 +46,6 @@ export const listRoute = route().get(
         const totalCount = await db.$count(schema.galleryAlbum, where);
         const totalPages = getTotalPages(totalCount, pageSize);
 
-        /**
-         * The list view shows "N bilder" per album. Counting in a grouped
-         * subquery keeps it to one extra scan — a correlated `sql` fragment
-         * cannot be used here, because Drizzle renders column references
-         * inside a select field unqualified, which silently compares the
-         * wrong columns.
-         */
         const pictureCounts = db
             .select({
                 albumId: schema.galleryPicture.albumId,
@@ -95,8 +88,6 @@ export const listRoute = route().get(
                 serializeAlbum(
                     row.album,
                     row.pictureCount,
-                    // The left join yields an all-null object for albums with
-                    // no event, not null itself.
                     row.event?.id ? row.event : null,
                 ),
             ),

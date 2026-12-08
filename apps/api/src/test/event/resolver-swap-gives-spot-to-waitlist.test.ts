@@ -71,7 +71,6 @@ describe("A swap frees a spot for the waiting list, not for the newcomer", () =>
             const event = await seedFullEvent(ctx);
             const now = Date.now();
 
-            // Holds the only spot, and is not prioritized — the swap target.
             const seated = await addMember(ctx, { prioritized: false });
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId: event.id,
@@ -80,8 +79,6 @@ describe("A swap frees a spot for the waiting list, not for the newcomer", () =>
                 createdAt: new Date(now),
             });
 
-            // Prioritized, and has been on the waiting list since long before
-            // the newcomer showed up. The spot is theirs.
             const waiting = await addMember(ctx, { prioritized: true });
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId: event.id,
@@ -91,7 +88,6 @@ describe("A swap frees a spot for the waiting list, not for the newcomer", () =>
                 createdAt: new Date(now + MINUTE),
             });
 
-            // Prioritized too, but signing up last.
             const newcomer = await addMember(ctx, { prioritized: true });
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId: event.id,
@@ -120,9 +116,6 @@ describe("A swap frees a spot for the waiting list, not for the newcomer", () =>
     integrationTest(
         "ranks two newcomers in the same pass against each other",
         async ({ ctx }) => {
-            // To ikke-prioriterte med plass, så to bytter er mulige i samme
-            // runde. Da må den andre plassen gå til den av de to nyankomne som
-            // meldte seg på først — ikke til den som tilfeldigvis kom sist.
             const event = await seedFullEvent(ctx, { capacity: 2 });
             const now = Date.now();
 
@@ -185,8 +178,6 @@ describe("A swap frees a spot for the waiting list, not for the newcomer", () =>
                 createdAt: new Date(now),
             });
 
-            // Waiting, but not prioritized — they never outrank a prioritized
-            // member, whenever either of them signed up.
             const waiting = await addMember(ctx, { prioritized: false });
             await ctx.db.insert(schema.eventRegistration).values({
                 eventId: event.id,

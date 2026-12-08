@@ -8,17 +8,13 @@ import {
 } from "../components/layout";
 
 export interface ApplicationReceiptEmailProps {
-    /** "Utlegg", "Søknad om støtte", … */
     typeLabel: string;
-    /** Who the søknad now sits with, e.g. "Finansminister". */
     handlerLabel: string;
     details: { label: string; value: string }[];
-    /** Link to "Mine søknader". */
     applicationsUrl: string;
     logoUrl: string;
 }
 
-/** Confirmation to the person who submitted the søknad. */
 export const ApplicationReceiptEmail = ({
     typeLabel,
     handlerLabel,

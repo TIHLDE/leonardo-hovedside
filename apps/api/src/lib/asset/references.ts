@@ -12,18 +12,6 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 import { assetKeyFromUrl } from "./index";
 
-/**
- * Every column in the database that can point at an uploaded asset.
- *
- * Two shapes occur: some columns store the public URL
- * (`https://…/api/assets/<key>`), others the raw S3 key. Both are matched.
- *
- * This list is the safety net behind {@link promoteAssetUrls}: the cleanup job
- * consults it before deleting a staged asset, so a route that forgets to
- * promote loses nothing. Keep it complete — `asset-references.test.ts` fails
- * if a new column looks like it belongs here and is listed in neither this
- * table nor {@link NON_ASSET_COLUMNS}.
- */
 export const ASSET_REFERENCE_COLUMNS: AssetReference[] = [
     ref(schema.event, schema.event.imageUrl),
     ref(schema.news, schema.news.imageUrl),
@@ -42,11 +30,6 @@ export const ASSET_REFERENCE_COLUMNS: AssetReference[] = [
     ref(schema.applicationAttachment, schema.applicationAttachment.assetKey),
 ];
 
-/**
- * Columns whose name looks asset-ish but that hold something else. Listed so
- * the coverage test forces a decision on every new column rather than letting
- * one slip through unnoticed.
- */
 export const NON_ASSET_COLUMNS: Record<string, string> = {
     "asset_file.key": "the asset itself, not a reference to one",
     "asset_file.original_filename": "a display name, not a key",
@@ -67,7 +50,6 @@ export const NON_ASSET_COLUMNS: Record<string, string> = {
 export type AssetReference = {
     table: PgTable;
     column: AnyPgColumn;
-    /** "org_group.image_url", used in logs and in the coverage test. */
     label: string;
 };
 
@@ -75,14 +57,6 @@ function ref(table: PgTable, column: AnyPgColumn): AssetReference {
     return { table, column, label: `${getTableName(table)}.${column.name}` };
 }
 
-/**
- * Which of `keys` are still referenced by a row somewhere, and by what.
- *
- * Matching is on the raw key and on any URL ending in `/api/assets/<key>`, so
- * it survives a change of hostname. A key containing `_` matches slightly more
- * loosely than it should — LIKE reads it as a wildcard — which can only ever
- * keep an asset alive that was about to be deleted, never the reverse.
- */
 export async function findAssetReferences(
     db: NodePgDatabase<DbRelations>,
     keys: string[],
@@ -111,21 +85,6 @@ export async function findAssetReferences(
     return found;
 }
 
-/**
- * Every asset key the database points at, mapped to the column it was found
- * in.
- *
- * The inverse of {@link findAssetReferences}: that one asks about a handful of
- * keys and is right for a job releasing one row's pictures, but answering it
- * for the whole table means a `LIKE` per key per column. This reads each
- * column once instead, which is what a report over every asset needs.
- *
- * Matching is exact here, where {@link findAssetReferences} reads `_` in a key
- * as a `LIKE` wildcard. That looser match can only ever over-report a
- * reference, so anything this one calls unreferenced is unreferenced there
- * too — which is what makes it safe to read a report from one and delete with
- * the other.
- */
 export async function collectReferencedAssetKeys(
     db: NodePgDatabase<DbRelations>,
 ): Promise<Map<string, string>> {

@@ -2,11 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { sharedParentDomain } from "@leonardo/auth";
 
-/**
- * The session cookie must be scoped to the parent domain shared by the
- * frontend and the API so that SSR on the frontend receives it and can
- * forward it. See `crossSubDomainCookies` in @leonardo/auth.
- */
 describe("sharedParentDomain", () => {
     it("finds the parent when the API is a subdomain of the frontend", () => {
         expect(

@@ -1,11 +1,6 @@
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-/**
- * Event formats a company can express interest in. Kept as a free-form string
- * list rather than an enum — Næringsliv og kurs adjusts the offering between
- * semesters, and the value is only ever rendered into an email.
- */
 export const COMPANY_CONTACT_EVENT_TYPES = [
     "Bedriftspresentasjon",
     "Lunsjpresentasjon",
@@ -17,8 +12,6 @@ export const COMPANY_CONTACT_EVENT_TYPES = [
     "Bedriftsekskursjon",
     "Annet",
 ] as const;
-
-// ===== INPUT SCHEMAS =====
 
 export const companyContactSchema = Schema(
     "CompanyContact",
@@ -90,8 +83,6 @@ export const companyContactSchema = Schema(
             .meta({ description: "Free-text message from the company" }),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const companyContactResponseSchema = Schema(
     "CompanyContactResponse",

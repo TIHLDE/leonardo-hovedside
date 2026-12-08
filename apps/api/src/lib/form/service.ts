@@ -23,24 +23,8 @@ import {
 
 type Database = NodePgDatabase<DbRelations>;
 
-/** Anything carrying a database handle — the Hono app context satisfies it. */
 type DbCtx = { db: Database };
 
-// ===== FORM HELPERS =====
-
-/**
- * Om et gruppeskjema faktisk tar imot svar akkurat nå.
- *
- * Bryteren «åpent for svar» er hovedbryteren, og de to tidspunktene snevrer
- * den bare inn: `opensAt` utsetter åpningen, og `closesAt` er svarfristen. Et
- * skjema som er planlagt fram i tid er stengt til tidspunktet har passert, og
- * et skjema med en frist som har gått ut er stengt igjen.
- *
- * At det å planlegge en dato likevel åpner skjemaet — uansett hva bryteren
- * sto på fra før — er avgjort når raden skrives, se
- * `resolveScheduledOpenState`. Da kan bryteren av alltid bety stengt, og en
- * dato kan ikke bli liggende igjen og åpne skjemaet på nytt senere.
- */
 export function isGroupFormOpen(
     groupForm: Pick<
         typeof schema.formGroupForm.$inferSelect,
@@ -55,34 +39,12 @@ export function isGroupFormOpen(
     return !groupForm.closesAt || groupForm.closesAt.getTime() > now.getTime();
 }
 
-/**
- * De tre feltene som styrer åpningen, slik de skal lagres.
- *
- * De henger sammen, så de må avgjøres i lag — ellers kan man lagre
- * kombinasjoner som ikke betyr noe:
- *
- * - Et tidspunkt betyr «skjemaet skal åpne da» eller «skjemaet svarer til
- *   da», så bryteren slås på. Det er det som gjør at et stengt skjema kan
- *   planlegges uten å åpnes med en gang, og derfor vinner tidspunktene også
- *   over en bryter som er sendt av i samme forespørsel — de er den mest
- *   presise beskjeden.
- * - Bryteren av, uten et tidspunkt ved siden av, betyr «ikke ta imot svar», så
- *   planleggingen fjernes. Uten det ville et skjema man nettopp stengte åpnet
- *   seg selv igjen.
- * - Bryteren på igjen, mens en svarfrist allerede har gått ut, ville ikke gjort
- *   noe i det hele tatt — skjemaet stengte i samme øyeblikk det ble åpnet. Da
- *   er fristen brukt opp, og den fjernes.
- *
- * `undefined` inn betyr «ikke rørt av denne forespørselen»; ut betyr «ikke
- * skriv dette feltet».
- */
 export function resolveScheduledOpenState(
     input: {
         isOpenForSubmissions: boolean | undefined;
         opensAt: Date | null | undefined;
         closesAt: Date | null | undefined;
     },
-    /** Raden slik den er lagret. Utelatt når skjemaet opprettes. */
     stored?: { opensAt: Date | null; closesAt: Date | null },
     now: Date = new Date(),
 ): {
@@ -122,13 +84,6 @@ export function resolveScheduledOpenState(
     return input;
 }
 
-/**
- * Tidspunktene slik de blir stående etter en oppdatering, altså det som er
- * sendt inn der det er sendt inn noe, og det lagrede ellers.
- *
- * En PATCH kan sette det ene tidspunktet og la det andre stå, så rekkefølgen
- * mellom dem kan bare sjekkes mot begge to samlet.
- */
 export function effectiveSchedule(
     resolved: {
         opensAt: Date | null | undefined;
@@ -148,9 +103,6 @@ export function effectiveSchedule(
     };
 }
 
-/**
- * Check if user has submitted to a form
- */
 export async function userHasSubmitted(
     db: Database,
     formId: string,
@@ -162,9 +114,6 @@ export async function userHasSubmitted(
     return !!submission;
 }
 
-/**
- * Get form with all details (fields, options)
- */
 export async function getFormWithDetails(db: Database, formId: string) {
     return await db.query.form.findFirst({
         where: { id: formId },
@@ -181,9 +130,6 @@ export async function getFormWithDetails(db: Database, formId: string) {
     });
 }
 
-/**
- * Get event form with form details
- */
 export async function getEventFormWithDetails(
     db: Database,
     eventId: string,
@@ -208,9 +154,6 @@ export async function getEventFormWithDetails(
     });
 }
 
-/**
- * Get group form with form details
- */
 export async function getGroupFormWithDetails(
     db: Database,
     groupSlug: string,
@@ -235,11 +178,6 @@ export async function getGroupFormWithDetails(
     });
 }
 
-// ===== FIELD & OPTION MANAGEMENT =====
-
-/**
- * Create fields and options for a form
- */
 export async function createFieldsAndOptions(
     db: Database,
     formId: string,
@@ -263,7 +201,6 @@ export async function createFieldsAndOptions(
             });
         }
 
-        // Create options if field type supports them
         if (
             fieldData.options &&
             (fieldData.type === "multiple_select" ||
@@ -280,24 +217,6 @@ export async function createFieldsAndOptions(
     }
 }
 
-/**
- * Endringene i `fields` som ville tatt svar med seg, beskrevet på norsk.
- *
- * Å skrive om spørsmålene er ikke destruktivt i seg selv: `updateFieldsAndOptions`
- * kjenner igjen spørsmål og alternativer på id, så tittel, rekkefølge og
- * «påkrevd» kan endres uten at noe forsvinner. Det som tar svar med seg er å
- * fjerne noe noen har svart på:
- *
- * - Fjernes et spørsmål, blir `answer.field_id` satt til null, og svaret hører
- *   ikke lenger til noe spørsmål.
- * - Fjernes et alternativ, kaskaderer det til `answer_option` — selve valget
- *   forsvinner.
- * - Byttes typen på et spørsmål, sletter oppdateringen alternativene som ikke
- *   passer den nye typen, med de samme følgene.
- *
- * Spørsmål og alternativer ingen har svart på kan fjernes fritt. Tom liste
- * betyr at oppdateringen er trygg.
- */
 export async function findDestructiveFieldChanges(
     db: Database,
     formId: string,
@@ -348,9 +267,6 @@ export async function findDestructiveFieldChanges(
               ).map((row) => row.optionId),
     );
 
-    // Bare id-er som faktisk hører til dette skjemaet teller som «beholdt».
-    // En id fra et annet skjema oppretter et nytt spørsmål her, den flytter
-    // ikke det andre — se `updateFieldsAndOptions`.
     const ownFieldIds = new Set(existingFields.map((field) => field.id));
     const keptFields = new Map(
         fields
@@ -376,13 +292,9 @@ export async function findDestructiveFieldChanges(
             problems.push(
                 `spørsmålet «${existing.title}» har byttet type, og noen har svart på det`,
             );
-            // Typebyttet sletter alternativene uansett hvilke som er med i
-            // lista, så det er ingen grunn til å telle dem opp i tillegg.
             continue;
         }
 
-        // Uten `options` i payloaden sletter oppdateringen alle alternativene
-        // til spørsmålet, akkurat som en tom liste ville gjort.
         const keptOptionIds = new Set(
             (kept.options ?? [])
                 .map((option) => option.id)
@@ -404,18 +316,11 @@ export async function findDestructiveFieldChanges(
     return problems;
 }
 
-/**
- * Update fields and options for a form
- * - Fields/options with id: update
- * - Fields/options without id: create
- * - Fields/options not in the list: delete
- */
 export async function updateFieldsAndOptions(
     db: Database,
     formId: string,
     fields: UpdateFieldInput[],
 ) {
-    // Get existing fields
     const existingFields = await db.query.formField.findMany({
         where: { formId },
         with: {
@@ -429,7 +334,6 @@ export async function updateFieldsAndOptions(
         .filter((f) => f.id)
         .map((f) => f.id as string);
 
-    // Delete fields not in the update list
     const fieldsToDelete = existingFields.filter(
         (f) => !updatedFieldIds.includes(f.id),
     );
@@ -442,13 +346,8 @@ export async function updateFieldsAndOptions(
         );
     }
 
-    // Update or create fields
     for (const fieldData of fields) {
-        // En id som ikke hører til dette skjemaet behandles som et nytt
-        // spørsmål: ellers ville en payload kunne skrive om spørsmålene i et
-        // annet skjema, som den som sender den ikke nødvendigvis eier.
         if (fieldData.id && existingFieldIds.has(fieldData.id)) {
-            // Update existing field
             await db
                 .update(schema.formField)
                 .set({
@@ -459,7 +358,6 @@ export async function updateFieldsAndOptions(
                 })
                 .where(eq(schema.formField.id, fieldData.id));
 
-            // Handle options
             if (
                 fieldData.options &&
                 (fieldData.type === "multiple_select" ||
@@ -473,7 +371,6 @@ export async function updateFieldsAndOptions(
                     .filter((o) => o.id)
                     .map((o) => o.id as string);
 
-                // Delete options not in the update list
                 const optionsToDelete = existingOptions.filter(
                     (o) => !updatedOptionIds.includes(o.id),
                 );
@@ -490,11 +387,7 @@ export async function updateFieldsAndOptions(
                     existingOptions.map((o) => o.id),
                 );
 
-                // Update or create options
                 for (const optionData of fieldData.options) {
-                    // Som for spørsmålene: en id som ikke hører til dette
-                    // spørsmålet blir et nytt alternativ, ikke en skriving inn
-                    // i et annet skjema.
                     if (optionData.id && existingOptionIds.has(optionData.id)) {
                         await db
                             .update(schema.formOption)
@@ -512,13 +405,11 @@ export async function updateFieldsAndOptions(
                     }
                 }
             } else {
-                // Field type doesn't support options, delete any existing
                 await db
                     .delete(schema.formOption)
                     .where(eq(schema.formOption.fieldId, fieldData.id));
             }
         } else {
-            // Create new field
             const [field] = await db
                 .insert(schema.formField)
                 .values({
@@ -536,7 +427,6 @@ export async function updateFieldsAndOptions(
                 });
             }
 
-            // Create options
             if (
                 fieldData.options &&
                 (fieldData.type === "multiple_select" ||
@@ -554,12 +444,6 @@ export async function updateFieldsAndOptions(
     }
 }
 
-// ===== SUBMISSION VALIDATION =====
-
-/**
- * Validate and create submission for a form
- * Handles duplicate submission logic based on form type
- */
 export async function validateAndCreateSubmission(
     db: Database,
     formId: string,
@@ -570,19 +454,16 @@ export async function validateAndCreateSubmission(
         groupSlug?: string;
     },
 ): Promise<string> {
-    // Check for existing submission
     const existingSubmission = await db.query.formSubmission.findFirst({
         where: { formId, userId },
     });
 
-    // Handle event form logic
     if (options?.eventId) {
         const eventForm = await db.query.formEventForm.findFirst({
             where: { formId },
         });
 
         if (eventForm) {
-            // Check if evaluation form - must be attendee
             if (eventForm.type === "evaluation") {
                 const registration = await db.query.eventRegistration.findFirst(
                     {
@@ -599,7 +480,6 @@ export async function validateAndCreateSubmission(
                 }
             }
 
-            // Check if registration is still open
             const event = await db.query.event.findFirst({
                 where: { id: options.eventId },
             });
@@ -608,7 +488,6 @@ export async function validateAndCreateSubmission(
                 throw new EventRegistrationClosedException();
             }
 
-            // Delete existing submission if before registration close
             if (existingSubmission && !event?.isRegistrationClosed) {
                 await db
                     .delete(schema.formSubmission)
@@ -617,15 +496,12 @@ export async function validateAndCreateSubmission(
         }
     }
 
-    // Handle group form logic
     if (options?.groupSlug) {
         const groupForm = await db.query.formGroupForm.findFirst({
             where: { formId, groupSlug: options.groupSlug },
         });
 
         if (groupForm) {
-            // Check if form is open — either stengt for godt, eller ennå ikke
-            // åpnet fordi det er planlagt fram i tid.
             const group = await db.query.group.findFirst({
                 where: { slug: options.groupSlug },
                 columns: { archivedAt: true },
@@ -635,7 +511,6 @@ export async function validateAndCreateSubmission(
                 throw new FormNotOpenForSubmissionException();
             }
 
-            // Check if only for members
             if (groupForm.onlyForGroupMembers) {
                 const membership = await db.query.groupMembership.findFirst({
                     where: { groupSlug: options.groupSlug, userId },
@@ -646,19 +521,16 @@ export async function validateAndCreateSubmission(
                 }
             }
 
-            // Check duplicate submission rules
             if (existingSubmission && !groupForm.canSubmitMultiple) {
                 throw new DuplicateSubmissionException();
             }
         }
     }
 
-    // Base form: no duplicates
     if (!options?.eventId && !options?.groupSlug && existingSubmission) {
         throw new DuplicateSubmissionException();
     }
 
-    // Create submission
     const [submission] = await db
         .insert(schema.formSubmission)
         .values({
@@ -673,15 +545,11 @@ export async function validateAndCreateSubmission(
         });
     }
 
-    // Create answers
     await createAnswers(db, submission.id, answers);
 
     return submission.id;
 }
 
-/**
- * Create answers for a submission
- */
 async function createAnswers(
     db: Database,
     submissionId: string,
@@ -703,7 +571,6 @@ async function createAnswers(
             });
         }
 
-        // Create selected options if provided
         if (
             answerData.selected_options &&
             answerData.selected_options.length > 0
@@ -718,18 +585,6 @@ async function createAnswers(
     }
 }
 
-// ===== STATISTICS =====
-
-/**
- * Brukerne hvis svar teller for et skjema, eller `null` når alle svar teller.
- *
- * Et arrangement-skjema tar bare med dem som faktisk hadde en plass:
- * ventelista svarer på påmeldingsskjemaet uten å komme, og svarene deres er
- * ikke arrangementets. Evalueringsskjemaet kan bare besvares av dem som er
- * huket av som ankommet, så respondentene står som `attended` eller
- * `no_show` — en sjekk på `registered` alene skjulte hvert eneste
- * evalueringssvar. Samme sett som `registeredCount` teller.
- */
 export async function submissionSpotHolders(
     db: Database,
     formId: string,
@@ -753,10 +608,6 @@ export async function submissionSpotHolders(
     return new Set(registrations.map((registration) => registration.userId));
 }
 
-/**
- * Calculate statistics for a form
- * Returns option counts and percentages for select-type fields
- */
 export async function calculateFormStatistics(db: Database, formId: string) {
     const form = await getFormWithDetails(db, formId);
 
@@ -764,8 +615,6 @@ export async function calculateFormStatistics(db: Database, formId: string) {
         throw new HTTPException(404, { message: "Form not found" });
     }
 
-    // Statistikken må telle det samme som svarlista viser, ellers spriker
-    // «N svar» og prosentene på det samme skjemaet.
     const spotHolders = await submissionSpotHolders(db, formId);
     const countsHere = spotHolders
         ? and(
@@ -774,7 +623,6 @@ export async function calculateFormStatistics(db: Database, formId: string) {
           )
         : eq(schema.formSubmission.formId, formId);
 
-    // Get total submissions count
     const [submissionCount] = await db
         .select({ count: count() })
         .from(schema.formSubmission)
@@ -782,7 +630,6 @@ export async function calculateFormStatistics(db: Database, formId: string) {
 
     const totalSubmissions = submissionCount?.count || 0;
 
-    // Calculate statistics for each field with options
     const statistics = await Promise.all(
         form.fields
             .filter(
@@ -793,7 +640,6 @@ export async function calculateFormStatistics(db: Database, formId: string) {
             .map(async (field) => {
                 const optionsWithStats = await Promise.all(
                     field.options.map(async (option) => {
-                        // Count how many times this option was selected
                         const [result] = await db
                             .select({ count: count() })
                             .from(schema.formAnswerOption)
@@ -858,30 +704,6 @@ export async function calculateFormStatistics(db: Database, formId: string) {
     };
 }
 
-// ===== PERMISSIONS =====
-
-/**
- * Check if user can manage a form (edit, delete, view submissions).
- *
- * A form belongs to the group that owns it — the group for a group form, the
- * organizer for an event form — and a grant scoped to that group is enough.
- * That is what "Spørreskjema" ticked on a group's member permissions or on a
- * verv hands out, and it is already what creating the form asks for; without
- * the same check here, the group could make a form it could never read the
- * answers to. A global grant still satisfies the scoped check, so `root` and
- * org-wide `forms:manage` are unaffected.
- *
- * The group's leader passes regardless of any permission list, unchanged.
- *
- * A form owned by no group — a standalone or template form — has no scope to
- * check against, so it stays global-only.
- *
- * Et arrangement-skjema følger i tillegg arrangementet: den som arrangerer
- * eier svarene. Å opprette skjemaet krever `events:update`/`events:manage`,
- * mens det å lese svarene krevde `forms:*` — og gruppenes medlemsrettigheter
- * inneholder bare de første. Komiteen kunne altså lage evalueringsskjemaet
- * uten noen gang å få se hva folk svarte.
- */
 export async function canManageForm(
     ctx: DbCtx,
     formId: string,
@@ -929,12 +751,6 @@ export async function canManageForm(
     return !!membership;
 }
 
-/**
- * Gruppen et skjema hører til — arrangørgruppen for et arrangement-skjema,
- * gruppen selv for et gruppeskjema, og null for et skjema uten eier å scope
- * mot. Om det henger på et arrangement avgjør i tillegg om arrangør-tilgangen
- * gjelder.
- */
 async function formOwner(
     db: Database,
     formId: string,

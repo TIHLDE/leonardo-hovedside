@@ -4,16 +4,11 @@ import { describe, expect } from "vitest";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * A real 1x1 PNG. @react-pdf actually decodes attachment bytes, so a fake
- * header would make PDF generation fail and mask what these tests check.
- */
 const PNG_1X1 = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
     "base64",
 );
 
-/** Stage an attachment the way POST /api/assets would, for a given user. */
 async function stageAttachment(
     ctx: IntegrationTestContext,
     userId: string,
@@ -65,7 +60,6 @@ describe("Søknader", () => {
             const created = await response.json();
             expect(created.pdfGenerated).toBe(true);
 
-            // The attachment is claimed, so the staged-asset cleanup leaves it.
             const asset = await ctx.bucket.getAsset(receiptKey);
             expect(asset?.status).toBe("ready");
 
@@ -75,7 +69,6 @@ describe("Søknader", () => {
             expect(stored?.status).toBe("new");
             expect(stored?.pdfAssetKey).toBeTruthy();
 
-            // The PDF is private — the open asset route must not serve it.
             const pdfAsset = await ctx.bucket.getAsset(
                 stored?.pdfAssetKey ?? "",
             );
@@ -152,7 +145,6 @@ describe("Søknader", () => {
             });
             expect(response.status).toBe(201);
             const created = await response.json();
-            // The PDF prints the amount, so it must survive the decimal too.
             expect(created.pdfGenerated).toBe(true);
 
             const stored = await ctx.db.query.applicationExpense.findFirst({
@@ -166,7 +158,6 @@ describe("Søknader", () => {
             expect(detail.status).toBe(200);
             expect((await detail.json()).expense?.amountNok).toBe(249.9);
 
-            // Anything finer than øre is not a real amount of money.
             const tooPrecise = await client.api.applications.expense.$post({
                 json: {
                     ...base,
@@ -196,9 +187,6 @@ describe("Søknader", () => {
                 attachmentKeys: [] as string[],
             };
 
-            // Both routes come off one factory whose path is a variable, so
-            // Hono cannot infer their literal paths and types them as
-            // optional on the RPC client. They are registered unconditionally.
             const supportRoute = client.api.applications.support;
             const sportsRoute = client.api.applications["sports-support"];
             if (!supportRoute || !sportsRoute) {
@@ -209,8 +197,6 @@ describe("Søknader", () => {
             expect(support.status).toBe(201);
             expect((await support.json()).pdfGenerated).toBe(true);
 
-            // Same payload, different handler — a break in either would
-            // otherwise be easy to miss.
             const sports = await sportsRoute.$post({
                 json: { ...base, totalAmountNok: 8000 },
             });
@@ -256,15 +242,12 @@ describe("Søknader", () => {
             });
             expect(badAccount.status).toBe(400);
 
-            // Attaching someone else's staged upload would otherwise let a
-            // member read it back through the authorized attachment route.
             const foreignAttachment =
                 await client.api.applications.expense.$post({
                     json: { ...base, attachmentKeys: [strangersKey] },
                 });
             expect(foreignAttachment.status).toBe(400);
 
-            // The rejected submissions must not have left rows behind.
             const rows = await ctx.db.query.application.findMany();
             expect(rows).toHaveLength(0);
         },
@@ -301,7 +284,6 @@ describe("Søknader", () => {
             });
             expect(withRecommendation.status).toBe(201);
 
-            // A discussion case needs no innstilling.
             const discussion = await client.api.applications["hs-case"].$post({
                 json: { ...base, caseType: "discussion" },
             });
@@ -342,7 +324,6 @@ describe("Søknader", () => {
                 },
             });
 
-            // Finansminister: utlegg, but not saker til HS.
             const finance = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(finance, [
                 "applications:expense:view",
@@ -358,7 +339,6 @@ describe("Søknader", () => {
             expect(financeItems).toHaveLength(1);
             expect(financeItems[0]?.type).toBe("expense");
 
-            // HS: saker til HS, but not utlegg.
             const hs = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(hs, [
                 "applications:hs-case:view",
@@ -370,7 +350,6 @@ describe("Søknader", () => {
             expect(hsItems).toHaveLength(1);
             expect(hsItems[0]?.type).toBe("hs_case");
 
-            // A plain member has no handler view at all.
             const memberList = await memberClient.api.applications.$get({
                 query: {},
             });
@@ -476,7 +455,6 @@ describe("Søknader", () => {
             const stranger = await ctx.utils.createTestUser();
             const strangerClient = await ctx.utils.clientForUser(stranger);
 
-            // 404 rather than 403 — don't confirm the id exists.
             const detail = await strangerClient.api.applications[":id"].$get({
                 param: { id: created.id },
             });
@@ -487,7 +465,6 @@ describe("Søknader", () => {
             });
             expect(pdf.status).toBe(404);
 
-            // The owner can read their own, but not the internal note.
             const ownerDetail = await ownerClient.api.applications[":id"].$get({
                 param: { id: created.id },
             });
@@ -517,7 +494,6 @@ describe("Søknader", () => {
                 })
                 .then((response) => response.json());
 
-            // A Finansminister may not touch a sak til HS.
             const finance = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(finance, [
                 "applications:expense:manage",
@@ -554,7 +530,6 @@ describe("Søknader", () => {
             expect(updatedJson.internalComment).toBe("Ser greit ut");
             expect(updatedJson.handledByName).toBeTruthy();
 
-            // The submitter still must not see the internal note.
             const submitterView = await memberClient.api.applications[
                 ":id"
             ].$get({ param: { id: created.id } });
@@ -568,14 +543,11 @@ describe("Søknader", () => {
         "options come from the group table, with CC addresses derived by convention",
         async ({ ctx }) => {
             const group = await setupGroup(ctx);
-            // An interessegruppe added later needs no code or data change to
-            // get its CC option.
             const interestGroup = await ctx.utils.createTestGroup({
                 slug: "volley",
                 name: "TIHLDE Volley",
                 type: "INTERESTGROUP",
             });
-            // Study years hold no budget and must not be selectable.
             await ctx.utils.createTestGroup({
                 slug: "2023",
                 name: "2023",
@@ -624,13 +596,11 @@ describe("Søknader", () => {
                 attachmentKeys: [receiptKey],
             };
 
-            // Free-text addresses were an open relay in the old portal.
             const attackerCc = await client.api.applications.expense.$post({
                 json: { ...base, ccEmail: "attacker@example.com" },
             });
             expect(attackerCc.status).toBe(400);
 
-            // Right shape, but no such group.
             const unknownGroupCc = await client.api.applications.expense.$post({
                 json: {
                     ...base,

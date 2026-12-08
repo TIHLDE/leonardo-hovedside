@@ -5,13 +5,6 @@ import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-/**
- * Påmeldingen legges inn som «pending» og avgjøres av resolveren. Før ventet
- * den på at cron-en skulle plukke den opp, i opptil fem sekunder; nå ber ruten
- * om en resolver-runde selv. Jobbene kjøres ikke av seg selv i testene — det
- * er `startBackgroundJobs` som starter workeren — så testene her sjekker at
- * ruten legger inn jobben, og kjører resolveren selv der utfallet er poenget.
- */
 async function queuedResolveJobs(ctx: IntegrationTestContext) {
     const jobs = await ctx.queue
         .getQueue<RegistrationResolveJobData>(REGISTRATION_QUEUE_NAME)
@@ -48,8 +41,6 @@ describe("registration is queued for resolution without waiting for the cron", (
             expect(response.status).toBe(200);
             expect(await queuedResolveJobs(ctx)).toEqual([event.id]);
 
-            // Ruten svarer før plassen er avgjort, så raden er «pending» til
-            // workeren har kjørt.
             const queued = await ctx.db.query.eventRegistration.findFirst({
                 where: { eventId: event.id, userId: user.id },
             });
@@ -97,9 +88,6 @@ describe("registration is queued for resolution without waiting for the cron", (
                 expect(response.status).toBe(200);
             }
 
-            // Én jobb per påmelding. En runde uten noe å gjøre koster ett
-            // indeksert oppslag, så duplikatene er billige og trenger ingen
-            // deduplisering.
             expect(await queuedResolveJobs(ctx)).toEqual([event.id, event.id]);
 
             await resolveRegistrationsForEvent(event.id, ctx);

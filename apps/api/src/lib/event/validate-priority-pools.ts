@@ -9,18 +9,6 @@ import { inArray } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { HTTPException } from "hono/http-exception";
 
-/**
- * Group types a priority pool may name.
- *
- * Interest groups are deliberately absent — they get in only through the
- * organizer exception below. `PRIVATE` (bøtelag) and `STUDYYEAR` are absent
- * too: the former is nobody's business, and the latter was replaced by the
- * rolling class level, so a pool naming a cohort group would freeze to an
- * intake instead of following it.
- *
- * Compared upper-cased because `group.type` is free-text varchar carrying
- * Lepton's upper-case values, not the `org_group_type` enum.
- */
 const SELECTABLE_GROUP_TYPES = new Set([
     "STUDY",
     "COMMITTEE",
@@ -34,20 +22,6 @@ const INTEREST_GROUP_TYPE = "INTERESTGROUP";
 
 type PoolInput = { groupSlug: string | null; classYear: number | null };
 
-/**
- * Reject priority pools the payload alone cannot rule out.
- *
- * `refinePriorityPools` in `~/routes/event/schema` has already enforced
- * everything that is pure; this adds the rules that need to know what a group
- * *is*. Every rejection is a 400 — before this existed an unknown slug reached
- * the insert and surfaced as a foreign-key 500.
- *
- * @param organizerGroupSlug The event's organizer, or null when it has none.
- *   An interest group may appear in a pool only when it is the organizer, and
- *   then only alone: an interest group arranging its own event may prioritize
- *   its own members, but not slice them by class level, and no one else may
- *   prioritize them at all.
- */
 export async function validatePriorityPools(
     db: NodePgDatabase<DbRelations>,
     pools: PoolInput[] | null | undefined,
@@ -86,8 +60,6 @@ export async function validatePriorityPools(
 
     for (const pool of pools) {
         if (pool.groupSlug === null) {
-            // There is no bare "4. klasse": only the master reaches those, so
-            // the class level is meaningless without the study to go with it.
             if (
                 pool.classYear !== null &&
                 pool.classYear > MASTER_CLASS_OFFSET
@@ -137,9 +109,6 @@ export async function validatePriorityPools(
 
         const isMaster = type === "STUDY" && isMasterStudySlug(pool.groupSlug);
 
-        // A master is never offered on its own: it exists in the picker only
-        // as "4. klasse" and "5. klasse", because those are the only years it
-        // has, and a bare entry would silently mean "both".
         if (isMaster) {
             if (
                 pool.classYear === null ||

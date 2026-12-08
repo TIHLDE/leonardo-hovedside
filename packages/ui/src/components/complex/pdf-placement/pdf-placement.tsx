@@ -7,19 +7,11 @@ import { Document, Page, pdfjs } from "react-pdf";
 import { Button } from "#/components/ui/button";
 import { cn } from "#/lib/utils";
 
-// react-pdf ships its own pdfjs; the worker must come from the same version or
-// it refuses to render. Resolved from the package rather than a CDN so the app
-// keeps working offline and behind a CSP.
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
     "pdfjs-dist/build/pdf.worker.min.mjs",
     import.meta.url,
 ).toString();
 
-/**
- * Where an element sits on a page, normalized to 0..1 of that page's size with
- * a top-left origin. The API stores this shape verbatim and flips y at stamping
- * time, since pdf-lib measures from the bottom.
- */
 export type Placement = {
     page: number;
     xPct: number;
@@ -38,17 +30,8 @@ type FieldKey = keyof PlacementFields;
 type Slot = {
     key: FieldKey;
     label: string;
-    /** Default box size as a fraction of the page. */
     w: number;
     h: number;
-    /**
-     * Which part of the box follows the pointer, matching where the API draws
-     * the field inside it: the signature rests on the box's bottom edge, the
-     * name line is centred. Dropping a bottom-anchored box centred on the
-     * cursor put the ink half a box height — some 12 mm — below the line the
-     * admin aimed at, which is how the 2026 contract ended up signed across
-     * its own signature line instead of on it.
-     */
     anchor: "bottom" | "center";
 };
 
@@ -63,7 +46,6 @@ const SLOTS: Slot[] = [
     },
 ];
 
-/** Box top for a pointer at `atPct`, given the box's height and anchor. */
 function topForPointer(atPct: number, hPct: number, anchor: Slot["anchor"]) {
     return atPct - (anchor === "bottom" ? hPct : hPct / 2);
 }
@@ -76,22 +58,13 @@ const SLOT_BY_KEY = Object.fromEntries(SLOTS.map((s) => [s.key, s])) as Record<
 >;
 
 type PdfPlacementProps = {
-    /** URL of the PDF to place fields on. */
     fileUrl: string;
-    /** Rendered page width in CSS pixels. */
     width?: number;
     fields: PlacementFields;
     onChange: (fields: PlacementFields) => void;
     className?: string;
 };
 
-/**
- * Renders every page of a contract PDF and lets an admin drop the signature and
- * name fields onto it, then drag them to fine-tune.
- *
- * Browser-only: react-pdf needs canvas and a worker, so mount this behind a
- * client-only boundary.
- */
 export function PdfPlacement({
     fileUrl,
     width = 720,
@@ -111,12 +84,6 @@ export function PdfPlacement({
         [fields, onChange],
     );
 
-    /**
-     * Click a page while a slot is armed to drop it. Horizontally the box is
-     * centred on the cursor; vertically the cursor lands on whichever edge the
-     * field is drawn from, so clicking a signature line puts the signature on
-     * it.
-     */
     function onPageClick(e: React.MouseEvent, pageIndex: number) {
         if (!placing) return;
         const { w, h, anchor } = SLOT_BY_KEY[placing];
@@ -277,10 +244,6 @@ export function PdfPlacement({
                                                     top: p.yPct * pageHeight,
                                                     width: p.wPct * width,
                                                     height: p.hPct * pageHeight,
-                                                    // The edge the ink rests on
-                                                    // is drawn solid, so it is
-                                                    // visible which part of the
-                                                    // box has to meet the line.
                                                     ...(slot.anchor === "bottom"
                                                         ? {
                                                               borderBottomStyle:

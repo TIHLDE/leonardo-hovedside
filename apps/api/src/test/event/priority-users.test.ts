@@ -5,14 +5,6 @@ import { isUserPrioritized } from "~/lib/event/priority";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Enkeltpersoner prioritert ved navn, ved siden av gruppene i poolene.
- *
- * Regelen er flat der poolene er sammensatte: står du i lista, er du
- * prioritert, uten at noen gruppe må stemme. Testene under fester de tre
- * stedene det avgjøres — bytte om plassen på et fullt arrangement, «bare
- * prioriterte» ved påmelding, og prikkegrensa, som gjelder her også.
- */
 describe("individually prioritized users", () => {
     integrationTest(
         "a named individual swaps into a full event",
@@ -25,8 +17,6 @@ describe("individually prioritized users", () => {
             const ordinary = await ctx.utils.createTestUser();
             const named = await ctx.utils.createTestUser();
 
-            // Prioritert uten å være med i en eneste gruppe: det er nettopp
-            // dette navngivningen skal kunne.
             await ctx.db.insert(schema.eventPriorityUser).values({
                 eventId: event.id,
                 userId: named.id,
@@ -89,10 +79,6 @@ describe("individually prioritized users", () => {
                 where: { eventId: event.id, userId: ordinary.id },
             });
 
-            // Prikkene slår inn før prioriteringen: den navngitte tar ikke
-            // plassen fra noen. (Selve statusen er `cancelled`, fordi tre
-            // prikker også utsetter påmeldingstidspunktet — se
-            // `canRegisterBasedOnStrikes`.)
             expect(namedReg?.status).not.toBe("registered");
             expect(ordinaryReg?.status).toBe("registered");
         },
@@ -179,8 +165,6 @@ describe("individually prioritized users", () => {
                 await ctx.utils.acceptEventRules(user.id);
             }
 
-            // Prikkene er en nedprioritering, ikke en sperre: han slipper inn
-            // i køen, og resolveren avgjør plassen hans.
             const strikenClient = await ctx.utils.clientForUser(striken);
             const strikenResponse = await strikenClient.api.event[
                 ":eventId"
@@ -190,7 +174,6 @@ describe("individually prioritized users", () => {
             });
             expect(strikenResponse.status).toBe(200);
 
-            // Uten prikker teller han fortsatt ikke som prioritert.
             expect(
                 isUserPrioritized({
                     userGroupSlugs: new Set<string>(),
@@ -223,8 +206,6 @@ describe("individually prioritized users", () => {
             await ctx.utils.setupEventCategories();
             await ctx.utils.setupGroups();
 
-            // Ventetida holdes utenfor: påmeldingen åpnet for et døgn siden,
-            // så det som skiller de to her er prikkene og ingenting annet.
             const event = await ctx.utils.createTestEvent({
                 capacity: 1,
                 onlyAllowPrioritized: true,
@@ -249,8 +230,6 @@ describe("individually prioritized users", () => {
             await ctx.utils.createPendingRegistration(event.id, striken.id);
             await resolveRegistrationsForEvent(event.id, ctx);
 
-            // Plassen sto ledig, så han får den — nedprioritert er ikke det
-            // samme som sist i køen når køen er tom.
             const afterFirst = await ctx.db.query.eventRegistration.findFirst({
                 where: { eventId: event.id, userId: striken.id },
             });
@@ -306,8 +285,6 @@ describe("individually prioritized users", () => {
                     requiresSigningUp: true,
                     allowWaitlist: true,
                     priorityPools: null,
-                    // Duplikatet er med med vilje: primærnøkkelen ville
-                    // avvist hele arrangementet om det ikke ble luket bort.
                     priorityUserIds: [first.id, first.id],
                     onlyAllowPrioritized: true,
                     canCauseStrikes: false,
@@ -340,9 +317,6 @@ describe("individually prioritized users", () => {
                 .where(eq(schema.eventPriorityUser.eventId, eventId));
             expect(afterUpdate).toEqual([{ userId: second.id }]);
 
-            // Et kall som ikke nevner feltet skal ikke tømme det. Det samme
-            // gjelder `null`, som betyr «ikke rør» — nøyaktig som for
-            // `priorityPools`. Bare en tom liste tømmer.
             for (const json of [
                 { title: "Nytt navn" },
                 { priorityUserIds: null },
@@ -402,8 +376,6 @@ describe("individually prioritized users", () => {
                     isRegistrationClosed: false,
                     requiresSigningUp: true,
                     allowWaitlist: true,
-                    // En pool uten kriterier matcher ingen: sammen med «bare
-                    // prioriterte» stenger den arrangementet for alle.
                     priorityPools: [{ groupSlug: null, classYear: null }],
                     priorityUserIds: [],
                     onlyAllowPrioritized: true,
@@ -526,8 +498,6 @@ describe("individually prioritized users", () => {
                     requiresSigningUp: true,
                     allowWaitlist: true,
                     priorityPools: null,
-                    // Nåbart i praksis: arrangøren søker opp noen, brukeren
-                    // slettes, og lagringen skjer etterpå.
                     priorityUserIds: ["finnes-ikke"],
                     onlyAllowPrioritized: false,
                     canCauseStrikes: false,
@@ -541,7 +511,6 @@ describe("individually prioritized users", () => {
 
             expect(response.status).toBe(400);
 
-            // Ingenting av arrangementet skal ha overlevd forsøket.
             const events = await ctx.db.query.event.findMany({
                 where: { title: "Ukjent prioritert" },
             });
@@ -565,7 +534,6 @@ describe("individually prioritized users", () => {
                 userId: named.id,
             });
 
-            // Rettigheten gjelder en annen gruppe enn den som arrangerer.
             const outsider = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.userPermission).values({
                 userId: outsider.id,
@@ -580,8 +548,6 @@ describe("individually prioritized users", () => {
             expect(read.status).toBe(200);
             expect(await read.json()).toMatchObject({ priorityUsers: [] });
 
-            // Og skrivetilgangen følger lesetilgangen, så den tomme lista
-            // ikke kan lagres tilbake over de navngitte.
             const write = await client.api.event[":id"].$put({
                 param: { id: event.id },
                 json: { priorityUserIds: [] },
@@ -602,8 +568,6 @@ describe("individually prioritized users", () => {
             await ctx.utils.setupGroups();
             await ctx.utils.setupEventCategories();
 
-            // Fullt arrangement med to på venteliste — tilfellet feltet er
-            // laget for: plassen er lovet bort etter at påmeldingen stengte.
             const event = await ctx.utils.createTestEvent({
                 capacity: 1,
                 organizerGroupSlug: "index",

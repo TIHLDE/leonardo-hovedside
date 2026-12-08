@@ -38,7 +38,6 @@ export const listSubmissionsRoute = route().get(
             });
         }
 
-        // Check if form exists
         const form = await db.query.form.findFirst({
             where: { id: formId },
         });
@@ -49,7 +48,6 @@ export const listSubmissionsRoute = route().get(
             });
         }
 
-        // Check permissions
         const canManage = await canManageForm(ctx, formId, user.id);
 
         if (!canManage) {
@@ -59,7 +57,6 @@ export const listSubmissionsRoute = route().get(
             });
         }
 
-        // Get submissions
         let submissions = await db.query.formSubmission.findMany({
             where: { formId },
             with: {
@@ -85,9 +82,6 @@ export const listSubmissionsRoute = route().get(
             );
         }
 
-        // Studieretning og klassetrinn for hele lista i én spørring, utledet
-        // med den samme rangeringen som profilen bruker — ellers kunne skjemaet
-        // og profilen vist to ulike studier for samme person.
         const studyByUser = await loadStudyGroupRows(
             ctx,
             submissions.map((s) => s.userId),
@@ -105,12 +99,6 @@ export const listSubmissionsRoute = route().get(
                         name: submission.user.name,
                         email: submission.user.email,
                         study_program: study.studyProgram,
-                        /**
-                         * Klassetrinn, ikke kull: for en masterstudent er
-                         * `studyStartYear` masteropptaket, og svarlista skrev
-                         * «kull 2026» om den profilen kaller 4. klasse. Samme
-                         * funksjon som profilen og prioriteringspoolene bruker.
-                         */
                         class_year: standing.classYear,
                         is_alumni: standing.isAlumni,
                     },

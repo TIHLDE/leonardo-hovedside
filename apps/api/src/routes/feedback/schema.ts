@@ -7,8 +7,6 @@ import z from "zod";
 import { Schema } from "~/lib/openapi";
 import { PagniationResponseSchema } from "~/middleware/pagination";
 
-// ===== INPUT SCHEMAS =====
-
 export const feedbackIdParamSchema = z.object({
     id: z.uuid().meta({ description: "Feedback ID" }),
 });
@@ -83,8 +81,6 @@ export const listFeedbackQuerySchema = z.object({
         .optional()
         .describe("Free-text search in title and description"),
 });
-
-// ===== RESPONSE SCHEMAS =====
 
 export const feedbackAuthorSchema = Schema(
     "FeedbackAuthor",

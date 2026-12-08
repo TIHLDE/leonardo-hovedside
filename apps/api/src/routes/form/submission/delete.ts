@@ -44,10 +44,6 @@ export const deleteSubmissionWithReasonRoute = route().delete(
             });
         }
 
-        // Deleting someone's answer is a managing action on the form, so it
-        // follows the same rule as reading them: the owning group's grant, or
-        // an org-wide one. It used to demand the org-wide one alone, which
-        // left the group that owns the form unable to clean up its own.
         if (!(await canManageForm({ db, ...ctx }, formId, user.id))) {
             throw new HTTPException(403, {
                 message:
@@ -55,7 +51,6 @@ export const deleteSubmissionWithReasonRoute = route().delete(
             });
         }
 
-        // Get submission with form and user details
         const submission = await db.query.formSubmission.findFirst({
             where: { id: submissionId, formId },
             with: {
@@ -70,7 +65,6 @@ export const deleteSubmissionWithReasonRoute = route().delete(
             });
         }
 
-        // Send email to submitter
         await ctx.email.sendEmailTemplate(
             {
                 from: env.MAIL_FROM,
@@ -85,7 +79,6 @@ export const deleteSubmissionWithReasonRoute = route().delete(
             },
         );
 
-        // Delete submission (cascades to answers)
         await db
             .delete(schema.formSubmission)
             .where(eq(schema.formSubmission.id, submissionId));

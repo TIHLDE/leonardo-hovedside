@@ -36,7 +36,6 @@ export const createRoleRoute = route().post(
         const user = c.get("user");
         const body = c.req.valid("json");
 
-        // Guardrail: only grant permissions you hold yourself (root holds all)
         for (const permission of body.permissions) {
             if (!(await hasPermission(ctx, user.id, permission))) {
                 throw new HTTPException(403, {

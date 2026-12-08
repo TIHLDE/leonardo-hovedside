@@ -41,7 +41,6 @@ export const createEventFormRoute = route().post(
             });
         }
 
-        // Check if event exists
         const event = await db.query.event.findFirst({
             where: { id: eventId },
         });
@@ -52,12 +51,6 @@ export const createEventFormRoute = route().post(
             });
         }
 
-        // Must hold events:update/events:manage for this event — globally or
-        // for the arranging group — or be that group's leader.
-        //
-        // This used to ask for "events:write", which is not in the permission
-        // registry and therefore never matched anything: the organiser branch
-        // below was the only way through.
         const hasEventsWrite = await canActOnEvent(
             { db, ...ctx },
             user.id,
@@ -84,7 +77,6 @@ export const createEventFormRoute = route().post(
             });
         }
 
-        // Check if form already exists for this event type
         const existingEventForm = await db.query.formEventForm.findFirst({
             where: { eventId, type: body.type },
         });
@@ -95,7 +87,6 @@ export const createEventFormRoute = route().post(
             });
         }
 
-        // Create form
         const [form] = await db
             .insert(schema.form)
             .values({
@@ -111,19 +102,16 @@ export const createEventFormRoute = route().post(
             });
         }
 
-        // Create event form link
         await db.insert(schema.formEventForm).values({
             formId: form.id,
             eventId,
             type: body.type,
         });
 
-        // Create fields and options
         if (body.fields && body.fields.length > 0) {
             await createFieldsAndOptions(db, form.id, body.fields);
         }
 
-        // Fetch complete form
         const createdForm = await db.query.form.findFirst({
             where: { id: form.id },
             with: {

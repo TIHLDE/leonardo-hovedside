@@ -54,12 +54,6 @@ export const listStrikesByUserRoute = route().get(
             strikePermissions("view"),
         );
 
-        /**
-         * Same narrowing as the flat listing: a group-scoped grant sees the
-         * prikker from that group's arrangementer and nothing else. The totals
-         * below are summed over exactly the rows that survive this, so the
-         * number on a closed accordion always matches the rows inside it.
-         */
         const groupFilter = (strike: StrikeTable) =>
             scopes === "*"
                 ? undefined
@@ -89,8 +83,6 @@ export const listStrikesByUserRoute = route().get(
             .from(schema.eventStrike)
             .where(filters(schema.eventStrike));
 
-        // Medlemmene, ikke prikkene, er sidene her. Den som fikk en prikk sist
-        // står øverst, slik den flate lista også sorterte.
         const members = await db
             .select({
                 userId: schema.eventStrike.userId,
@@ -99,9 +91,6 @@ export const listStrikesByUserRoute = route().get(
             .from(schema.eventStrike)
             .where(filters(schema.eventStrike))
             .groupBy(schema.eventStrike.userId)
-            // Brukeren er med i sorteringen fordi to medlemmer kan ha fått
-            // sin siste prikk i samme sekund — uten et fast tiebreak kan et
-            // medlem dukke opp på to sider, eller falle mellom dem.
             .orderBy(
                 sql`max(${schema.eventStrike.createdAt}) desc, ${schema.eventStrike.userId} asc`,
             )
@@ -150,8 +139,6 @@ export const listStrikesByUserRoute = route().get(
                 const rows = strikesByUser.get(member.userId) ?? [];
                 const first = rows[0];
 
-                // Uten en rad har vi ingen bruker å vise. Kan bare skje om en
-                // prikk utløper mellom de to spørringene.
                 if (!first) return [];
 
                 return [

@@ -108,7 +108,6 @@ export function TimePicker({
     const computeInitialFocusTarget = (): HTMLInputElement | null => {
         const hText = currentHourText();
         const mText = currentMinuteText();
-        // HH already complete and MM still empty → continue in MM.
         if (hText.length === 2 && mText.length < 2) return minuteRef.current;
         if (lastFocusedRef.current === "minute") return minuteRef.current;
         return hourRef.current;
@@ -245,9 +244,6 @@ export function TimePicker({
     const focusHourFromBackground = (e: React.MouseEvent<HTMLDivElement>) => {
         const target = e.target as HTMLElement;
         if (target.tagName === "INPUT" || target.closest("button")) return;
-        // Let PopoverTrigger toggle; the layout effect will pick the right
-        // input based on lastFocusedRef + content state. No preventDefault —
-        // base-ui honors it and would skip the toggle.
     };
 
     return (

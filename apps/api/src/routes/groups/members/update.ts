@@ -38,9 +38,6 @@ export const updateMemberRoleRoute = route().patch(
         .notFound({ description: "Group, user, or membership not found" })
         .build(),
     requireAuth,
-    // Scoped like add/remove: a `groups:manage` grant for this group counts,
-    // and the sitting leader owns the handover of their own verv. What the
-    // leader may do through that ownership is narrowed in the handler.
     requireAccess({
         permission: "groups:manage",
         scope: (c) => `group:${c.req.param("groupSlug")}`,
@@ -53,8 +50,6 @@ export const updateMemberRoleRoute = route().patch(
         const userId = c.req.param("userId");
         const ctx = c.get("ctx");
         const { db } = ctx;
-        // requireAccess checks ownership first, so a leader who also holds
-        // "groups:manage" must not be narrowed to the leader-only rules.
         const asSittingLeader =
             c.get("isResourceOwner") === true &&
             !(await hasScopedPermission(
@@ -72,7 +67,6 @@ export const updateMemberRoleRoute = route().patch(
             }
         }
 
-        // Validate group exists
         const group = await db
             .select()
             .from(schema.group)
@@ -92,8 +86,6 @@ export const updateMemberRoleRoute = route().patch(
             });
         }
 
-        // Lederen gir vervet videre, men setter ikke folk ned — bortsett fra
-        // en medleder i interessegrupper, så lenge gruppa beholder en leder.
         if (asSittingLeader && body.role === "member") {
             if (!allowsMultipleLeaders(group.type)) {
                 throw new HTTPException(403, {
@@ -130,7 +122,6 @@ export const updateMemberRoleRoute = route().patch(
             });
         }
 
-        // Check if membership exists
         const membership = await db
             .select()
             .from(schema.groupMembership)
@@ -144,10 +135,6 @@ export const updateMemberRoleRoute = route().patch(
             .then((res) => res[0]);
 
         if (!membership) {
-            // Presidenten er ikke medlem av HS før hun blir valgt, så der kan
-            // ledervervet gis til hvem som helst — medlemskapet opprettes som
-            // en del av overføringen. Alle andre grupper velger lederen sin
-            // blant sine egne medlemmer.
             if (body.role !== "leader" || !allowsNonMemberLeader(group)) {
                 throw new HTTPException(404, {
                     message: `User "${userId}" is not a member of group "${groupSlug}"`,
@@ -167,16 +154,11 @@ export const updateMemberRoleRoute = route().patch(
                 });
             }
 
-            // Legger inn som leder direkte: helperen setter den sittende
-            // lederen ned, akkurat som updateGroupMemberRole gjør nedenfor.
             await addUserToGroup(ctx, userId, groupSlug, "leader");
 
             return c.json({ message: "Member role updated successfully" }, 200);
         }
 
-        // Goes through the helper rather than a bare UPDATE: it sets the
-        // sitting leader down (a group has one leader) and keeps De Eldstes
-        // Raad in sync.
         await updateGroupMemberRole(ctx, userId, groupSlug, body.role);
 
         return c.json(

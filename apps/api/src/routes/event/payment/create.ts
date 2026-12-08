@@ -48,7 +48,6 @@ export const createPaymentRoute = route().post(
         const body = c.req.valid("json");
         const { db } = c.get("ctx");
 
-        // Get event details
         const event = await db.query.event.findFirst({
             where: { id: eventId },
         });
@@ -63,7 +62,6 @@ export const createPaymentRoute = route().post(
             });
         }
 
-        // Check that user has a registration with "registered" status
         const registration = await db.query.eventRegistration.findFirst({
             where: { eventId, userId },
         });
@@ -80,31 +78,20 @@ export const createPaymentRoute = route().post(
             });
         }
 
-        // Check for existing payments
         const existingPayments = await db.query.eventPayment.findMany({
             where: { eventId, userId },
         });
 
-        // An unstarted obligation (created automatically on registration) is a
-        // pending payment without a provider reference. Reuse it instead of
-        // creating a duplicate — the countdown timer already tracks its id.
         let obligation = existingPayments.find(
             (p) => p.status === "pending" && !p.providerPaymentId,
         );
 
-        // Check if already paid
         if (existingPayments.some((p) => p.status === "paid")) {
             throw new HTTPException(409, {
                 message: "The user has already paid for the event",
             });
         }
 
-        // A pending payment that has already been handed to Vipps is usually a
-        // checkout the member walked away from — they pressed back in the
-        // browser instead of paying — and it must not become a dead end. Ask
-        // Vipps what actually happened to it: an unfinished checkout is
-        // cancelled so this press gets a fresh one, and only a checkout that is
-        // genuinely underway blocks a new attempt.
         const startedPayment = existingPayments.find(
             (p) => p.status === "pending" && p.providerPaymentId,
         );
@@ -116,15 +103,11 @@ export const createPaymentRoute = route().post(
             try {
                 details = await getPaymentDetails(reference);
             } catch {
-                // Without an answer from Vipps we cannot tell a paid checkout
-                // from an abandoned one, so we keep the safe old behaviour.
                 throw new HTTPException(409, {
                     message: "A pending payment already exists for this event",
                 });
             }
 
-            // Money has been reserved or drawn: the webhook settles this one,
-            // and a second checkout would charge the member twice.
             if (
                 details.state === "AUTHORIZED" ||
                 details.aggregate.capturedAmount.value > 0 ||
@@ -146,22 +129,15 @@ export const createPaymentRoute = route().post(
                 }
             }
 
-            // Nothing was paid, so the row is free to carry the new checkout —
-            // and reusing it keeps the payment deadline the member already
-            // sees counting down.
             obligation = startedPayment;
         }
 
-        // Remaining states are either aborted or refunded. In that case they can create a new payment
-
-        // Generate unique reference for Vipps
         const vippsReference = randomUUID();
 
         let checkoutUrl: string;
         let payment: InferSelectModel<DbSchema["eventPayment"]> | undefined;
 
         try {
-            // Initiate Vipps payment first
             checkoutUrl = await createPayment({
                 amount: event.priceMinor,
                 currency: "NOK",
@@ -172,16 +148,6 @@ export const createPaymentRoute = route().post(
             });
 
             if (obligation) {
-                // Attach the Vipps checkout to the existing obligation, but only
-                // if the row still carries the reference we read. Two presses at
-                // once would otherwise both hand out a URL, and money paid on the
-                // overwritten reference would have no payment to land on.
-                //
-                // On a restart, cancelling the old checkout makes Vipps send a
-                // webhook that can mark the row `failed` while the new checkout
-                // is being created. The new checkout is live, so the row goes
-                // back to `pending`. An unstarted obligation must still be
-                // `pending`: if its deadline passed meanwhile, the spot is gone.
                 [payment] = await db
                     .update(schema.eventPayment)
                     .set({
@@ -219,7 +185,6 @@ export const createPaymentRoute = route().post(
                     status: "pending",
                 };
 
-                // Create payment record after Vipps payment is created
                 [payment] = await db
                     .insert(schema.eventPayment)
                     .values(newPayment)
@@ -232,8 +197,6 @@ export const createPaymentRoute = route().post(
         }
 
         if (!payment) {
-            // Another request attached its checkout to the row first. The URL
-            // from this one never leaves, so its session simply expires at Vipps.
             throw new HTTPException(409, {
                 message: "A pending payment already exists for this event",
             });

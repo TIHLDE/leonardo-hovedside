@@ -7,9 +7,6 @@ import { route } from "~/lib/route";
 import { sendCustomEmailInputSchema, sendEmailResponseSchema } from "./schema";
 import { getBearerTokenFromHeader } from "~/lib/auth";
 
-/**
- * Middleware to validate API key from Bearer token
- */
 const requireEmailApiKey: MiddlewareHandler = async (c, next) => {
     const apiKey = env.EMAIL_API_KEY;
 
@@ -63,9 +60,6 @@ export const sendEmailRoute = route().post(
 
         const from = body.from ?? env.MAIL_FROM;
 
-        // The API key is shared with tools outside this codebase, so a free
-        // choice of sender would let any holder of it write as any TIHLDE
-        // address. Only what the deployment has listed goes out.
         if (!env.MAIL_ALLOWED_FROM_LIST.includes(from.toLowerCase())) {
             throw new HTTPException(403, {
                 message: `Sender ${from} is not allowed. Allowed: ${env.MAIL_ALLOWED_FROM_LIST.join(", ")}`,
@@ -73,7 +67,6 @@ export const sendEmailRoute = route().post(
         }
 
         try {
-            // Normalize 'to' field to always be an array
             const recipients = Array.isArray(body.to) ? body.to : [body.to];
 
             await Promise.all(

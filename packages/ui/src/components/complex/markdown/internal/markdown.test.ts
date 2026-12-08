@@ -13,9 +13,6 @@ import { parseMarkdown, stringifyMdast } from "./pipeline";
 import { tiptapToMdast } from "./pm-to-mdast";
 import { buildRemarkDirectivePlugin } from "./remark-directive-hast";
 
-// Inline fixtures: a container directive (callout) and a leaf directive (youtube).
-// We don't render Edit/Render in tests — only the round-trip through mdast and
-// TipTap JSON — so the React components can be no-ops.
 const noopRender = () => null;
 
 const calloutFixture = defineDirective({
@@ -173,11 +170,8 @@ describe("markdown round-trip", () => {
         const input = "::youtube{id=dQw4w9WgXcQ}";
         const result = roundTrip(input);
         expect(result).toContain("::youtube");
-        // remark-stringify emits `id` using the shorthand `#value` form,
-        // which round-trips to the same mdast as `id="value"`.
         expect(result).toMatch(/(?:id="?dQw4w9WgXcQ"?|#dQw4w9WgXcQ)/);
 
-        // Re-parse the output and confirm the id attribute lands intact.
         const reparsed = parseMarkdown(result);
         const directive = reparsed.children[0];
         expect(directive).toBeDefined();
@@ -189,8 +183,6 @@ describe("markdown round-trip", () => {
     });
 
     test("unknown directive in registry: minimal registry drops it gracefully", () => {
-        // With minimalRegistry, callout isn't registered. Round-trip drops the
-        // directive but does not throw or crash.
         const input = ":::callout{type=info}\nBody.\n:::\n\nAfter.";
         expect(() => roundTrip(input, minimalRegistry)).not.toThrow();
     });
@@ -214,8 +206,6 @@ describe("buildRemarkDirectivePlugin", () => {
     }
 
     test("accidental inline directive (time of day) is restored as text", () => {
-        // "kl 16:15" parses ":15" as a text directive; the plugin must put
-        // the literal text back instead of leaving an unrenderable node.
         const tree = runPlugin("Møtet holdes kl 16:15 hver onsdag.");
         const paragraph = tree.children[0];
         expect(paragraph?.type).toBe("paragraph");
@@ -301,8 +291,6 @@ describe("tomme avsnitt", () => {
         const saved = stringifyMdast(tiptapToMdast(doc, minimalRegistry));
         expect(saved).toBe(`første\n\n${NBSP}\n\nandre\n`);
 
-        // Og tilbake igjen: editoren viser den tomme linja på nytt, og en ny
-        // lagring gir nøyaktig samme tekst.
         const reloaded = mdastToTiptap(parseMarkdown(saved), minimalRegistry);
         expect(reloaded.content).toHaveLength(3);
         expect(reloaded.content?.[1]).toEqual({ type: "paragraph" });
@@ -339,8 +327,6 @@ describe("enkelt linjeskift", () => {
             "text",
         ]);
 
-        // Lagret markdown normaliseres til CommonMark sitt harde linjeskift.
-        // Det parses tilbake til det samme treet, så innholdet er stabilt.
         const saved = stringifyMdast(tiptapToMdast(doc, minimalRegistry));
         expect(saved).toBe("linje en\\\nlinje to\n");
         expect(mdastToTiptap(parseMarkdown(saved), minimalRegistry)).toEqual(
@@ -367,7 +353,6 @@ describe("overskrifter", () => {
             "paragraph",
             "paragraph",
         ]);
-        // Bare mellomrommet mellom de to avsnittene står igjen.
         const spacer = tree.children[2];
         if (spacer?.type !== "paragraph") throw new Error("no paragraph");
         expect(spacer.children).toHaveLength(0);
@@ -390,8 +375,6 @@ describe("usynlige tegn i kantene", () => {
     });
 
     test("mellomrom inne i avsnittet står urørt", () => {
-        // Slik gammelt Lepton-innhold skriver fet skrift som starter med et
-        // mellomrom: `&#x20;` er et mellomrom CommonMark godtar der.
         const tree = parseMarkdown(
             "som vil si a&#x74;**&#x20;man må betale!**\n",
         );
@@ -526,7 +509,6 @@ describe("rå HTML", () => {
         }
         expect(typer).not.toContain("image");
         expect(typer).not.toContain("html");
-        // Teksten mellom taggene står igjen.
         expect(JSON.stringify(tree)).toContain("understreket");
         expect(JSON.stringify(tree)).not.toContain("alert(1)");
     });

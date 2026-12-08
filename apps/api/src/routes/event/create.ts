@@ -33,8 +33,6 @@ export const createRoute = route().post(
         })
         .build(),
     requireAuth,
-    // Coarse gate only: the scope lives in the body, which is not parsed yet,
-    // so the group-level check happens in the handler below.
     requireAccess({ permission: "events:create", anyGroupScope: true }),
     validator("json", createEventSchema),
     async (c) => {
@@ -57,7 +55,6 @@ export const createRoute = route().post(
                 });
             }
 
-            // Check that category exists
             const category = await tx
                 .select()
                 .from(schema.eventCategory)
@@ -69,7 +66,6 @@ export const createRoute = route().post(
                 });
             }
 
-            // Check that organizer group exists
             const group = await tx
                 .select()
                 .from(schema.group)
@@ -86,13 +82,8 @@ export const createRoute = route().post(
                 });
             }
 
-            // The real permission check: events:create for THIS group. Runs
-            // after the group lookup so an unknown slug still answers 400
-            // rather than a misleading 403.
             if (
                 !(await canActOnEventsForGroup(
-                    // Must read through `tx`: the pool connection is held by
-                    // this transaction, so querying past it would deadlock.
                     { ...c.get("ctx"), db: tx },
                     userId,
                     body.organizerGroupSlug,
@@ -104,15 +95,12 @@ export const createRoute = route().post(
                 });
             }
 
-            // Needs the organizer, so it runs after the lookup above: an
-            // interest group may only be prioritized on its own events.
             await validatePriorityPools(
                 tx,
                 body.priorityPools,
                 body.organizerGroupSlug,
             );
 
-            // Check that contact person exists
             if (body.contactPersonUserId) {
                 const contactPerson = await tx
                     .select()
@@ -126,7 +114,6 @@ export const createRoute = route().post(
                 }
             }
 
-            // Resolve the institute the event is reserved for, if any
             let restrictedToInstituteId: number | null = null;
             if (body.restrictedToInstituteSlug) {
                 const institute = await tx
@@ -212,8 +199,6 @@ export const createRoute = route().post(
                 );
             }
 
-            // Navngitte enkeltpersoner. Duplikater og ukjente id-er tas av
-            // `resolvePriorityUserIds`, som kontaktpersonen over.
             const priorityUserIds = await resolvePriorityUserIds(
                 body.priorityUserIds ?? [],
                 tx,
@@ -234,7 +219,6 @@ export const createRoute = route().post(
             });
         }
 
-        // Etter lagringen: se promoteAssetUrls for hvorfor rekkefølgen teller.
         await promoteAssetUrls(bucket, [body.imageUrl]);
 
         return c.json({ eventId: createdEventId }, 201);

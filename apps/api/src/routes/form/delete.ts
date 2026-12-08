@@ -36,7 +36,6 @@ export const deleteRoute = route().delete(
             });
         }
 
-        // Check if form exists
         const form = await db.query.form.findFirst({
             where: { id: formId },
         });
@@ -47,7 +46,6 @@ export const deleteRoute = route().delete(
             });
         }
 
-        // Check permissions
         const canManage = await canManageForm({ db, ...ctx }, formId, user.id);
 
         if (!canManage) {
@@ -56,7 +54,6 @@ export const deleteRoute = route().delete(
             });
         }
 
-        // Delete form (cascades to fields, options, submissions, answers)
         await db.delete(schema.form).where(eq(schema.form.id, formId));
 
         return c.json({

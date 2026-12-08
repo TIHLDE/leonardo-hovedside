@@ -13,7 +13,6 @@ import {
     voteFeedbackSchema,
 } from "./schema";
 
-/** The tally the frontend redraws the buttons from, after a vote changed. */
 async function voteCounts(
     db: AppContext["db"],
     feedbackId: string,
@@ -71,11 +70,6 @@ export const voteRoute = route().put(
             throw new HTTPException(404, { message: "Feedback not found" });
         }
 
-        /**
-         * Upsert rather than delete-then-insert: the primary key is
-         * (feedback, user), so switching from thumbs up to thumbs down is one
-         * statement and two users voting at once cannot collide.
-         */
         await db
             .insert(schema.feedbackVote)
             .values({ feedbackId: id, userId, value })
@@ -124,8 +118,6 @@ export const deleteVoteRoute = route().delete(
             throw new HTTPException(404, { message: "Feedback not found" });
         }
 
-        // No 404 when there is no vote: the end state the caller asked for —
-        // "my vote is gone" — is the state either way.
         await db
             .delete(schema.feedbackVote)
             .where(

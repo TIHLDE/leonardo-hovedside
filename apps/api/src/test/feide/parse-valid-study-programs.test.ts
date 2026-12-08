@@ -366,14 +366,6 @@ describe("feide parse valid study programs", () => {
     });
 });
 
-/**
- * A cohort membership is only valid for a bounded period, so an upper-year
- * student's `fc:fs:kull` group has lapsed and — before `showAll=true` — was not
- * returned at all. That is why no member in production ever got a study
- * programme: the parser only read cohorts. It now reads the programme group
- * too, and takes "currently enrolled" from `membership.active` rather than from
- * a group merely being present.
- */
 describe("parseValidStudyPrograms — programme and cohort groups", () => {
     const member = (active: boolean) => ({
         basic: "member",
@@ -503,17 +495,6 @@ describe("parseValidStudyPrograms — programme and cohort groups", () => {
         );
     });
 
-    /**
-     * The exact non-course groups Feide returned for a real Digital
-     * forretningsutvikling login (2026-08-01 20:50:57 in production), kept
-     * verbatim as a fixture.
-     *
-     * It is the case the whole cohort assumption exists for: an active
-     * ITBAITBEDR membership, no `fc:fs:kull` anywhere in the response, and two
-     * lapsed programmes from an unrelated bachelor. Three of the four such
-     * logins in a month came from members who transferred in from another
-     * degree, so the shape is normal for this programme rather than exotic.
-     */
     test("gives ITBAITBEDR no year, and ignores the lapsed programmes", () => {
         const programs = parseValidStudyPrograms([
             {
@@ -539,20 +520,9 @@ describe("parseValidStudyPrograms — programme and cohort groups", () => {
         assert.lengthOf(programs, 1);
         assert.equal(programs[0]?.code, "ITBAITBEDR");
         assert.isTrue(programs[0]?.active);
-        // The gap the assumption fills: Feide knows the programme, not the year.
         assert.isNull(programs[0]?.startYear);
     });
 
-    /**
-     * The other real shape: a member who transferred from Bygg into Digital
-     * forretningsutvikling (2026-08-01 18:55:36). Feide *did* send a cohort —
-     * but for BIBYGG, the programme they left.
-     *
-     * BIBYGG is not a TIHLDE code, so it is dropped and the year with it. Were
-     * the old programme BIDATA instead, the cohort would attach to that entry
-     * and not to ITBAITBEDR, which is why the assumption is decided per
-     * programme rather than per member.
-     */
     test("does not borrow a cohort from a programme the member left", () => {
         const programs = parseValidStudyPrograms([
             {
@@ -581,15 +551,6 @@ describe("parseValidStudyPrograms — programme and cohort groups", () => {
     });
 });
 
-/**
- * Diagnostikken som skal svare på hvorfor 18 medlemmer i prod har et Feide-år
- * som er tidligere enn kullgruppa de valgte da de meldte seg inn.
- *
- * `parseValidStudyPrograms` beholder det første kullet den ser, og
- * `showAll=true` tar med utløpte medlemskap. Er det flere kull i svaret, er
- * valget avhengig av rekkefølgen Feide tilfeldigvis svarer i — og da må vi
- * vite at det skjer før vi kan rette parseren.
- */
 describe("cohortGroupsByProgramme", () => {
     const cohort = (code: string, term: string, active: boolean) => ({
         id: `fc:fs:fs:kull:ntnu.no:${code}:${term}`,
@@ -624,7 +585,6 @@ describe("cohortGroupsByProgramme", () => {
             },
         ]);
 
-        // Kullet Feide kaller aktivt vinner, ikke det parseren så først.
         assert.deepEqual(
             parseValidStudyPrograms(groups).find((p) => p.code === "BDIGSEC")
                 ?.startYear,

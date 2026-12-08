@@ -3,9 +3,6 @@ import { describe, expect } from "vitest";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Seed an event with one registered user, one waitlisted and one cancelled.
- */
 async function seedRegistrations(ctx: IntegrationTestContext) {
     await ctx.utils.setupEventCategories();
     const event = await ctx.utils.createTestEvent({
@@ -33,8 +30,6 @@ async function seedRegistrations(ctx: IntegrationTestContext) {
 
 describe("Event registration listing", () => {
     integrationTest(
-        // Regression guard: who attends must not be enumerable from the open
-        // internet. The count itself stays public, on the event.
         "refuses anonymous callers, but the event still carries the count",
         async ({ ctx }) => {
             const { event } = await seedRegistrations(ctx);
@@ -51,7 +46,6 @@ describe("Event registration listing", () => {
                 param: { eventId: event.id },
             });
             expect(eventRes.status).toBe(200);
-            // The 404 branch returns a bare string, so narrow before reading.
             const body = await eventRes.json();
             expect(typeof body).not.toBe("string");
             expect(
@@ -109,7 +103,6 @@ describe("Event registration listing", () => {
 
             expect(res.status).toBe(200);
             const body = await res.json();
-            // Default is unchanged: waitlisted/cancelled are still excluded.
             expect(body.totalCount).toBe(1);
 
             const [user] = body.registeredUsers;
@@ -149,9 +142,6 @@ describe("Event registration listing", () => {
     );
 
     integrationTest(
-        // The «Påmeldte»-fanen teller kull og studie fra disse to feltene, og
-        // en master skal telles på sitt eget kull — ikke på kullgruppa, som
-        // for de fleste bærer året bacheloren startet.
         "serves the member's current programme and cohort to admins",
         async ({ ctx }) => {
             const { event, registered } = await seedRegistrations(ctx);
@@ -242,8 +232,6 @@ describe("Event registration listing", () => {
     );
 
     integrationTest(
-        // Studie og kull sier like mye om et medlem som e-posten gjør, og
-        // hører til samme lås.
         "keeps programme and cohort out of the ordinary member's view",
         async ({ ctx }) => {
             const { event } = await seedRegistrations(ctx);
@@ -335,15 +323,11 @@ describe("Event registration listing", () => {
     );
 
     integrationTest(
-        // Regression guard: pages are 0-based, so the last page must report
-        // no next page. It used to point at one page past the end, and the
-        // client had to fetch an empty list to discover it was done.
         "reports no next page on the last page",
         async ({ ctx }) => {
             await ctx.utils.setupEventCategories();
             const event = await ctx.utils.createTestEvent();
 
-            // 3 registrations over pages of 2: pages 0 and 1, nothing after.
             for (let i = 0; i < 3; i++) {
                 const user = await ctx.utils.createTestUser();
                 await ctx.db.insert(schema.eventRegistration).values({

@@ -37,8 +37,6 @@ export const createStrikeRoute = route().post(
         })
         .build(),
     requireAuth,
-    // Coarse gate: the event — and with it the scope — is named in the body,
-    // so the group-level check happens in the handler once it is resolved.
     requireAccess({
         permission: strikePermissions("create"),
         anyGroupScope: true,

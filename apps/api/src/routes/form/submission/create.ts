@@ -45,7 +45,6 @@ export const createSubmissionRoute = route().post(
             });
         }
 
-        // Check if form exists
         const form = await db.query.form.findFirst({
             where: { id: formId },
         });
@@ -56,7 +55,6 @@ export const createSubmissionRoute = route().post(
             });
         }
 
-        // Check if it's linked to event or group
         const eventForm = await db.query.formEventForm.findFirst({
             where: { formId },
         });
@@ -65,7 +63,6 @@ export const createSubmissionRoute = route().post(
             where: { formId },
         });
 
-        // Validate and create submission
         const submissionId = await validateAndCreateSubmission(
             db,
             formId,
@@ -77,7 +74,6 @@ export const createSubmissionRoute = route().post(
             },
         );
 
-        // Send email notification for group forms
         if (groupForm?.emailReceiverOnSubmit) {
             const submitter = await db.query.user.findFirst({
                 where: { id: user.id },

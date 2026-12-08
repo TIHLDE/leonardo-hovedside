@@ -40,7 +40,6 @@ describe("event list organizer filter", () => {
             expect(ids).toContain(ownEvent.id);
             expect(ids).not.toContain(otherEvent.id);
             expect(ids).not.toContain(unorganizedEvent.id);
-            // totalCount drives the pagination, so it has to be filtered too.
             expect(body.totalCount).toBe(1);
         },
         500_000,

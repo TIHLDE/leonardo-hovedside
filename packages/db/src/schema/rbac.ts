@@ -42,15 +42,6 @@ export const userRole = pgTable(
     ],
 );
 
-/**
- * Direct user permissions - for granting individual permissions without creating roles.
- * Supports optional scoping to specific resources (e.g., "group:fotball", "event:123").
- *
- * Examples:
- * - { userId: "123", permission: "events:create", scope: "*" } → Can create any event (global)
- * - { userId: "123", permission: "events:update", scope: "group:fotball" } → Can only update events for football group
- * - { userId: "456", permission: "fines:manage", scope: "group:index" } → Can manage fines for Index group
- */
 export const userPermission = pgTable(
     "user_permission",
     {
@@ -60,22 +51,13 @@ export const userPermission = pgTable(
                 onDelete: "cascade",
             }),
         permission: varchar("permission", { length: 64 }).notNull(),
-        /**
-         * Scope for the permission. "*" means global (no restriction).
-         * Format: "resource_type:resource_id"
-         * Examples: "group:fotball", "event:123abc", "*" (global)
-         */
         scope: varchar("scope", { length: 128 }).notNull().default("*"),
-        /**
-         * User who granted this permission (for audit trail)
-         */
         grantedBy: text("granted_by").references(() => user.id, {
             onDelete: "set null",
         }),
         ...timestamps,
     },
     (t) => [
-        // Composite primary key: userId + permission + scope ("*" means global)
         primaryKey({
             columns: [t.userId, t.permission, t.scope],
         }),

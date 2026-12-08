@@ -3,11 +3,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Membership of `study` and `studyyear` groups is rebuilt from Feide on every
- * login, so the write routes refuse to touch it rather than let a hand edit
- * and NTNU's answer drift apart.
- */
 describe("derived group membership", () => {
     const derivedTypes = ["study", "studyyear", "STUDY", "STUDYYEAR"];
 
@@ -77,7 +72,6 @@ describe("derived group membership", () => {
 
             expect(response.status).toBe(400);
 
-            // The membership must survive the refused call.
             const stored = await ctx.db.query.groupMembership.findFirst({
                 where: { userId: user.id, groupSlug: group.slug },
             });

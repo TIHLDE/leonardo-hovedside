@@ -9,8 +9,6 @@ import {
 
 const PICTURE = Buffer.from("bevis-for-boten");
 
-// Bildene slettes etter at svaret er sendt. vi.waitFor gir opp etter ett
-// sekund som standard, og det holder ikke på en travel CI-maskin.
 const CLEANUP_TIMEOUT = { timeout: 10_000 };
 
 async function setupFine(
@@ -200,7 +198,6 @@ describe("fine images", () => {
                 { userId: target.user.id, groupSlug: group.slug },
             ]);
 
-            // Lastet opp som offentlig, slik alle andre bilder i Photon er.
             const key = "uploads/2026/09/claimed-evidence.webp";
             await ctx.bucket.upload(key, PICTURE, {
                 originalFilename: "evidence.webp",
@@ -273,12 +270,6 @@ describe("deleting a fine releases its picture", () => {
                 slug: "fine-image-release-external",
             });
 
-            /**
-             * A fine can store an external address verbatim. The asset row
-             * below is a tripwire: it is keyed by that very string, so it only
-             * disappears if the release path gave up on reading the URL and
-             * passed it on as a key of ours.
-             */
             const external = "https://images.example.org/media/evidence.jpg";
             await ctx.bucket.upload(external, PICTURE, {
                 originalFilename: "evidence.jpg",
@@ -449,7 +440,6 @@ describe("archiving a group deletes its fines", () => {
                 }),
             ).toEqual([]);
 
-            // Bildene slettes etter at svaret er sendt.
             await vi.waitFor(async () => {
                 expect(await ctx.bucket.exists(key)).toBe(false);
                 expect(await ctx.bucket.getObject(variantKey)).toBeNull();
@@ -466,7 +456,6 @@ describe("archiving a group deletes its fines", () => {
             expect(otherFine).toBeDefined();
             expect(await ctx.bucket.exists(other.key)).toBe(true);
 
-            // Gjenoppretting gir ikke botene tilbake.
             const admin = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(admin, ["groups:manage"]);
             const adminClient = await ctx.utils.clientForUser(admin);
@@ -507,7 +496,6 @@ describe("deleting a group releases its fines' pictures", () => {
             });
             expect(response.status).toBe(204);
 
-            // Bildene slettes etter at svaret er sendt.
             await vi.waitFor(async () => {
                 expect(await ctx.bucket.exists(key)).toBe(false);
                 expect(await ctx.bucket.getObject(variantKey)).toBeNull();

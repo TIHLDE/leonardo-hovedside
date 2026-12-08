@@ -60,17 +60,12 @@ parameter is ignored for non-image assets (PDF, GIF).`,
             width = parsed;
         }
 
-        // Check if asset exists in database
         const asset = await bucket.getAsset(key);
 
         if (!asset) {
             throw HTTPAppException.NotFound("Asset");
         }
 
-        // Galleribilder og profilbilder er lesbare for enhver innlogget
-        // bruker; resten av de private hører til en rute som autoriserer den
-        // enkelte kalleren. 404 framfor 403, så ruta ikke bekrefter hvilke
-        // nøkler som finnes.
         const needsSession = asset.visibility === "private";
         if (needsSession) {
             const signedIn = c.get("user") !== undefined;
@@ -79,9 +74,6 @@ parameter is ignored for non-image assets (PDF, GIF).`,
             }
         }
 
-        // Serve a cached variant when one was asked for and the asset is an
-        // image we can re-encode. GIF is excluded upstream so animation
-        // survives, and PDFs obviously have no width.
         const variantWidth = isOptimizableImage(asset.contentType ?? undefined)
             ? width
             : undefined;
@@ -100,10 +92,6 @@ parameter is ignored for non-image assets (PDF, GIF).`,
                     );
 
                     if (variant) {
-                        // Persisted so only the first request for a given
-                        // width pays the re-encode. A failure to cache is not
-                        // worth failing the response over — the next request
-                        // simply regenerates.
                         await bucket
                             .putObject(variantKey, variant, "image/webp")
                             .catch((error: unknown) => {
@@ -113,8 +101,6 @@ parameter is ignored for non-image assets (PDF, GIF).`,
                                 );
                             });
                     } else {
-                        // sharp unavailable or undecodable input: the original
-                        // is still a correct answer, just a heavier one.
                         return imageResponse(
                             original,
                             asset.contentType || "application/octet-stream",
@@ -146,14 +132,6 @@ parameter is ignored for non-image assets (PDF, GIF).`,
     },
 );
 
-/**
- * Asset keys are content-addressed by a UUID and their bytes never change, so
- * every response here — original or variant — is safe to cache forever.
- *
- * `private` for det som krever innlogging: uten det kan nginx eller en CDN
- * servere galleribildet videre til noen som ikke er logget inn, og gaten er
- * omgått.
- */
 function imageResponse(
     body: Buffer,
     contentType: string,

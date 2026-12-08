@@ -38,7 +38,6 @@ export const listMembersRoute = route().get(
         const { db } = ctx;
         const groupSlug = c.req.param("groupSlug");
 
-        // Validate group exists
         const group = await db
             .select()
             .from(schema.group)
@@ -54,7 +53,6 @@ export const listMembersRoute = route().get(
 
         await assertGroupVisible(ctx, group, c.get("user")?.id);
 
-        // Get members with their public user info (name/image for display)
         const members = await db.query.groupMembership.findMany({
             where: { groupSlug },
             with: {
@@ -69,12 +67,6 @@ export const listMembersRoute = route().get(
             },
         });
 
-        /**
-         * Study programme and cohort come from the group projection rather
-         * than `studyProgramMembership`; see `deriveStudyFromGroups` for why.
-         * Fetched for the whole page in one query, then grouped per member so
-         * the derivation itself stays the shared one.
-         */
         const userIds = members.map((m) => m.userId);
         const groupsByUser = await loadStudyGroupRows(c.get("ctx"), userIds);
 
@@ -94,11 +86,6 @@ export const listMembersRoute = route().get(
                         studyByUser.get(member.userId)?.studyProgram ?? null,
                     studyStartYear:
                         studyByUser.get(member.userId)?.studyStartYear ?? null,
-                    /**
-                     * Klassetrinnet regnes her, ikke i nettleseren: masterens
-                     * første år er 4. klasse, og om `studyStartYear` hører til
-                     * masteren eller bacheloren foran den står ikke i tallet.
-                     */
                     ...(standingByUser.get(member.userId) ?? {
                         classYear: null,
                         isAlumni: false,

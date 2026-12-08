@@ -6,8 +6,6 @@ import * as vipps from "~/lib/vipps";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-// The refund path talks to Vipps; stub the whole module. Every export the app
-// imports must be present here — this factory *replaces* the module.
 vi.mock("~/lib/vipps", () => ({
     refundPayment: vi.fn().mockResolvedValue(undefined),
     capturePayment: vi.fn().mockResolvedValue(undefined),
@@ -17,13 +15,11 @@ vi.mock("~/lib/vipps", () => ({
     verifyVippsWebhookRequest: vi.fn(),
 }));
 
-// Real notifications, so a single test can make one fail.
 vi.mock("~/lib/notification", async (importOriginal) => {
     const actual = await importOriginal<typeof import("~/lib/notification")>();
     return { ...actual, sendNotification: vi.fn(actual.sendNotification) };
 });
 
-/** Make the provider report a fully captured, unrefunded payment. */
 function mockCaptured(amount: number, refunded = 0) {
     vi.mocked(vipps.getPaymentDetails).mockResolvedValue({
         aggregate: {
@@ -123,8 +119,6 @@ describe("Event payment administration", () => {
         );
 
         integrationTest(
-            // Regression guard: hasPermission is an exact match with no
-            // hierarchy, so events:manage must be listed explicitly.
             "allows a caller holding only events:manage",
             async ({ ctx }) => {
                 await ctx.utils.setupEventCategories();
@@ -180,7 +174,6 @@ describe("Event payment administration", () => {
                 const body = await res.json();
                 expect(body.totalCount).toBe(1);
                 expect(body.payments[0]?.userId).toBe(b.id);
-                // The summary always covers the whole event, not the filter.
                 expect(body.summary.paidCount).toBe(1);
                 expect(body.summary.pendingCount).toBe(1);
             },
@@ -257,8 +250,6 @@ describe("Event payment administration", () => {
         integrationTest(
             "stays refunded when the notice to the member fails",
             async ({ ctx }) => {
-                // The money has already left, so a failed notice must not put
-                // the row back to `paid` and erase the record of the refund.
                 const { event, payment } = await seedPaidPayment(ctx);
                 mockCaptured(7500);
                 vi.mocked(sendNotification).mockRejectedValueOnce(
@@ -522,7 +513,6 @@ describe("Event payment administration", () => {
             "refuses to refund an uncaptured payment",
             async ({ ctx }) => {
                 const { event, payment } = await seedPaidPayment(ctx);
-                // Authorized but never captured — nothing to refund.
                 vi.mocked(vipps.getPaymentDetails).mockResolvedValue({
                     aggregate: {
                         authorizedAmount: { currency: "NOK", value: 7500 },

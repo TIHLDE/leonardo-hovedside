@@ -4,16 +4,6 @@ import type { IntegrationTestContext } from "~/test/config/integration";
 
 const HOUR = 60 * 60 * 1000;
 
-/**
- * The registration window belongs to the server.
- *
- * Until this was enforced here, `registrationStart` was a frontend rule: the
- * button unlocked at the right second, and a request that arrived earlier was
- * accepted anyway. Nine members were registered to the immatrikuleringsball
- * before it opened on 2026-08-21, the earliest by 16 seconds. The event did not
- * fill up that day, so it cost nobody a spot — on one that does, those are the
- * first spots.
- */
 async function memberWhoMayRegister(ctx: IntegrationTestContext) {
     const user = await ctx.utils.createTestUser();
     await ctx.utils.giveUserPermissions(user, ["events:registrations:create"]);

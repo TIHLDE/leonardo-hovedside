@@ -7,17 +7,7 @@ import {
     integrationTest,
 } from "~/test/config/integration";
 
-/**
- * Self-registration on the website, and the approval that turns it into a
- * membership.
- *
- * Anyone may sign up with a private address now. What that buys them on its own
- * is an account and nothing else: no member role, no members-only pages, no
- * event registration. An admin approving them is what changes that, and these
- * tests are mostly about the "and nothing else" half holding.
- */
 describe("self-registration and approval", () => {
-    /** Sign up over plain HTTP, the way the website does. */
     async function signUp(
         ctx: IntegrationTestContext,
         body: {
@@ -80,8 +70,6 @@ describe("self-registration and approval", () => {
             expect(res.status).toBe(200);
 
             const row = await userByEmail(ctx, "kari.nordmann@gmail.com");
-            // The username is the local part, dot and all — narrowing it to
-            // "karinordmann" would produce exactly the shape NTNU hands out.
             expect(row?.username).toBe("kari.nordmann");
             expect(row?.approvalStatus).toBe("pending");
         },
@@ -150,8 +138,6 @@ describe("self-registration and approval", () => {
                 name: "Ola Nordmann",
                 email: "olanor@stud.ntnu.no",
                 password: "hemmeligpassord",
-                // A student must not be able to claim someone else's NTNU
-                // username by typing it here.
                 username: "someoneelse",
             });
 
@@ -172,15 +158,9 @@ describe("self-registration and approval", () => {
 
             const client = await ctx.utils.clientForUser(pending);
 
-            // Their own settings stay reachable — they have to be able to
-            // finish setting the account up while they wait. (404 here means
-            // "no settings row yet", which is a different question; what
-            // matters is that the approval guard did not turn them away.)
             const res = await client.api.user.me.settings.$get();
             expect(res.status).not.toBe(403);
 
-            // Their own profile too: det er den eneste siden i Kvark der man
-            // finner «Logg ut», så en 403 der låser dem inne i kontoen.
             const own = await client.api.user[":id"].$get({
                 param: { id: pending.id },
             });
@@ -224,8 +204,6 @@ describe("self-registration and approval", () => {
     integrationTest(
         "approving grants the member role and closes the queue entry",
         async ({ ctx }) => {
-            // The role approval hands out. Seeded for real in `seedRbac`, but
-            // an integration database starts empty.
             await createTestingRole(ctx, {
                 name: "member",
                 permissions: ["events:registrations:create"],
@@ -258,7 +236,6 @@ describe("self-registration and approval", () => {
             expect(row?.approvedBy).toBe(admin.id);
             expect(await getUserRoles(ctx, pending.id)).toContain("member");
 
-            // Approving twice is a mistake worth naming, not a silent no-op.
             const again = await client.api.user[":id"].approve.$post({
                 param: { id: pending.id },
                 json: {},

@@ -7,12 +7,6 @@ import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-/**
- * Å gi fra seg en bekreftet plass frigjør den, og da skal den øverste på
- * ventelista rykke opp. Før gjorde ingenting det: resolveren ser bare på
- * `pending`-rader, og en ventelistet er `waitlisted` — så plassen ble stående
- * tom til noen nye meldte seg på.
- */
 async function statusFor(
     ctx: IntegrationTestContext,
     eventId: string,
@@ -46,7 +40,6 @@ describe("waitlist promotion when a spot is freed", () => {
                 await ctx.utils.acceptEventRules(user.id);
             }
 
-            // Holder tar den ene plassen, waiting havner på venteliste.
             await ctx.utils.createPendingRegistration(event.id, holder.id);
             await resolveRegistrationsForEvent(event.id, ctx);
             await delay(10);
@@ -108,8 +101,6 @@ describe("waitlist promotion when a spot is freed", () => {
                 "waitlisted",
             );
 
-            // `first` forlater ventelista. Plassen til `holder` er urørt, så
-            // `second` skal fortsatt stå på venteliste.
             const client = await ctx.utils.clientForUser(first);
             await client.api.event[":eventId"].registration.$delete({
                 param: { eventId: event.id },
@@ -166,13 +157,6 @@ describe("waitlist promotion when a spot is freed", () => {
     );
 });
 
-/**
- * Å heve kapasiteten frigjør plasser, og en frigjort plass tilhører ventelista
- * — samme regel som når noen melder seg av. Før gjorde ingenting det: den nye
- * plassen ble stående tom til noen helt nye meldte seg på og gikk forbi folk
- * som hadde stått og ventet i dagevis. Slik gikk det på Immatrikuleringsball
- * 2026 i august 2026.
- */
 describe("waitlist promotion when the capacity is raised", () => {
     integrationTest(
         "raising the capacity hands the new spots to the waitlist, in order",
@@ -201,7 +185,6 @@ describe("waitlist promotion when the capacity is raised", () => {
                 await ctx.utils.acceptEventRules(user.id);
                 await ctx.utils.createPendingRegistration(event.id, user.id);
                 await resolveRegistrationsForEvent(event.id, ctx);
-                // Ventelisterekkefølgen avgjøres av påmeldingstidspunktet.
                 await delay(10);
             }
 
@@ -217,8 +200,6 @@ describe("waitlist promotion when the capacity is raised", () => {
             });
             expect(response.status).toBe(200);
 
-            // De to øverste rykker opp — én per frigjort plass — og den
-            // tredje blir stående, nå som nummer én.
             expect((await statusFor(ctx, event.id, holder.id)).status).toBe(
                 "registered",
             );
@@ -310,9 +291,6 @@ describe("waitlist promotion when the capacity is raised", () => {
                 await delay(10);
             }
 
-            // Skjemaet krever at kapasiteten nullstilles sammen med
-            // påmeldingen, og det ser ut som et hevet tak. Det er det ikke:
-            // ingen plasser å dele ut, og ingen som kan bruke dem.
             const response = await organizerClient.api.event[":id"].$put({
                 param: { id: event.id },
                 json: {
@@ -359,8 +337,6 @@ describe("waitlist promotion when the capacity is raised", () => {
                 await delay(10);
             }
 
-            // Både en urelatert endring og en senket kapasitet skal la
-            // ventelista stå.
             for (const json of [{ title: "Nytt navn" }, { capacity: 1 }]) {
                 const response = await organizerClient.api.event[":id"].$put({
                     param: { id: event.id },
@@ -378,11 +354,6 @@ describe("waitlist promotion when the capacity is raised", () => {
     );
 });
 
-/**
- * Innsjekkede (`attended`) og uteblitte (`no_show`) har fortsatt plassen sin.
- * Før telte bare `registered`, så hver innsjekking så ut som en ledig plass, og
- * en avmelding under arrangementet ga bort flere plasser enn det fantes.
- */
 describe("waitlist promotion counts checked-in members", () => {
     async function seedCheckedInWithWaitlist(
         ctx: IntegrationTestContext,

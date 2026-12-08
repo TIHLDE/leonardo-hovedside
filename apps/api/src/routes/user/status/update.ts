@@ -11,18 +11,6 @@ import {
     updateUserStatusResponseSchema,
 } from "../schema";
 
-/**
- * Deactivate or reactivate a member.
- *
- * Written onto Better Auth's own `banned` column rather than a column of our
- * own: that flag is already checked at sign-in, so a deactivated account is
- * shut out by the auth layer instead of by a rule every route would have to
- * remember. Existing sessions are deleted in the same transaction — without
- * that, deactivation would not take hold until the current session expired.
- *
- * Deliberately not a delete. Registrations, fines and group history all point
- * at the user, and removing the row would take the record with it.
- */
 export const updateUserStatusRoute = route().patch(
     "/:id/status",
     describeRoute({
@@ -50,8 +38,6 @@ export const updateUserStatusRoute = route().patch(
         const userId = c.req.param("id");
         const { isActive, reason } = c.req.valid("json");
 
-        // Locking yourself out is never the intent, and there may be no one
-        // else left holding `users:manage` to undo it.
         if (!isActive && userId === c.get("user").id) {
             throw new HTTPException(400, {
                 message: "You cannot deactivate your own account",
@@ -75,8 +61,6 @@ export const updateUserStatusRoute = route().patch(
                 .set({
                     banned: !isActive,
                     banReason: isActive ? null : (reason ?? null),
-                    // Null means "no end date" — a deactivation lasts until
-                    // someone reverses it.
                     banExpires: null,
                     updatedAt: new Date(),
                 })

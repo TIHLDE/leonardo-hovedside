@@ -13,14 +13,6 @@ import {
     userAllergiesResponseSchema,
 } from "../schema";
 
-/**
- * Correct a member's allergies on their behalf.
- *
- * Not a general "edit the profile" endpoint: allergies are the one setting
- * someone else genuinely has to be able to fix, because arrangører order food
- * from them. Name and username are Feide's, and the rest of the settings are
- * the member's own answers.
- */
 export const updateUserAllergiesRoute = route().put(
     "/:id/allergies",
     describeRoute({
@@ -62,8 +54,6 @@ export const updateUserAllergiesRoute = route().put(
 
         const slugs = uniq(allergies);
 
-        // Checked up front rather than left to the foreign key: a bad slug
-        // would otherwise surface as a 500 after the delete had already run.
         if (slugs.length > 0) {
             const known = await db
                 .select({ slug: schema.allergy.slug })

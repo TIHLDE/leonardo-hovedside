@@ -35,25 +35,11 @@ type EventTable = typeof schema.event;
 
 type EventOrdering = z.infer<typeof eventListFilterSchema>["ordering"];
 
-/**
- * Ordering for the event list.
- *
- * `upcoming` is what an admin wants by default: whatever is happening right now
- * or next sits on top, and everything already held follows below it with the
- * most recent first. A plain `asc(start)` cannot do that, since an ongoing event
- * started in the past — so the first key splits held from not-yet-held events,
- * and the two groups are then sorted in opposite directions.
- *
- * Without `ordering` the legacy behaviour is kept: ascending when the caller
- * asked for upcoming events only, descending otherwise.
- */
 function buildOrderBy(
     event: EventTable,
     ordering: EventOrdering,
     expired: boolean | undefined,
 ) {
-    // Several events share a start time, and without a unique last key Postgres
-    // may order ties differently per query, so offset pages overlap or skip rows.
     return [...buildPrimaryOrder(event, ordering, expired), asc(event.id)];
 }
 
@@ -110,10 +96,6 @@ export const listRoute = route().get(
             startBefore,
         } = c.req.valid("query");
 
-        // Members-only events are hidden from callers who are not members.
-        // Being signed in is not enough on its own: anyone may sign themselves
-        // up on the website, and until an admin approves them they see exactly
-        // what a visitor sees.
         const isMember = isMemberAudience(c.get("user"));
 
         const filters = (event: EventTable) =>
@@ -138,12 +120,6 @@ export const listRoute = route().get(
                             ? lt(event.end, sql`NOW()`)
                             : gte(event.end, sql`NOW()`)
                         : undefined,
-                    // Påmeldingen er åpen når vinduet omslutter nå-tidspunktet:
-                    // den har startet og ikke gått ut. Begge grensene er
-                    // nullbare og betyr da «ingen grense» — åpnet med én gang,
-                    // respektive ingen frist — så de teller som innenfor.
-                    // `isRegistrationClosed` overstyrer vinduet, slik den gjør
-                    // ellers i arrangementslogikken.
                     openSignUp === true
                         ? and(
                               eq(event.requiresSigningUp, true),

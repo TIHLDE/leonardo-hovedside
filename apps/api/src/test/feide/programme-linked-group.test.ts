@@ -10,27 +10,8 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * The private group a study programme runs for its own students.
- *
- * Membership follows enrolment: an active student is enrolled on login
- * whatever their cohort, and someone Feide reports as finished is removed.
- *
- * Removal is the delicate half. `membership.active = false` means finished,
- * quit, on leave, on exchange, or — most often in August — not registered for
- * the term yet, and Feide gives nothing that tells them apart. Three of those
- * people keep their study right. So the flag is only acted on once the member
- * is also past the length of their programme, which is what separates the 26
- * production rows that read as finished from the 4 that read as students.
- */
-
 const GROUP_SLUG = "digitaltransformasjonfaddergruppe";
 
-/**
- * `active` is OR-ed across every group belonging to a programme — a lapsed
- * cohort next to an active programme still means enrolled — so a member who has
- * genuinely finished arrives with both switched off.
- */
 const kull = (code: string, year: string, active = true) => ({
     id: `fc:fs:fs:kull:ntnu.no:${code}:${year}`,
     type: "fc:fs:kull",
@@ -54,9 +35,7 @@ const emne = (code: string) => ({
 
 const trondheimCourses = ["INGT1002", "IMAT1002", "IDATT1003"];
 
-/** Outside every registration window, so an inactive flag may be acted on. */
 const MID_TERM = new Date("2026-11-01T12:00:00Z");
-/** Inside the autumn window, when "inactive" only means "not registered yet". */
 const DURING_REGISTRATION = new Date("2026-08-19T12:00:00Z");
 
 type FeideGroups = Parameters<typeof parseValidStudyPrograms>[0];
@@ -209,11 +188,6 @@ describe("a study programme's private group", () => {
             );
             expect(await membershipOf(ctx.db, user.id)).not.toBeNull();
 
-            /**
-             * On exchange, on leave, or simply not registered: the flag is off,
-             * but a 2025 master in 2026 is on their second year of a programme
-             * that runs to five. They have not finished anything.
-             */
             await signIn(
                 ctx.db,
                 user.id,
@@ -247,13 +221,6 @@ describe("a study programme's private group", () => {
             );
             expect(await membershipOf(ctx.db, user.id)).not.toBeNull();
 
-            /**
-             * Long past the programme's length, so outside August this would
-             * be a removal. In the middle of the registration window it is not:
-             * that is when "inactive" means "has not registered yet", and 4 of
-             * the inactive rows in production are current students caught by
-             * exactly this.
-             */
             await signIn(
                 ctx.db,
                 user.id,
@@ -308,7 +275,6 @@ describe("a study programme's private group", () => {
             const senior = await ctx.utils.createTestUser();
             const junior = await ctx.utils.createTestUser();
 
-            // Two students who stay, on different intakes.
             await signIn(
                 ctx.db,
                 senior.id,
@@ -330,7 +296,6 @@ describe("a study programme's private group", () => {
                 MID_TERM,
             );
 
-            // The leader, who is also botsjef, and who has finished.
             await signIn(
                 ctx.db,
                 leader.id,
@@ -368,7 +333,6 @@ describe("a study programme's private group", () => {
 
             expect(await membershipOf(ctx.db, leader.id)).toBeNull();
 
-            // The earlier intake is the higher class level, so it inherits.
             expect(await membershipOf(ctx.db, senior.id)).toEqual({
                 role: "leader",
             });
@@ -420,11 +384,6 @@ describe("a study programme's private group", () => {
                 MID_TERM,
             );
 
-            /**
-             * They are out of the roster, but still botsjef. Clearing it would
-             * leave the group's fines with nobody to run them, and a stale
-             * botsjef is something a human can fix — an absent one is not.
-             */
             expect(await membershipOf(ctx.db, leader.id)).toBeNull();
             expect(await finesAdminOf(ctx.db)).toBe(leader.id);
         },

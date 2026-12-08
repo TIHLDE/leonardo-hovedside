@@ -7,26 +7,8 @@ import { sendNotification } from "../notification";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Only events that ended within this window are reminded about. It matches the
- * window an unanswered evaluation blocks registrations for: past it the
- * evaluation stops costing the member anything, and a reminder about a bedpres
- * a month gone produces no answers either.
- */
 export const EVALUATION_REMINDER_LOOKBACK_DAYS = EVALUATION_BLOCK_DAYS;
 
-/**
- * Remind everyone who attended `eventId` to answer its evaluation.
- *
- * Each registration is claimed first — `evaluation_reminder_sent_at` is stamped
- * in a conditional update — so an overlapping cron tick, or a second API
- * instance, cannot remind the same member twice. Members who have already
- * answered are stamped without being sent anything, which is also how a member
- * checked in on an event whose evaluation they filled in on the spot is left
- * alone.
- *
- * Returns the number of members notified.
- */
 export async function sendEvaluationReminders(
     eventId: string,
     ctx: AppContext,
@@ -100,9 +82,6 @@ export async function sendEvaluationReminders(
             );
             notified += 1;
         } catch (error) {
-            // One unreachable member must not cost everyone else their
-            // reminder. The claim stays: the evaluation is still listed on
-            // their profile, and the registration gate still names it.
             console.error(
                 `Error sending evaluation reminder to user ${userId} for event ${eventId}:`,
                 error,
@@ -113,14 +92,6 @@ export async function sendEvaluationReminders(
     return notified;
 }
 
-/**
- * Scan for ended events with an evaluation and remind their attendees.
- *
- * Driven off the events rather than the registrations so the sweep stays
- * cheap: the per-event lookup is served by the index on
- * (`event_id`, `status`), while a scan for attended registrations across the
- * whole table is not.
- */
 export async function sendEvaluationRemindersForEndedEvents(
     ctx: AppContext,
 ): Promise<void> {

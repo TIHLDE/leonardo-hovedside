@@ -59,7 +59,6 @@ export const deleteRoute = route().delete(
         const ctx = c.get("ctx");
         const { db } = ctx;
 
-        // Check if the group exists
         const group = await db
             .select()
             .from(schema.group)
@@ -73,9 +72,6 @@ export const deleteRoute = route().delete(
             });
         }
 
-        // Delete the group and all associated data (cascading handled by DB).
-        // The fines go first and by hand: a cascade would take their
-        // pictures' URLs with it, and nothing else frees those files.
         const deletedFines = await db.transaction(async (tx) => {
             const fines = await tx
                 .delete(schema.fine)
@@ -86,9 +82,6 @@ export const deleteRoute = route().delete(
         });
 
         await releaseAssetUrls(ctx, [group.imageUrl, group.logoUrl]);
-        // Not awaited: a group can hold any number of fine pictures, each
-        // eight storage calls, and the deletion is already committed. The
-        // helper never throws.
         void releaseAssetUrls(
             ctx,
             deletedFines.map((fine) => fine.image),

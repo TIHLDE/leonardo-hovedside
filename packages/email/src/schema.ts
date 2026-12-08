@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-/**
- * Email content block types
- */
 export const emailContentBlockSchema = z.discriminatedUnion("type", [
     z
         .object({
@@ -40,9 +37,6 @@ export const emailContentBlockSchema = z.discriminatedUnion("type", [
         .meta({ title: "Button" }),
 ]);
 
-/**
- * Schema for sending custom emails via API
- */
 export const sendCustomEmailSchema = z.object({
     to: z
         .union([

@@ -50,8 +50,6 @@ describe("Scheduled group forms", () => {
             const form = await createResponse.json();
             expect(form.opens_at).toBe(opensAt.toISOString());
 
-            // The detail endpoint answers "can I submit right now?", so a form
-            // waiting for its opening time reports itself as closed.
             const detailResponse = await memberClient.api.forms[":id"].$get({
                 param: { id: form.id! },
             });
@@ -75,8 +73,6 @@ describe("Scheduled group forms", () => {
             });
             expect(earlySubmit.status).toBe(403);
 
-            // Members do not see the form in the group list before it opens;
-            // leaders do, so they can still edit it.
             const memberListResponse = await memberClient.api.groups[
                 ":slug"
             ].forms.$get({ param: { slug: "index" } });
@@ -92,8 +88,6 @@ describe("Scheduled group forms", () => {
             expect(leaderList[0]?.is_open_now).toBe(false);
             expect(leaderList[0]?.opens_at).toBe(opensAt.toISOString());
 
-            // Once the opening time has passed the form behaves like any other
-            // open form.
             const passed = new Date(Date.now() - HOUR);
             const patchResponse = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
@@ -143,8 +137,6 @@ describe("Scheduled group forms", () => {
             const leaderClient = await ctx.utils.clientForUser(leader);
             const memberClient = await ctx.utils.clientForUser(member);
 
-            // Bryteren står av, men det settes et tidspunkt som har passert.
-            // Å planlegge er hele beskjeden, så skjemaet lagres som åpent.
             const passed = new Date(Date.now() - HOUR);
             const createResponse = await leaderClient.api.groups[
                 ":slug"
@@ -190,8 +182,6 @@ describe("Scheduled group forms", () => {
             });
             expect(submitResponse.status).toBe(201);
 
-            // Tidspunktet slo på bryteren, så den lagrede tilstanden henger
-            // sammen med det skjemaet faktisk gjør.
             const listResponse = await memberClient.api.groups[
                 ":slug"
             ].forms.$get({ param: { slug: "index" } });
@@ -240,8 +230,6 @@ describe("Scheduled group forms", () => {
             });
             const form = await createResponse.json();
 
-            // Å stenge skjemaet skal holde det stengt: står tidspunktet igjen,
-            // ville skjemaet vært åpent i samme øyeblikk det ble stengt.
             const patchResponse = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
                 json: { is_open_for_submissions: false },
@@ -364,7 +352,6 @@ describe("Scheduled group forms", () => {
             const form = await createResponse.json();
             expect(form.closes_at).toBe(closesAt.toISOString());
 
-            // Fristen har ikke gått ut ennå, så skjemaet tar imot svar.
             const openDetail = await memberClient.api.forms[":id"].$get({
                 param: { id: form.id! },
             });
@@ -387,8 +374,6 @@ describe("Scheduled group forms", () => {
             });
             expect(inTimeSubmit.status).toBe(201);
 
-            // Flyttes fristen bakover i tid, er skjemaet stengt — uten at noen
-            // har rørt bryteren.
             const passed = new Date(Date.now() - HOUR);
             const patchResponse = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
@@ -421,7 +406,6 @@ describe("Scheduled group forms", () => {
                 false,
             );
 
-            // Bryteren står fortsatt på, men skjemaet tar ikke imot svar.
             const leaderList = await (
                 await leaderClient.api.groups[":slug"].forms.$get({
                     param: { slug: "index" },
@@ -431,7 +415,6 @@ describe("Scheduled group forms", () => {
             expect(leaderList[0]?.is_open_now).toBe(false);
             expect(leaderList[0]?.closes_at).toBe(passed.toISOString());
 
-            // Og medlemmene ser det ikke lenger i lista.
             const memberList = await (
                 await memberClient.api.groups[":slug"].forms.$get({
                     param: { slug: "index" },
@@ -471,8 +454,6 @@ describe("Scheduled group forms", () => {
             });
             const form = await createResponse.json();
 
-            // Å slå bryteren på igjen ville ikke gjort noe med fristen liggende
-            // igjen: skjemaet stengte i samme øyeblikk det ble åpnet.
             const patchResponse = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
                 json: { is_open_for_submissions: true },
@@ -562,8 +543,6 @@ describe("Scheduled group forms", () => {
             });
             expect(createResponse.status).toBe(400);
 
-            // Og det samme når fristen settes alene, mot en åpning som ligger
-            // lagret fra før.
             const okResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({

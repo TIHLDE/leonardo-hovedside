@@ -2,8 +2,6 @@ import z from "zod";
 import { Schema } from "~/lib/openapi";
 import { PagniationResponseSchema } from "~/middleware/pagination";
 
-// ===== INPUT SCHEMAS =====
-
 export const createGallerySchema = Schema(
     "CreateGallery",
     z.object({
@@ -57,11 +55,6 @@ const pictureInputSchema = z.object({
     description: z.string().max(5000).optional(),
 });
 
-/**
- * Pictures are added in bulk — the admin UI uploads a whole batch of files at
- * once, the same way Lepton's `POST /gallery/{id}/pictures` accepted a file
- * list.
- */
 export const createGalleryPicturesSchema = Schema(
     "CreateGalleryPictures",
     z.object({
@@ -81,8 +74,6 @@ export const updateGalleryPictureSchema = Schema(
         description: z.string().max(5000).optional().nullable(),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const gallerySchema = Schema(
     "Gallery",

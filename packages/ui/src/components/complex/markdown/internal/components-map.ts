@@ -35,17 +35,6 @@ function parseRawAttrs(props: AnyProps): Record<string, string> {
     }
 }
 
-/**
- * Build the `components` prop for react-markdown from a directive registry.
- * Each directive becomes one entry keyed on `tihlde-${name}` (matching the
- * hName set by the remark plugin).
- *
- * The render component:
- *  1. Parses raw attrs from the encoded hProperty
- *  2. Validates them through the directive's Zod schema
- *  3. Calls the directive's `Render` with typed attrs
- *  4. Returns null on validation failure (logged in dev)
- */
 export function buildComponentsMap(registry: DirectiveRegistry): Components {
     const components: Record<string, (props: AnyProps) => ReactNode> = {};
 

@@ -8,25 +8,14 @@ import {
 } from "../components/layout";
 
 export interface ApplicationSubmittedEmailProps {
-    /** "Nytt utlegg til godkjenning", "Ny sak til HS", … */
     headline: string;
-    /** "Utlegg", "Søknad om støtte", … */
     typeLabel: string;
     submitterName: string;
-    /** A handful of at-a-glance lines — gruppe, beløp, dato. Keep it short. */
     details: { label: string; value: string }[];
-    /** Deep link into the admin dashboard, opens the søknad directly. */
     dashboardUrl: string;
     logoUrl: string;
 }
 
-/**
- * Notification to whoever handles this type of søknad.
- *
- * Deliberately a summary, not a copy: the old portal attached the generated
- * PDF and every receipt to the email, which turned inboxes into the system of
- * record. Everything lives in the dashboard now, and the button goes there.
- */
 export const ApplicationSubmittedEmail = ({
     headline,
     typeLabel,

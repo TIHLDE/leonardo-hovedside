@@ -299,8 +299,6 @@ describe("requireAuth OAuth access tokens", () => {
             const user = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(user, ["oauth-clients:create"]);
             const cookie = await signInAndGetCookie(ctx, user);
-            // End-session support is what puts `sid` in the ID token, which
-            // is the claim that would let it hydrate a live session.
             const oauthClient = await createOAuthClient(ctx, cookie, {
                 enableEndSession: true,
             });

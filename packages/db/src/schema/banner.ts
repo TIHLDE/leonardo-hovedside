@@ -12,13 +12,6 @@ import { user } from "./auth";
 
 const pgTable = pgTableCreator((name) => `banner_${name}`);
 
-/**
- * A timed announcement banner shown at the top of the front page.
- *
- * Visibility is purely time-driven: a banner is live when
- * `visibleFrom <= now < visibleUntil`. There is no separate published flag —
- * admins control exposure by adjusting the window.
- */
 export const banner = pgTable("banner", {
     id: uuid("id").primaryKey().defaultRandom(),
     title: varchar("title", { length: 200 }).notNull(),

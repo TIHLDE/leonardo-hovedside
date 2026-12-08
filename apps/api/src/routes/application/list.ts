@@ -13,13 +13,6 @@ import { requireAuth } from "~/middleware/auth";
 import { applicationListSchema, listApplicationsQuerySchema } from "./schema";
 import { serializeApplicationSummary } from "./serialize";
 
-/**
- * The handler inbox.
- *
- * The middleware only checks that the caller can see *some* type; the result
- * set is then narrowed to the types they actually hold permission for, so a
- * Finansminister never learns that a sak til HS exists.
- */
 export const listRoute = route().get(
     "/",
     describeRoute({
@@ -51,7 +44,6 @@ export const listRoute = route().get(
             ? access.filter((entry) => entry.type === query.type)
             : access;
         const types = allowed.map((entry) => entry.type);
-        // A group-scoped grant narrows the rows, not just the type tabs.
         const groupSlugsByType = Object.fromEntries(
             allowed.map((entry) => [entry.type, entry.groupSlugs]),
         );
@@ -68,7 +60,6 @@ export const listRoute = route().get(
     },
 );
 
-/** The submitter's own history — "Mine søknader". No permissions needed. */
 export const listMineRoute = route().get(
     "/mine",
     describeRoute({

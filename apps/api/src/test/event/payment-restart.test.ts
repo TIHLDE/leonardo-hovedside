@@ -5,8 +5,6 @@ import * as vipps from "~/lib/vipps";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-// The checkout talks to Vipps; stub the whole module. Every export the app
-// imports must be present here — this factory *replaces* the module.
 vi.mock("~/lib/vipps", () => ({
     buildPaymentDescription: vi.fn(() => "Test - Arrangement"),
     cancelPayment: vi.fn().mockResolvedValue(undefined),
@@ -25,7 +23,6 @@ const NO_AMOUNTS = {
     cancelledAmount: { currency: "NOK", value: 0 },
 };
 
-/** Make the provider report an existing checkout in a given state. */
 function mockVippsState(
     state: "CREATED" | "ABORTED" | "AUTHORIZED",
     amounts: Partial<typeof NO_AMOUNTS> = {},
@@ -36,11 +33,6 @@ function mockVippsState(
     } as unknown as Awaited<ReturnType<typeof vipps.getPaymentDetails>>);
 }
 
-/**
- * A member who is registered for a paid event and has already been sent to
- * Vipps once — the state you are in the moment you press the browser's back
- * button on the checkout page.
- */
 async function seedStartedCheckout(ctx: IntegrationTestContext) {
     await ctx.utils.setupEventCategories();
     const event = await ctx.utils.createTestEvent({
@@ -109,8 +101,6 @@ describe("Restarting an abandoned Vipps checkout", () => {
                 "vipps-ref-abandoned",
             );
 
-            // The obligation row is reused, so the payment deadline the member
-            // sees keeps counting down instead of restarting.
             const rows = await ctx.db.query.eventPayment.findMany({
                 where: { eventId: event.id },
             });
@@ -174,8 +164,6 @@ describe("Restarting an abandoned Vipps checkout", () => {
         async ({ ctx }) => {
             const { event, user, payment } = await seedStartedCheckout(ctx);
             mockVippsState("CREATED");
-            // Cancelling the old checkout makes Vipps report it, and that
-            // webhook marks the row failed before the new checkout is attached.
             vi.mocked(vipps.cancelPayment).mockImplementationOnce(async () => {
                 await ctx.db
                     .update(schema.eventPayment)
@@ -202,7 +190,6 @@ describe("Restarting an abandoned Vipps checkout", () => {
             expect(row?.providerPaymentId).toBe(
                 vi.mocked(vipps.createPayment).mock.calls[0]?.[0].reference,
             );
-            // The new checkout is live, so the row must be payable again.
             expect(row?.status).toBe("pending");
         },
         500_000,
@@ -216,8 +203,6 @@ describe("Restarting an abandoned Vipps checkout", () => {
                 .update(schema.eventPayment)
                 .set({ provider: null, providerPaymentId: null })
                 .where(eq(schema.eventPayment.id, payment.id));
-            // The deadline passes while Vipps creates the checkout, and the
-            // expiry marks the obligation failed and gives the spot away.
             vi.mocked(vipps.createPayment).mockImplementationOnce(async () => {
                 await ctx.db
                     .update(schema.eventPayment)
@@ -251,8 +236,6 @@ describe("Restarting an abandoned Vipps checkout", () => {
             const { event, user, payment } = await seedStartedCheckout(ctx);
             mockVippsState("CREATED");
 
-            // Hold both requests inside the Vipps call until both have read
-            // the row, so they race to attach their checkout to it.
             let calls = 0;
             let release: () => void = () => {};
             const bothInside = new Promise<void>((resolve) => {

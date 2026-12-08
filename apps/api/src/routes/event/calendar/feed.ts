@@ -6,17 +6,8 @@ import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { type ICalEvent, buildICalendar } from "~/lib/event/ical";
 
-/**
- * Hvor langt tilbake i tid strømmen tar med arrangementer. Kalendere trenger
- * litt historikk for at uka man står i skal se riktig ut, men ikke fire år.
- */
 const HISTORY_DAYS = 180;
 
-/**
- * Kalenderstrøm for én bruker, identifisert av den hemmelige nøkkelen i
- * URL-en. Ruta er med vilje uten innlogging: Google Calendar, Apple Kalender
- * og Outlook henter URL-en uten cookies eller Authorization-header.
- */
 export const getCalendarFeedRoute = route().get(
     "/calendar/:token/events.ics",
     describeRoute({
@@ -74,7 +65,6 @@ export const getCalendarFeedRoute = route().get(
             .where(
                 and(
                     eq(schema.eventRegistration.userId, owner.userId),
-                    // Avmeldte plasser hører ikke hjemme i kalenderen.
                     inArray(schema.eventRegistration.status, [
                         "registered",
                         "waitlisted",
@@ -88,8 +78,6 @@ export const getCalendarFeedRoute = route().get(
             .orderBy(asc(schema.event.start));
 
         const events: ICalEvent[] = rows.map((row) => ({
-            // Stabil på tvers av henting, slik at klienten oppdaterer
-            // arrangementet i stedet for å lage en duplikat.
             uid: `${row.eventId}@tihlde.org`,
             start: row.start,
             end: row.end,
@@ -101,8 +89,6 @@ export const getCalendarFeedRoute = route().get(
             description: row.description,
             location: row.location,
             url: `${env.WEBSITE_URL}/arrangementer/${row.slug}`,
-            // Ventelisteplasser er ikke bekreftet ennå, og markeres slik at
-            // kalenderen kan vise dem som «kanskje».
             status:
                 row.status === "waitlisted" || row.status === "pending"
                     ? "TENTATIVE"

@@ -15,8 +15,8 @@ export const managedApiKey = pgTable("api_key", {
         onDelete: "set null",
     }),
     lastUsedAt: timestamp("last_used_at"),
-    permissions: text("permissions").notNull(), // JSON array: ["news:create", "events:view"]
-    metadata: text("metadata"), // JSON object
+    permissions: text("permissions").notNull(),
+    metadata: text("metadata"),
     ...timestamps,
 });
 

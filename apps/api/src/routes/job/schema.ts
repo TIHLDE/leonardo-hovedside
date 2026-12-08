@@ -6,8 +6,6 @@ import {
     PagniationResponseSchema,
 } from "~/middleware/pagination";
 
-// ===== INPUT SCHEMAS =====
-
 export const createJobSchema = Schema(
     "CreateJob",
     z
@@ -36,10 +34,6 @@ export const createJobSchema = Schema(
                 .min(1)
                 .max(200)
                 .meta({ description: "Job location" }),
-            // Required even for "fortløpende" ads: the flag only changes how
-            // the deadline is presented, it does not exempt an ad from
-            // expiring. Without this, continuously-hiring ads stayed on the
-            // list indefinitely.
             deadline: z
                 .string()
                 .datetime()
@@ -113,8 +107,6 @@ export const updateJobSchema = Schema(
             body: z.string().optional(),
             company: z.string().min(1).max(200).optional(),
             location: z.string().min(1).max(200).optional(),
-            // Not nullable: an existing ad may change its deadline, but it
-            // cannot give it up — see createJobSchema.
             deadline: z.string().datetime().optional(),
             isContinuouslyHiring: z.boolean().optional(),
             jobType: z
@@ -160,9 +152,6 @@ export const jobListFilterSchema = PaginationSchema.extend({
     search: z.string().optional().meta({
         description: "Search term to filter by title or company name",
     }),
-    // stringbool parses the "true"/"false" a query string actually carries;
-    // z.coerce.boolean() turned "false" into true. The meta type keeps it a
-    // boolean in OpenAPI, where that encoding is implied.
     expired: z.stringbool().optional().meta({
         type: "boolean",
         description: "Include expired job postings (default: false)",
@@ -195,8 +184,6 @@ export const jobListFilterSchema = PaginationSchema.extend({
     }),
 });
 
-// ===== SHARED JOB FIELDS =====
-
 const jobFields = z.object({
     id: z.uuid().meta({ description: "Job posting ID" }),
     title: z.string().meta({ description: "Job title" }),
@@ -226,8 +213,6 @@ const jobFields = z.object({
     createdAt: z.string().meta({ description: "Creation time (ISO 8601)" }),
     updatedAt: z.string().meta({ description: "Last update time (ISO 8601)" }),
 });
-
-// ===== RESPONSE SCHEMAS =====
 
 export const jobDetailSchema = Schema(
     "JobDetail",

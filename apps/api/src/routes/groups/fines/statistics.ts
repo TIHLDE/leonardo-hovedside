@@ -55,21 +55,8 @@ export const fineStatisticsRoute = route().get(
             });
         }
 
-        /**
-         * The unpaid totals are the group's outstanding debt right now, and
-         * that has to be the same number the per-member list adds up to. That
-         * list is driven by the membership table, so someone removed from the
-         * group drops out of it — leaving the group ends their bøter there.
-         * Summing the fine table alone kept counting them and made the two
-         * views disagree, so the membership row gates the unpaid sums here as
-         * well.
-         *
-         * 'paid' is left alone: it is history, and a settled fine stays part
-         * of what the group has collected no matter who has left since.
-         */
         const isMember = sql`${schema.groupMembership.userId} is not null`;
 
-        // One pass over the group's fines rather than three counting queries.
         const [totals] = await db
             .select({
                 notApproved: sql<number>`coalesce(sum(case when ${schema.fine.status} = 'pending' and ${isMember} then ${schema.fine.amount} else 0 end), 0)::int`,
@@ -87,9 +74,6 @@ export const fineStatisticsRoute = route().get(
             .where(
                 and(
                     eq(schema.fine.groupSlug, groupSlug),
-                    // The membership rule above still applies here, so a
-                    // former member's unpaid totals are 0, matching
-                    // /fines/users.
                     userId ? eq(schema.fine.userId, userId) : undefined,
                 ),
             );

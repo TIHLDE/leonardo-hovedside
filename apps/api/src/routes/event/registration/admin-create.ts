@@ -49,7 +49,6 @@ export const adminCreateRegistrationRoute = route().post(
         const notifications = createDeferredNotifications();
 
         const registration = await ctx.db.transaction(async (tx) => {
-            // Serialize capacity allocation with the resolver and waitlist promotion.
             const [event] = await tx
                 .select()
                 .from(schema.event)

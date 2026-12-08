@@ -7,15 +7,6 @@ import { route } from "~/lib/route";
 import { requireAuth } from "~/middleware/auth";
 import { submissionListSchema } from "../schema";
 
-/**
- * Egne svar på ett skjema.
- *
- * Skjemasiden trenger dem for å kunne si «du har allerede svart» og vise hva
- * som faktisk ble sendt inn — også når skjemaet tar imot flere svar, der
- * brukeren tidligere fikk et blankt skjema uten et hint om at de hadde svart
- * før (issue #672). Ruten er bevisst egen og ikke et filter på
- * `/submissions`: den lista krever tilgang til å administrere skjemaet.
- */
 export const listOwnSubmissionsRoute = route().get(
     "/:formId/submissions/me",
     describeRoute({
@@ -77,7 +68,6 @@ export const listOwnSubmissionsRoute = route().get(
                     name: submission.user.name,
                     email: submission.user.email,
                     study_program: study.studyProgram,
-                    // Klassetrinn, ikke kull — se `submissionUserSchema`.
                     class_year: standing.classYear,
                     is_alumni: standing.isAlumni,
                 },

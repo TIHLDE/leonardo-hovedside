@@ -12,20 +12,10 @@ import { eventAllergiesResponseSchema } from "../schema";
 
 type SummaryEntry = { label: string; count: number; custom: boolean };
 
-/**
- * Nøkkelen to oppføringer må dele for å telles som samme allergi.
- *
- * Etiketten, ikke slugen. Lepton-importen la igjen flere katalograder med
- * samme navn — «Peanøtter» finnes som både `peanotter` og `peanøtter` — så en
- * gruppering på slug ga kjøkkenet «Peanøtter × 2» to ganger. Samme regel
- * fanger også at én har huket av katalogvalget og en annen har skrevet det
- * samme inn for hånd.
- */
 function summaryKey(label: string) {
     return label.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** Beholder én oppføring per etikett — se {@link summaryKey}. */
 function dedupeByLabel<T extends { label: string }>(items: T[]): T[] {
     const seen = new Set<string>();
     return items.filter((item) => {
@@ -72,8 +62,6 @@ export const getEventAllergiesRoute = route().get(
             });
         }
 
-        // Only the people who actually hold a spot. Venteliste og avmeldte
-        // skal ikke telles med — kjøkkenet lager mat til de som kommer.
         const registrations = await db.query.eventRegistration.findMany({
             where: { eventId, status: { in: [...DEFAULT_STATUSES] } },
             with: {
@@ -117,12 +105,6 @@ export const getEventAllergiesRoute = route().get(
 
             if (!hasAny) continue;
 
-            /**
-             * Én person teller én gang per allergi, uansett hvor mange
-             * katalograder som bærer samme navn. Uten dette teller et medlem
-             * som har fått to like Lepton-rader hengt på seg dobbelt i tallet
-             * kjøkkenet lager mat etter.
-             */
             const seenForParticipant = new Set<string>();
 
             const add = (label: string, custom: boolean) => {
@@ -133,8 +115,6 @@ export const getEventAllergiesRoute = route().get(
                 const entry = counts.get(key);
                 if (entry) {
                     entry.count++;
-                    // Har minst én huket den av fra katalogen, er den ikke
-                    // lenger bare et fritekstsvar.
                     entry.custom = entry.custom && custom;
                 } else {
                     counts.set(key, { label, count: 1, custom });
@@ -147,8 +127,6 @@ export const getEventAllergiesRoute = route().get(
             participants.push({
                 userId: registration.user.id,
                 name: registration.user.name,
-                // Samme sammenslåing i persondetaljen: to like merkelapper på
-                // én rad er støy, ikke informasjon.
                 allergies: dedupeByLabel(allergies),
                 customAllergies: customAllergies.filter(
                     (value) =>
