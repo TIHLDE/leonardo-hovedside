@@ -156,6 +156,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0162. Bare utlegg kan sendes inn foreløpig](0162-bare-utlegg-er-apent.md)
 - [0165. Overhørt: anonym innsending, og styret godkjenner før noe vises](0165-overhort-anonymt-og-godkjent.md)
 - [0166. TheSign bruker TÖDDEL-arkivet i API-et](0166-thesign-bruker-toddel.md)
+- [0167. Styresiden henter verv fra en egen offentlig rute](0167-styret-offentlig-vervliste.md)
 
 ## Arrangementer, påmelding og betaling
 

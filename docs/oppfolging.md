@@ -13,6 +13,7 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - Overhørt: sitater godkjennes bare via API-et. Lag en adminside for styret ([ADR-0165](adr/0165-overhort-anonymt-og-godkjent.md)).
 - `apps/api/src/db/seed/org.ts` (`backfillGroupData`): styret og Webba får den nye tilgangen `overheard` bare hvis gruppen ikke har tilganger fra før. I en database der de alt har tilganger, må `overheard` legges til for hånd.
 - `apps/api/src/routes/overheard/submit.ts`: mangler `x-forwarded-for`, deler alle innsendere samme grense på fem i timen. Sjekk at proxyen setter headeren i prod.
+- `/om-leonardo/styret`: styremedlemmene må settes inn i vervene via API-et (`POST /api/groups/styret/positions/:positionId/holders`). Uten det står alle verv som «Ledig» ([ADR-0167](adr/0167-styret-offentlig-vervliste.md)).
 - `/thesign`: utgavene fra den gamle siden (2023–2026) må lastes opp på nytt via `POST /api/toddel` ([ADR-0166](adr/0166-thesign-bruker-toddel.md)).
 - `apps/web/src/routes/nyheter/index.tsx`: Figma har et toppbilde («(BILDE)») over «NYHETER». Det er utelatt til Leonardo sender et bilde.
 - `apps/web/src/components/events/page-banner.tsx`: Figma har «(BILDE)» i toppfeltet på arrangementssiden. Leonardo må sende et bilde.

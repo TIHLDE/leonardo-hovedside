@@ -155,6 +155,15 @@ Figma har ingen av sidene. De er satt sammen av delene over.
 - TheSign: forsidene i A4-format (`aspect-210/297`), fire i bredden på store skjermer og to på mobil. Klikk åpner PDF-en i ny fane. Mangler forsiden, står «THESIGN» i rosa ([ADR-0166](adr/0166-thesign-bruker-toddel.md)).
 - Lange ord i sidetitler deles med myk bindestrek der de skal deles, som «Stillings-annonser».
 
+## Om Leonardo
+
+Figma har ingen av sidene. Teksten er skrevet om fra den gamle siden.
+
+- `/om-leonardo`: blå tittel, tre avsnitt, tre `LinkCard` (styret, komiteer, bedrifter) og kontaktinfo i `FactList`. Vitruvius-mannen står svakt bak på store skjermer, som i menyen.
+- `/om-leonardo/styret`: ett kort per verv, tre i bredden. Uten bilde vises initialene i en blå sirkel. Et verv uten noen står som «Ledig» ([ADR-0167](adr/0167-styret-offentlig-vervliste.md)).
+- `/om-leonardo/komiteer`: komiteer og undergrupper fra `/api/groups`, to i bredden.
+- Faste opplysninger om foreningen (org.nr., adresse, e-poster) står i `apps/web/src/lib/org.ts`.
+
 ## Bevegelse
 
 Felles easing ligger i `styles.css` (`--ease-out`, `--ease-in-out`, `--ease-drawer`), og inngangsanimasjon gjøres med `data-slot="reveal"` og `data-slot="stagger"`. Alt respekterer `prefers-reduced-motion`. Figma beskriver tre egne animasjoner, som lages når forsiden bygges:
@@ -188,6 +197,9 @@ Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i
 | `ctaClass`              | Blå pilleknapp med skygge for hovedhandlingen på en side                               | Flere knapper ved siden av hverandre |
 | `Quote`                 | Ett Overhørt-sitat i `font-mono`, med hvem som sa det                                  | Vanlig brødtekst                     |
 | `SubmitForm`            | Skjemaet for å sende inn et sitat                                                      | Andre skjemaer                       |
+| `LinkCard`              | Stort klikkbart kort med tittel, pil og en setning, for undersider                     | Lister med mange elementer           |
+| `PositionCard`          | Ett styreverv med bilde eller initialer, navn, beskrivelse og e-post                   | Vanlige medlemmer                    |
+| `GroupCard`             | Én komité eller undergruppe med beskrivelse og e-post                                  | Styreverv                            |
 | `JobItem`               | Én stillingsannonse i lista, med logo, type, sted, trinn og frist                      | Arrangementer                        |
 | `CompanyLogo`           | Bedriftslogo på hvit flate, eller forbokstaven når logo mangler                        | Profilbilder                         |
 | `LoadMore`              | «Vis flere»-knapp under lister, med feilmelding                                        | Sidenummer                           |
