@@ -176,66 +176,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/applications/support": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Apply for financial support
-         * @description Submit a søknad om støtte. Handled by the Finansminister and Hovedstyret.
-         */
-        post: operations["createSupportApplication"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/applications/sports-support": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Apply for sports club support
-         * @description Submit a søknad om støtte til idrettslag. Handled by IdKom.
-         */
-        post: operations["createSportsSupportApplication"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/applications/hs-case": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit a case to Hovedstyret
-         * @description Submit a sak til HS. A Vedtakssak must include a recommendation.
-         */
-        post: operations["createHsCaseApplication"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/applications": {
         parameters: {
             query?: never;
@@ -3170,58 +3110,6 @@ export interface components {
             /** @description Norwegian account number, xxxx.xx.xxxxx */
             accountNumber: string;
             /** @description Receipt images, at least one */
-            attachmentKeys: string[];
-        };
-        CreateSupportApplication: {
-            /** @description Full name of the person submitting */
-            contactName: string;
-            /**
-             * Format: email
-             * @description Contact email address
-             */
-            contactEmail: string;
-            /** @description Slug of the group applying */
-            groupSlug: string;
-            /** @description Purpose of the application */
-            purpose: string;
-            /** @description Description of the event or product */
-            eventDescription: string;
-            /** @description Why the support is needed */
-            justification: string;
-            /** @description Total amount applied for, in whole NOK */
-            totalAmountNok: number;
-            /**
-             * Format: uri
-             * @description Optional link to a budget document
-             */
-            budgetLink?: string;
-            /** @description Optional closing summary */
-            summary?: string;
-            /** @description Budget documentation images */
-            attachmentKeys: string[];
-        };
-        CreateHsCaseApplication: {
-            /** @description Full name of the person submitting */
-            contactName: string;
-            /**
-             * Format: email
-             * @description Contact email address
-             */
-            contactEmail: string;
-            /** @description Name of the case */
-            caseName: string;
-            /**
-             * @description Kind of case
-             * @enum {string}
-             */
-            caseType: "discussion" | "decision" | "orientation";
-            /** @description Background for the case */
-            background: string;
-            /** @description The case handler's assessment */
-            assessment: string;
-            /** @description The case handler's recommendation. Required for a Vedtakssak. */
-            recommendation?: string;
-            /** @description Optional attachments */
             attachmentKeys: string[];
         };
         RegenerateApplicationPdfResponse: {
@@ -6338,7 +6226,7 @@ export interface components {
             email: string;
             /** @description The password the member chose */
             password: string;
-            /** @description Slug of the STUDY group to enrol the member in, e.g. 'dataingenir' */
+            /** @description Slug of the STUDY group to enrol the member in, e.g. 'industriell-design' */
             studyProgramSlug: string;
             /** @description The NTNU username to give the member, for callers registering students who have not been given their @stud.ntnu.no address yet. Should be the member's Feide username, so a later Feide login lands on this same account. Omit to derive it from the address. */
             username?: string;
@@ -6396,7 +6284,7 @@ export interface components {
         UpdateStudyYearInput: {
             /** @description Cohort start year, e.g. 2026. Null clears the cohort and removes the member's STUDYYEAR group. */
             startYear: number | null;
-            /** @description Which study programme the year applies to, e.g. 'digital-samhandling'. Omit to correct the member's current programme, which is what the admin list shows. Only members who have switched studies have more than one. */
+            /** @description Which study programme the year applies to, e.g. 'industriell-design'. Omit to correct the member's current programme, which is what the admin list shows. Only members who have switched studies have more than one. */
             studyProgramSlug?: string | null;
         };
         UpdateStudy: {
@@ -6407,7 +6295,7 @@ export interface components {
             studyProgramSlug: string | null;
         };
         UpdateStudyInput: {
-            /** @description Slug of the STUDY group the member should be on, e.g. 'dataingenir'. Replaces the one they have; null removes it. */
+            /** @description Slug of the STUDY group the member should be on, e.g. 'industriell-design'. Replaces the one they have; null removes it. */
             studyProgramSlug: string | null;
         };
         UserAllergies: {
@@ -6940,153 +6828,6 @@ export interface operations {
                 };
             };
             /** @description Bad Request - Unknown group or invalid attachment */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPAppException"];
-                };
-            };
-            /** @description Kontoen din venter på godkjenning fra en administrator. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPAppException"];
-                };
-            };
-        };
-    };
-    createSupportApplication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateSupportApplication"];
-            };
-        };
-        responses: {
-            /** @description Application submitted */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreateApplicationResponse"];
-                };
-            };
-            /** @description Bad Request - Unknown group or invalid attachment */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPAppException"];
-                };
-            };
-            /** @description Kontoen din venter på godkjenning fra en administrator. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPAppException"];
-                };
-            };
-        };
-    };
-    createSportsSupportApplication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateSupportApplication"];
-            };
-        };
-        responses: {
-            /** @description Application submitted */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreateApplicationResponse"];
-                };
-            };
-            /** @description Bad Request - Unknown group or invalid attachment */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPAppException"];
-                };
-            };
-            /** @description Kontoen din venter på godkjenning fra en administrator. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPAppException"];
-                };
-            };
-        };
-    };
-    createHsCaseApplication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateHsCaseApplication"];
-            };
-        };
-        responses: {
-            /** @description Application submitted */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreateApplicationResponse"];
-                };
-            };
-            /** @description Bad Request - Invalid attachment or missing innstilling */
             400: {
                 headers: {
                     [name: string]: unknown;

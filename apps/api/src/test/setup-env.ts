@@ -1,4 +1,5 @@
 import type { EnvInput } from "@leonardo/core/env";
+import { replaceStudyProgrammesForTests } from "@leonardo/auth/study-programmes";
 
 type RequiredEnvKey = {
     [Key in keyof EnvInput]-?: undefined extends EnvInput[Key] ? never : Key;
@@ -19,3 +20,48 @@ const testEnv = {
 } satisfies TestEnv;
 
 Object.assign(process.env, testEnv);
+
+replaceStudyProgrammesForTests([
+    {
+        feideCode: "BIDATA",
+        slug: "dataingenir",
+        years: 3,
+        master: false,
+        multiCampus: true,
+    },
+    {
+        feideCode: "ITBAITBEDR",
+        slug: "digital-forretningsutvikling",
+        years: 3,
+        master: false,
+        multiCampus: false,
+    },
+    {
+        feideCode: "BDIGSEC",
+        slug: "digital-infrastruktur-og-cybersikkerhet",
+        years: 3,
+        master: false,
+        multiCampus: true,
+    },
+    {
+        feideCode: "ITMAIKTSA",
+        slug: "digital-samhandling",
+        years: 5,
+        master: true,
+        multiCampus: false,
+    },
+    {
+        feideCode: "ITBAINFODR",
+        slug: "drift-studie",
+        years: 3,
+        master: false,
+        multiCampus: false,
+    },
+    {
+        feideCode: "ITBAINFO",
+        slug: "informasjonsbehandling",
+        years: 3,
+        master: false,
+        multiCampus: false,
+    },
+]);

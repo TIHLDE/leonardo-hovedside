@@ -1,3 +1,5 @@
+import { studyProgrammes } from "./study-programmes";
+
 const OSLO_YEAR_MONTH_FORMAT = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Oslo",
     year: "numeric",
@@ -23,19 +25,15 @@ export function computeClassYear(startYear: number, now = new Date()): number {
     return currentAcademicYear(now) - startYear + 1;
 }
 
-export const MASTER_STUDY_SLUGS = ["digital-samhandling"] as const;
-
 export const MIN_CLASS_YEAR = 1;
 export const MAX_CLASS_YEAR = 5;
 
 export const MASTER_CLASS_OFFSET = 3;
 
 export function isMasterStudySlug(slug: string | null | undefined): boolean {
-    return (
-        slug != null && (MASTER_STUDY_SLUGS as readonly string[]).includes(slug)
-    );
+    return studyProgrammes().some((p) => p.master && p.slug === slug);
 }
 
 export function programmeLength(slug: string | null | undefined): number {
-    return isMasterStudySlug(slug) ? MAX_CLASS_YEAR : 3;
+    return studyProgrammes().find((p) => p.slug === slug)?.years ?? 3;
 }

@@ -29,6 +29,7 @@ import {
     osloDateParts,
     programmeLength,
 } from "./academic-year";
+import { studyProgrammes } from "./study-programmes";
 
 export type AuthCreateContext = {
     db: NodePgDatabase<DbRelations>;
@@ -38,25 +39,15 @@ const FEIDE_PROVIDER_ID = "feide";
 
 const CREDENTIAL_PROVIDER_ID = "credential";
 
-const ALLOWED_PROGRAM_CODES = [
-    "BIDATA",
-    "ITBAITBEDR",
-    "BDIGSEC",
-    "ITMAIKTSA",
-    "ITBAINFODR",
-    "ITBAINFO",
-] as const;
-
-type ProgramCode = (typeof ALLOWED_PROGRAM_CODES)[number];
+type ProgramCode = string;
 
 const HOME_CAMPUS: Campus = "trondheim";
 
 export { currentAcademicYear };
 
-const MULTI_CAMPUS_PROGRAM_CODES: ReadonlySet<string> = new Set([
-    "BIDATA",
-    "BDIGSEC",
-]);
+function isMultiCampusCode(code: string): boolean {
+    return studyProgrammes().some((p) => p.multiCampus && p.feideCode === code);
+}
 
 const CAMPUS_COURSE_STEMS = [
     "IDAT",
@@ -964,7 +955,7 @@ export function partitionByCampus(
     const rejects =
         campus !== null &&
         campus !== HOME_CAMPUS &&
-        ((p: StudyProgram) => MULTI_CAMPUS_PROGRAM_CODES.has(p.code));
+        ((p: StudyProgram) => isMultiCampusCode(p.code));
 
     if (!rejects) return { allowed: programs, campusRejected: [] };
 
@@ -978,10 +969,7 @@ export function needsCampusFollowUp(
     programs: StudyProgram[],
     campus: Campus | null,
 ): boolean {
-    return (
-        campus === null &&
-        programs.some((p) => MULTI_CAMPUS_PROGRAM_CODES.has(p.code))
-    );
+    return campus === null && programs.some((p) => isMultiCampusCode(p.code));
 }
 
 async function fetchValidStudyPrograms(
@@ -1108,10 +1096,11 @@ export function resolveCampus(groups: FeideGroup[]): Campus | null {
     return tied ? null : best;
 }
 
-const ALLOWED_CODES: ReadonlySet<string> = new Set(ALLOWED_PROGRAM_CODES);
-
 function isAllowedCode(code: string | undefined): code is ProgramCode {
-    return code !== undefined && ALLOWED_CODES.has(code);
+    return (
+        code !== undefined &&
+        studyProgrammes().some((p) => p.feideCode === code)
+    );
 }
 
 export function cohortGroupsByProgramme(

@@ -1,4 +1,5 @@
 import { describe, expect } from "vitest";
+import { PERMISSIONS_SET } from "@leonardo/auth/rbac";
 import seed from "~/db/seed";
 import { integrationTest } from "~/test/config/integration";
 
@@ -41,6 +42,11 @@ describe("seed", () => {
                 columns: { name: true, permissions: true },
             });
             expect(positions).toHaveLength(9);
+            for (const position of positions) {
+                for (const permission of position.permissions ?? []) {
+                    expect(PERMISSIONS_SET.has(permission)).toBe(true);
+                }
+            }
             expect(
                 positions.find((p) => p.name === "Websjef")?.permissions,
             ).toEqual(["root"]);

@@ -31,6 +31,7 @@ export const institute = pgTable("institute", {
 export const studyProgramType = pgEnum("org_study_program_type", [
     "bachelor",
     "master",
+    "integrated",
 ]);
 
 export type StudyProgramType = (typeof studyProgramType)["enumValues"][number];

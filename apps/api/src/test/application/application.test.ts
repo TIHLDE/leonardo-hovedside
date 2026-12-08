@@ -170,42 +170,15 @@ describe("Søknader", () => {
     );
 
     integrationTest(
-        "støtte: both the general and the idrettslag variant submit and store",
+        "only expense applications can be submitted for now",
         async ({ ctx }) => {
-            const group = await setupGroup(ctx);
-            const member = await ctx.utils.createTestUser();
-            const client = await ctx.utils.clientForUser(member);
-
-            const base = {
-                contactName: "Test Testesen",
-                contactEmail: "test@tihlde.org",
-                groupSlug: group.slug,
-                purpose: "Støtte til kodekveld",
-                eventDescription: "Vi arrangerer kodekveld for medlemmene.",
-                justification: "Fremmer faglig aktivitet.",
-                totalAmountNok: 5000,
-                attachmentKeys: [] as string[],
-            };
-
-            const supportRoute = client.api.applications.support;
-            const sportsRoute = client.api.applications["sports-support"];
-            if (!supportRoute || !sportsRoute) {
-                throw new Error("Støtte-rutene er ikke registrert");
+            for (const path of ["support", "sports-support", "hs-case"]) {
+                const response = await ctx.app.request(
+                    `/api/applications/${path}`,
+                    { method: "POST" },
+                );
+                expect(response.status).toBe(404);
             }
-
-            const support = await supportRoute.$post({ json: base });
-            expect(support.status).toBe(201);
-            expect((await support.json()).pdfGenerated).toBe(true);
-
-            const sports = await sportsRoute.$post({
-                json: { ...base, totalAmountNok: 8000 },
-            });
-            expect(sports.status).toBe(201);
-            expect((await sports.json()).pdfGenerated).toBe(true);
-
-            const mine = await client.api.applications.mine.$get({ query: {} });
-            const types = (await mine.json()).map((a) => a.type).sort();
-            expect(types).toEqual(["sports_support", "support"]);
         },
     );
 
@@ -254,44 +227,6 @@ describe("Søknader", () => {
     );
 
     integrationTest(
-        "hs-case: a Vedtakssak requires an innstilling",
-        async ({ ctx }) => {
-            const member = await ctx.utils.createTestUser();
-            const client = await ctx.utils.clientForUser(member);
-
-            const base = {
-                contactName: "Test Testesen",
-                contactEmail: "test@tihlde.org",
-                caseName: "Nye vedtekter",
-                background: "Bakgrunn",
-                assessment: "Vurdering",
-                attachmentKeys: [],
-            };
-
-            const missing = await client.api.applications["hs-case"].$post({
-                json: { ...base, caseType: "decision" },
-            });
-            expect(missing.status).toBe(400);
-
-            const withRecommendation = await client.api.applications[
-                "hs-case"
-            ].$post({
-                json: {
-                    ...base,
-                    caseType: "decision",
-                    recommendation: "Innstiller på å vedta",
-                },
-            });
-            expect(withRecommendation.status).toBe(201);
-
-            const discussion = await client.api.applications["hs-case"].$post({
-                json: { ...base, caseType: "discussion" },
-            });
-            expect(discussion.status).toBe(201);
-        },
-    );
-
-    integrationTest(
         "handlers only see the types they may handle",
         async ({ ctx }) => {
             const group = await setupGroup(ctx);
@@ -312,17 +247,19 @@ describe("Søknader", () => {
                     attachmentKeys: [receiptKey],
                 },
             });
-            await memberClient.api.applications["hs-case"].$post({
-                json: {
-                    contactName: "Test Testesen",
-                    contactEmail: "test@tihlde.org",
-                    caseName: "En sak",
-                    caseType: "orientation",
-                    background: "Bakgrunn",
-                    assessment: "Vurdering",
-                    attachmentKeys: [],
-                },
-            });
+            await ctx.utils
+                .client({ "x-forwarded-for": "203.0.113.20" })
+                .api.company.contact.$post({
+                    json: {
+                        company: "Testbedrift AS",
+                        contactName: "Test Testesen",
+                        contactEmail: "test@testbedrift.no",
+                        eventTypes: ["Bedriftspresentasjon"],
+                        semesters: ["Høst 2026"],
+                        companyType: "Start-up",
+                        about: "Vi lager programvare.",
+                    },
+                });
 
             const finance = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(finance, [
@@ -339,16 +276,18 @@ describe("Søknader", () => {
             expect(financeItems).toHaveLength(1);
             expect(financeItems[0]?.type).toBe("expense");
 
-            const hs = await ctx.utils.createTestUser();
-            await ctx.utils.giveUserPermissions(hs, [
-                "applications:hs-case:view",
+            const company = await ctx.utils.createTestUser();
+            await ctx.utils.giveUserPermissions(company, [
+                "company-contact:view",
             ]);
-            const hsClient = await ctx.utils.clientForUser(hs);
+            const companyClient = await ctx.utils.clientForUser(company);
 
-            const hsList = await hsClient.api.applications.$get({ query: {} });
-            const hsItems = await hsList.json();
-            expect(hsItems).toHaveLength(1);
-            expect(hsItems[0]?.type).toBe("hs_case");
+            const companyList = await companyClient.api.applications.$get({
+                query: {},
+            });
+            const companyItems = await companyList.json();
+            expect(companyItems).toHaveLength(1);
+            expect(companyItems[0]?.type).toBe("company_contact");
 
             const memberList = await memberClient.api.applications.$get({
                 query: {},
@@ -480,27 +419,31 @@ describe("Søknader", () => {
             const member = await ctx.utils.createTestUser();
             const memberClient = await ctx.utils.clientForUser(member);
 
-            const created = await memberClient.api.applications["hs-case"]
+            const group = await setupGroup(ctx);
+            const receiptKey = await stageAttachment(ctx, member.id);
+            const created = await memberClient.api.applications.expense
                 .$post({
                     json: {
                         contactName: "Test Testesen",
                         contactEmail: "test@tihlde.org",
-                        caseName: "En sak",
-                        caseType: "orientation",
-                        background: "Bakgrunn",
-                        assessment: "Vurdering",
-                        attachmentKeys: [],
+                        amountNok: 100,
+                        expenseDate: "2026-07-20",
+                        groupSlug: group.slug,
+                        budgetType: "group_budget",
+                        description: "Noe",
+                        accountNumber: "1234.56.78901",
+                        attachmentKeys: [receiptKey],
                     },
                 })
                 .then((response) => response.json());
 
-            const finance = await ctx.utils.createTestUser();
-            await ctx.utils.giveUserPermissions(finance, [
-                "applications:expense:manage",
+            const company = await ctx.utils.createTestUser();
+            await ctx.utils.giveUserPermissions(company, [
+                "company-contact:manage",
             ]);
-            const financeClient = await ctx.utils.clientForUser(finance);
+            const companyClient = await ctx.utils.clientForUser(company);
 
-            const wrongHandler = await financeClient.api.applications[
+            const wrongHandler = await companyClient.api.applications[
                 ":id"
             ].status.$patch({
                 param: { id: created.id },
@@ -508,14 +451,14 @@ describe("Søknader", () => {
             });
             expect(wrongHandler.status).toBe(403);
 
-            const hs = await ctx.utils.createTestUser();
-            await ctx.utils.giveUserPermissions(hs, [
-                "applications:hs-case:view",
-                "applications:hs-case:manage",
+            const finance = await ctx.utils.createTestUser();
+            await ctx.utils.giveUserPermissions(finance, [
+                "applications:expense:view",
+                "applications:expense:manage",
             ]);
-            const hsClient = await ctx.utils.clientForUser(hs);
+            const financeClient = await ctx.utils.clientForUser(finance);
 
-            const updated = await hsClient.api.applications[
+            const updated = await financeClient.api.applications[
                 ":id"
             ].status.$patch({
                 param: { id: created.id },

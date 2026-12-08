@@ -12,10 +12,7 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) ble fylt av et skript i den gamle frontenden. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
 - `apps/web`: må sette opp `@shadcn/lint` på nytt, ellers håndheves ikke regelen om at UI-pakken eier utseendet ([ADR-0001](adr/0001-ui-eier-utseendet.md)).
 - `apps/web`: OAuth-sidene `login` og `/oauth/consent` må finnes på nettsiden, fordi API-et peker dit ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
-- `packages/auth/src/feide.ts`: `TIHLDE_CAMPUS`, `ALLOWED_PROGRAM_CODES` og campuslogikken må settes for Leonardos programmer ([ADR-0067](adr/0067-feide-campus-fra-emnekoder.md)).
-- `packages/auth/src/academic-year.ts`: `MASTER_STUDY_SLUGS` og `programmeLength` (standard 3) antar 3-årig bachelor og toårig master. Sjekk mot industridesign før alumni-reglene stoles på ([ADR-0074](adr/0074-master-og-klassetrinn.md)).
-- `apps/api/src/db/seed/org.ts`: grupper, verv og adresser er Leonardos (fra industrielldesign.no). Institutter og studieprogrammer er fortsatt TIHLDEs og byttes sammen med Feide-programkodene. Sjekk med styret at tilgangene per verv stemmer ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
-- `apps/api/src/lib/application/recipients.ts`: søknadstypene `sports_support` og `hs_case` er TIHLDEs. Spør Leonardo hvilke søknader de vil ha.
+- `apps/api/src/db/seed/org.ts`: grupper, verv og adresser er Leonardos (fra industrielldesign.no). Institutt (IPD) og studieprogram (MTDESIG) er også Leonardos ([ADR-0161](adr/0161-studieprogrammer-i-en-liste.md)). Sjekk med styret at tilgangene per verv stemmer ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
 - `packages/auth/src/de-eldstes-raad.ts`: De Eldstes Raad er en TIHLDE-ordning og opprettes ikke lenger i seeden. Fjern koden hvis Leonardo ikke vil ha den.
 - `apps/api/src/lib/asset/index.ts`: `MAX_FILE_SIZE` (50 MB) er valgt ut fra TÖDDEL. Vurder ut fra hva Leonardo laster opp, og hold nginx i takt ([ADR-0051](adr/0051-filstorrelse-og-nginx.md)).
 - `apps/api/src/lib/event/strikes.ts` og `no-show.ts`: frysperioder, ventetider og antall prikker er TIHLDEs regler ([ADR-0146](adr/0146-prikkenes-levetid-og-no-show.md)).
