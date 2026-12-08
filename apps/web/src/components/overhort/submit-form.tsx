@@ -1,17 +1,19 @@
 import { type FormEvent, useId, useState } from "react";
-import { Button } from "@leonardo/ui/ui/button";
 import { Input } from "@leonardo/ui/ui/input";
 import { Textarea } from "@leonardo/ui/ui/textarea";
+import { cn } from "@leonardo/ui/utils";
+import {
+    Field,
+    FormFeedback,
+    type FormStatus,
+    inputClass,
+    SubmitButton,
+    textareaClass,
+} from "#/components/form/form-parts";
 import { ApiError, apiPost } from "#/lib/api";
 
 const TEXT_MAX = 500;
 const SAID_BY_MAX = 100;
-
-type Status =
-    | { kind: "idle" }
-    | { kind: "sending" }
-    | { kind: "sent" }
-    | { kind: "error"; message: string };
 
 function errorMessage(error: unknown) {
     if (error instanceof ApiError && error.status === 429) {
@@ -28,7 +30,7 @@ export function SubmitForm() {
     const saidById = useId();
     const [text, setText] = useState("");
     const [saidBy, setSaidBy] = useState("");
-    const [status, setStatus] = useState<Status>({ kind: "idle" });
+    const [status, setStatus] = useState<FormStatus>({ kind: "idle" });
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -55,10 +57,11 @@ export function SubmitForm() {
 
     return (
         <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-                <label htmlFor={textId} className="text-lg font-bold">
-                    Hva hørte du?
-                </label>
+            <Field
+                id={textId}
+                label="Hva hørte du?"
+                hint={`${text.length} av ${TEXT_MAX} tegn`}
+            >
                 <Textarea
                     id={textId}
                     value={text}
@@ -72,50 +75,29 @@ export function SubmitForm() {
                     rows={4}
                     required
                     aria-invalid={status.kind === "error" || undefined}
-                    className="min-h-32 rounded-none border-2 border-ink bg-background font-mono"
+                    className={cn(textareaClass, "font-mono")}
                 />
-                <p className="text-sm text-muted-foreground">
-                    {text.length} av {TEXT_MAX} tegn
-                </p>
-            </div>
-            <div className="flex flex-col gap-2">
-                <label htmlFor={saidById} className="text-lg font-bold">
-                    Hvem sa det?{" "}
-                    <span className="font-normal">(valgfritt)</span>
-                </label>
+            </Field>
+            <Field id={saidById} label="Hvem sa det?" optional>
                 <Input
                     id={saidById}
                     value={saidBy}
                     onChange={(event) => setSaidBy(event.target.value)}
                     maxLength={SAID_BY_MAX}
                     autoComplete="off"
-                    className="h-10 rounded-none border-2 border-ink bg-background"
+                    className={inputClass}
                 />
-            </div>
+            </Field>
             <div className="flex flex-wrap items-center gap-5">
-                <Button
-                    type="submit"
-                    disabled={status.kind === "sending"}
-                    className="h-12 rounded-pill px-8 text-lg font-bold tracking-nav italic shadow-raised"
-                >
-                    {status.kind === "sending" ? "Sender …" : "Send inn"}
-                </Button>
+                <SubmitButton status={status}>Send inn</SubmitButton>
                 <p className="text-muted-foreground">
                     Anonymt. Styret ser på sitatet før det vises.
                 </p>
             </div>
-            <div aria-live="polite">
-                {status.kind === "sent" ? (
-                    <p className="text-lg font-bold text-link">
-                        Takk! Sitatet er sendt til styret.
-                    </p>
-                ) : null}
-                {status.kind === "error" ? (
-                    <p role="alert" className="text-destructive">
-                        {status.message}
-                    </p>
-                ) : null}
-            </div>
+            <FormFeedback
+                status={status}
+                sent="Takk! Sitatet er sendt til styret."
+            />
         </form>
     );
 }

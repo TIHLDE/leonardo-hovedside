@@ -20,7 +20,7 @@ export function PositionCard({ position }: { position: Position }) {
 
     return (
         <article className="flex h-full flex-col gap-4 border-2 border-ink bg-background p-6">
-            <div className="grid size-24 place-items-center overflow-hidden rounded-full border-2 border-ink bg-leo-blue-100">
+            <div className="grid size-24 place-items-center overflow-hidden rounded-full border-2 border-ink bg-leo-blue-300">
                 {holder?.image ? (
                     <img
                         src={holder.image}

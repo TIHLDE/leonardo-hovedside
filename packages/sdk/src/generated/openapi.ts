@@ -2457,6 +2457,26 @@ export interface paths {
         patch: operations["reviewOverheard"];
         trace?: never;
     };
+    "/api/whistleblowing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report something that happened
+         * @description Public and anonymous. The message is e-mailed to the whistleblowing address and is not stored. The sender's IP is only used as a rate-limit key for an hour. Five reports an hour per client.
+         */
+        post: operations["submitWhistleblowingReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/toddel": {
         parameters: {
             query?: never;
@@ -5989,6 +6009,15 @@ export interface components {
         };
         DeleteOverheardResponse: {
             message: string;
+        };
+        WhistleblowingReportResponse: {
+            message: string;
+        };
+        WhistleblowingReport: {
+            /** @description What happened. Sent on by e-mail and never stored */
+            message: string;
+            /** @description E-mail or phone number, only if the sender wants an answer */
+            contact?: string;
         };
         ToddelIssue: {
             /** @description Lepton's running count, not the number on the cover */
@@ -14049,6 +14078,51 @@ export interface operations {
             };
             /** @description Not Found - Quote not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submitWhistleblowingReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhistleblowingReport"];
+            };
+        };
+        responses: {
+            /** @description Report sent */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhistleblowingReportResponse"];
+                };
+            };
+            /** @description Bad Request - Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many reports from this client */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The e-mail could not be sent */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
