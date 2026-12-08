@@ -88,7 +88,8 @@ describe("Restarting an abandoned Vipps checkout", () => {
             const res = await client.api.event[":eventId"].payment.$post({
                 param: { eventId: event.id },
                 json: {
-                    returnUrl: "https://tihlde.org/arrangementer/test",
+                    returnUrl:
+                        "https://industrielldesign.no/arrangementer/test",
                     userFlow: "WEB_REDIRECT",
                 },
             });
@@ -124,7 +125,8 @@ describe("Restarting an abandoned Vipps checkout", () => {
             const res = await client.api.event[":eventId"].payment.$post({
                 param: { eventId: event.id },
                 json: {
-                    returnUrl: "https://tihlde.org/arrangementer/test",
+                    returnUrl:
+                        "https://industrielldesign.no/arrangementer/test",
                     userFlow: "WEB_REDIRECT",
                 },
             });
@@ -148,7 +150,8 @@ describe("Restarting an abandoned Vipps checkout", () => {
             const res = await client.api.event[":eventId"].payment.$post({
                 param: { eventId: event.id },
                 json: {
-                    returnUrl: "https://tihlde.org/arrangementer/test",
+                    returnUrl:
+                        "https://industrielldesign.no/arrangementer/test",
                     userFlow: "WEB_REDIRECT",
                 },
             });
@@ -178,7 +181,8 @@ describe("Restarting an abandoned Vipps checkout", () => {
             const res = await client.api.event[":eventId"].payment.$post({
                 param: { eventId: event.id },
                 json: {
-                    returnUrl: "https://tihlde.org/arrangementer/test",
+                    returnUrl:
+                        "https://industrielldesign.no/arrangementer/test",
                     userFlow: "WEB_REDIRECT",
                 },
             });
@@ -215,7 +219,8 @@ describe("Restarting an abandoned Vipps checkout", () => {
             const res = await client.api.event[":eventId"].payment.$post({
                 param: { eventId: event.id },
                 json: {
-                    returnUrl: "https://tihlde.org/arrangementer/test",
+                    returnUrl:
+                        "https://industrielldesign.no/arrangementer/test",
                     userFlow: "WEB_REDIRECT",
                 },
             });
@@ -254,7 +259,8 @@ describe("Restarting an abandoned Vipps checkout", () => {
                 client.api.event[":eventId"].payment.$post({
                     param: { eventId: event.id },
                     json: {
-                        returnUrl: "https://tihlde.org/arrangementer/test",
+                        returnUrl:
+                            "https://industrielldesign.no/arrangementer/test",
                         userFlow: "WEB_REDIRECT",
                     },
                 });

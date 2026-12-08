@@ -81,7 +81,7 @@ describe("my upcoming registrations", () => {
             expect(activityRow?.location).toBe("Klatresenteret");
             expect(activityRow?.image).toBe("https://example.com/klatring.jpg");
             expect(activityRow?.imageAlt).toBe("Klatrevegg");
-            expect(activityRow?.organizer).toBe("TIHLDE Basket");
+            expect(activityRow?.organizer).toBe("Leonardo Basket");
 
             const waitlistRow = body.find((e) => e.slug === waitlisted.slug);
             expect(waitlistRow?.status).toBe("waitlisted");

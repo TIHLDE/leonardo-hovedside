@@ -7,7 +7,7 @@ const recipientsByType: Record<ApplicationType, string[]> = {
     expense: [FINANCE],
     support: [FINANCE, LEADER],
     sports_support: [FINANCE],
-    hs_case: [LEADER],
+    board_case: [LEADER],
     company_contact: ["bedriftskontakt@industrielldesign.no"],
 };
 

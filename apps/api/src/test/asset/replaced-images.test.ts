@@ -18,7 +18,7 @@ async function uploadImage(ctx: IntegrationTestContext): Promise<{
         contentType: "image/webp",
     });
 
-    return { key, url: `https://photon.tihlde.org/api/assets/${key}` };
+    return { key, url: `https://api.industrielldesign.no/api/assets/${key}` };
 }
 
 async function bothStates(ctx: IntegrationTestContext, keys: string[]) {

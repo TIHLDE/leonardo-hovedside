@@ -20,7 +20,7 @@ describe("create event", () => {
                     title: "Test Event",
                     description: "A test event description",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo, Norway",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",
@@ -103,7 +103,7 @@ describe("create event", () => {
             expect(refused.status).toBe(400);
 
             const created = await client.api.event.$post({
-                json: event("index"),
+                json: event("webba"),
             });
             expect(created.status).toBe(201);
             const { eventId } = await created.json();
@@ -134,7 +134,7 @@ describe("create event", () => {
                     title: "Test Event",
                     description: "A test event description",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo, Norway",
                     imageUrl: null,
                     start: "2025-12-01T20:00:00Z",
@@ -178,7 +178,7 @@ describe("create event", () => {
                     title: "Test Event No Waitlist",
                     description: "A test event without waitlist",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo, Norway",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",
@@ -222,7 +222,7 @@ describe("create event", () => {
                     title: "Test Event With Contact",
                     description: "A test event with contact person",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo, Norway",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",
@@ -266,7 +266,7 @@ describe("create event", () => {
                     title: "Facebook-vegg",
                     description: "Ingen påmelding, bare møt opp",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo, Norway",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",
@@ -310,7 +310,7 @@ describe("create event", () => {
                     title: "Test Event",
                     description: "A test event description",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo, Norway",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",
@@ -352,7 +352,7 @@ describe("create event", () => {
                     title: "Test Event",
                     description: "A test event description",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo, Norway",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",

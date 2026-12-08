@@ -7,7 +7,7 @@ import { and, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-const FRONTEND = "https://tihlde.org";
+const FRONTEND = "https://industrielldesign.no";
 
 const credentialsOf = (
     db: Parameters<typeof revokeUnprovenCredentials>[0],
@@ -107,20 +107,23 @@ describe("revokeUnprovenCredentials", () => {
 describe("passwordSetupRedirect", () => {
     it("carries the original destination along", () => {
         expect(
-            passwordSetupRedirect("https://tihlde.org/arrangementer", FRONTEND),
+            passwordSetupRedirect(
+                "https://industrielldesign.no/arrangementer",
+                FRONTEND,
+            ),
         ).toBe(
-            "https://tihlde.org/velg-passord?redirectTo=%2Farrangementer&passwordRevoked=1",
+            "https://industrielldesign.no/velg-passord?redirectTo=%2Farrangementer&passwordRevoked=1",
         );
     });
 
     it("keeps the query string of where they were headed", () => {
         expect(
             passwordSetupRedirect(
-                "https://tihlde.org/arrangementer?side=2",
+                "https://industrielldesign.no/arrangementer?side=2",
                 FRONTEND,
             ),
         ).toBe(
-            "https://tihlde.org/velg-passord?redirectTo=%2Farrangementer%3Fside%3D2&passwordRevoked=1",
+            "https://industrielldesign.no/velg-passord?redirectTo=%2Farrangementer%3Fside%3D2&passwordRevoked=1",
         );
     });
 
@@ -128,14 +131,14 @@ describe("passwordSetupRedirect", () => {
         expect(
             passwordSetupRedirect("https://example.com/whatever", FRONTEND),
         ).toBe(
-            "https://tihlde.org/velg-passord?redirectTo=%2F&passwordRevoked=1",
+            "https://industrielldesign.no/velg-passord?redirectTo=%2F&passwordRevoked=1",
         );
     });
 
     it("leaves the redirect alone when it already points at the setup page", () => {
         expect(
             passwordSetupRedirect(
-                "https://tihlde.org/velg-passord?redirectTo=%2F&passwordRevoked=1",
+                "https://industrielldesign.no/velg-passord?redirectTo=%2F&passwordRevoked=1",
                 FRONTEND,
             ),
         ).toBeNull();

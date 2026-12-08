@@ -25,7 +25,7 @@ function fakeQueueService() {
 }
 
 const email = {
-    options: { to: "member@test.tihlde.org" },
+    options: { to: "member@test.industrielldesign.no" },
     content: { subject: "Nullstill passord", html: "<p>lenke</p>" },
 } as unknown as EmailQueueJobData;
 

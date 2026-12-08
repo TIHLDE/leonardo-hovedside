@@ -15,5 +15,3 @@ I studie- og kullgrupper er medlemskap nødvendig, men ikke nok: medlemslista in
 Er botsystemet slått av, skjules alle bøter (`requireFinesGroup`). Lovverket bruker bevisst ikke den sjekken, fordi gruppa må kunne skrive paragrafene før systemet slås på. En bot kan bare vise til en paragraf i sin egen gruppes lovverk.
 
 Kode: `apps/api/src/routes/groups/fines/permissions.ts` (isFinesEligibleMember, requireFinesGroup, canViewFines, wasEverGroupMember, canUpdateFines), `create.ts`, `update.ts`, `list.ts`, `get.ts`, `batch.ts`, `apps/api/src/routes/groups/laws/permissions.ts` (canManageLaws), `apps/api/src/routes/groups/get.ts`, `apps/api/src/routes/groups/schema.ts` (groupDetailSchema)
-
-TIHLDE-spesifikt: vurder å fjerne.

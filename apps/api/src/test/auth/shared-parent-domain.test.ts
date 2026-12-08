@@ -6,19 +6,19 @@ describe("sharedParentDomain", () => {
     it("finds the parent when the API is a subdomain of the frontend", () => {
         expect(
             sharedParentDomain(
-                "https://tihlde.org",
-                "https://photon.tihlde.org",
+                "https://industrielldesign.no",
+                "https://api.industrielldesign.no",
             ),
-        ).toBe("tihlde.org");
+        ).toBe("industrielldesign.no");
     });
 
     it("finds the parent when both are sibling subdomains", () => {
         expect(
             sharedParentDomain(
-                "https://kvark.tihlde.org",
-                "https://photon.tihlde.org",
+                "https://www.industrielldesign.no",
+                "https://api.industrielldesign.no",
             ),
-        ).toBe("tihlde.org");
+        ).toBe("industrielldesign.no");
     });
 
     it("returns undefined for identical hosts (localhost dev)", () => {
@@ -33,15 +33,18 @@ describe("sharedParentDomain", () => {
     it("returns undefined for unrelated hosts", () => {
         expect(
             sharedParentDomain(
-                "https://kvark.vercel.app",
-                "https://photon.tihlde.org",
+                "https://leonardo-preview.vercel.app",
+                "https://api.industrielldesign.no",
             ),
         ).toBeUndefined();
     });
 
     it("never widens the cookie to a bare TLD", () => {
         expect(
-            sharedParentDomain("https://tihlde.org", "https://ntnu.org"),
+            sharedParentDomain(
+                "https://industrielldesign.no",
+                "https://ntnu.org",
+            ),
         ).toBeUndefined();
     });
 });

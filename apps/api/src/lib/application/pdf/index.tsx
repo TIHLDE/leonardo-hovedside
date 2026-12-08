@@ -11,7 +11,7 @@ import {
 } from "../labels";
 import type { ApplicationWithDetails } from "../types";
 import { ExpensePdf } from "./expense";
-import { HsCasePdf } from "./hs-case";
+import { BoardCasePdf } from "./board-case";
 import { SupportPdf } from "./support";
 
 async function loadAttachments(
@@ -134,24 +134,24 @@ export async function renderApplicationPdf(
             );
         }
 
-        case "hs_case": {
-            const hsCase = application.hsCase;
-            if (!hsCase) {
+        case "board_case": {
+            const boardCase = application.boardCase;
+            if (!boardCase) {
                 throw new Error(
-                    `HS case application ${application.id} has no detail row`,
+                    `Board case application ${application.id} has no detail row`,
                 );
             }
 
             return appendPdfAttachments(
                 await renderToBuffer(
-                    <HsCasePdf
+                    <BoardCasePdf
                         contactName={application.contactName}
                         contactEmail={application.contactEmail}
-                        caseName={hsCase.caseName}
-                        caseType={applicationCaseTypeLabels[hsCase.caseType]}
-                        background={hsCase.background}
-                        assessment={hsCase.assessment}
-                        recommendation={hsCase.recommendation}
+                        caseName={boardCase.caseName}
+                        caseType={applicationCaseTypeLabels[boardCase.caseType]}
+                        background={boardCase.background}
+                        assessment={boardCase.assessment}
+                        recommendation={boardCase.recommendation}
                         images={images}
                     />,
                 ),
@@ -166,4 +166,4 @@ export async function renderApplicationPdf(
     }
 }
 
-export { ExpensePdf, HsCasePdf, SupportPdf };
+export { ExpensePdf, BoardCasePdf, SupportPdf };

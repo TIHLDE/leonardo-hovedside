@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildICalendar } from "~/lib/event/ical";
 
 const baseEvent = {
-    uid: "abc@tihlde.org",
+    uid: "abc@industrielldesign.no",
     start: new Date("2026-08-20T17:00:00.000Z"),
     end: new Date("2026-08-20T19:00:00.000Z"),
     summary: "Bedpres",
@@ -11,8 +11,8 @@ const baseEvent = {
 describe("buildICalendar", () => {
     it("wraps the events in a VCALENDAR with CRLF line endings", () => {
         const ics = buildICalendar({
-            name: "TIHLDE",
-            productId: "tihlde.org",
+            name: "Leonardo",
+            productId: "industrielldesign.no",
             events: [baseEvent],
         });
 
@@ -20,14 +20,14 @@ describe("buildICalendar", () => {
         expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
         expect(ics).toContain("DTSTART:20260820T170000Z");
         expect(ics).toContain("DTEND:20260820T190000Z");
-        expect(ics).toContain("UID:abc@tihlde.org");
+        expect(ics).toContain("UID:abc@industrielldesign.no");
         expect(ics).toContain("SUMMARY:Bedpres");
     });
 
     it("escapes commas, semicolons, backslashes and newlines in text", () => {
         const ics = buildICalendar({
-            name: "TIHLDE",
-            productId: "tihlde.org",
+            name: "Leonardo",
+            productId: "industrielldesign.no",
             events: [
                 {
                     ...baseEvent,
@@ -43,8 +43,8 @@ describe("buildICalendar", () => {
 
     it("folds lines longer than 75 octets", () => {
         const ics = buildICalendar({
-            name: "TIHLDE",
-            productId: "tihlde.org",
+            name: "Leonardo",
+            productId: "industrielldesign.no",
             events: [{ ...baseEvent, summary: "æ".repeat(120) }],
         });
 

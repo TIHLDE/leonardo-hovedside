@@ -9,4 +9,4 @@ Kode: `apps/api/src/lib/service/api-key.ts` (API_KEY_PERMISSION_REGISTRY, create
 ## Konsekvenser
 
 - En rute bak `requireAuthOrApiKey` må selv sjekke om den vil ha nøkkel eller bruker. `POST /user/register` godtar bare nøkkel.
-- Prefikset er `leonardo_`, mens doc-kommentarene fortsatt sier `photon_`.
+- Prefikset er `leonardo_`.

@@ -112,8 +112,8 @@ export const createSupportApplicationSchema = Schema(
     }),
 );
 
-export const createHsCaseApplicationSchema = Schema(
-    "CreateHsCaseApplication",
+export const createBoardCaseApplicationSchema = Schema(
+    "CreateBoardCaseApplication",
     z
         .object({
             ...contactSchema,
@@ -254,7 +254,7 @@ export const applicationDetailSchema = Schema(
                 group: groupRefSchema,
             })
             .nullable(),
-        hsCase: z
+        boardCase: z
             .object({
                 caseName: z.string(),
                 caseType: z.enum(applicationCaseTypeVariants),

@@ -7,18 +7,18 @@ import type { LoggerType } from "~/middleware/logger";
 import { buildEmailDetails } from "./serialize";
 
 const handlerLabels: Record<ApplicationWithDetails["type"], string> = {
-    expense: "Finansminister",
-    support: "Finansminister og Hovedstyret",
-    sports_support: "IdKom",
-    hs_case: "Hovedstyret",
-    company_contact: "Næringslivsminister",
+    expense: "Økonomiansvarlig",
+    support: "Økonomiansvarlig og styret",
+    sports_support: "Styret",
+    board_case: "Styret",
+    company_contact: "Bedriftskontakt",
 };
 
 const headlines: Record<ApplicationWithDetails["type"], string> = {
     expense: "Nytt utlegg til godkjenning",
     support: "Ny søknad om støtte",
     sports_support: "Ny søknad om støtte til idrettslag",
-    hs_case: "Ny sak meldt inn til HS",
+    board_case: "Ny sak meldt inn til styret",
     company_contact: "Ny henvendelse fra bedrift",
 };
 

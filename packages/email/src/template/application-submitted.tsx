@@ -46,7 +46,7 @@ ApplicationSubmittedEmail.PreviewProps = {
     typeLabel: "Utlegg",
     submitterName: "Ola Nordmann",
     details: [
-        { label: "Gruppe", value: "Index" },
+        { label: "Gruppe", value: "Webba" },
         { label: "Beløp", value: "1 249,00 kr" },
         { label: "Dato", value: "12. november 2026" },
     ],

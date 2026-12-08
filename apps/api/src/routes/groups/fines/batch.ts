@@ -96,7 +96,7 @@ export const batchUpdateUserFinesRoute = route().patch(
         summary: "Update all of one member's fines",
         operationId: "batchUpdateUserFines",
         description:
-            "Set the same status on every fine the member has in this group, regardless of any filter the caller is currently looking at (Lepton parity). Requires being the fines admin (botsjef) or the group's leader.",
+            "Set the same status on every fine the member has in this group, regardless of any filter the caller is currently looking at. Requires being the fines admin (botsjef) or the group's leader.",
     })
         .schemaResponse({
             statusCode: 200,

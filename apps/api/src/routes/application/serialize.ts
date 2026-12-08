@@ -9,7 +9,7 @@ import {
 import type { ApplicationWithDetails } from "~/lib/application/types";
 
 function buildTitle(application: ApplicationWithDetails): string {
-    if (application.hsCase) return application.hsCase.caseName;
+    if (application.boardCase) return application.boardCase.caseName;
     if (application.companyContact) return application.companyContact.company;
     if (application.expense) {
         return `${application.expense.group.name} – ${formatNok(application.expense.amountNok)}`;
@@ -105,15 +105,15 @@ export function serializeApplicationDetail(
                   group: application.support.group,
               }
             : null,
-        hsCase: application.hsCase
+        boardCase: application.boardCase
             ? {
-                  caseName: application.hsCase.caseName,
-                  caseType: application.hsCase.caseType,
+                  caseName: application.boardCase.caseName,
+                  caseType: application.boardCase.caseType,
                   caseTypeLabel:
-                      applicationCaseTypeLabels[application.hsCase.caseType],
-                  background: application.hsCase.background,
-                  assessment: application.hsCase.assessment,
-                  recommendation: application.hsCase.recommendation,
+                      applicationCaseTypeLabels[application.boardCase.caseType],
+                  background: application.boardCase.background,
+                  assessment: application.boardCase.assessment,
+                  recommendation: application.boardCase.recommendation,
               }
             : null,
         companyContact: application.companyContact
@@ -152,12 +152,14 @@ export function buildEmailDetails(
         ];
     }
 
-    if (application.hsCase) {
+    if (application.boardCase) {
         return [
-            { label: "Sak", value: application.hsCase.caseName },
+            { label: "Sak", value: application.boardCase.caseName },
             {
                 label: "Type",
-                value: applicationCaseTypeLabels[application.hsCase.caseType],
+                value: applicationCaseTypeLabels[
+                    application.boardCase.caseType
+                ],
             },
         ];
     }

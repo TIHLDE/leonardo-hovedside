@@ -136,7 +136,7 @@ describe("event open to alumni", () => {
                     title: "Alumnifest",
                     description: "Åpen for dem som har gått ut",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Trondheim",
                     imageUrl: null,
                     start: "2026-12-01T18:00:00Z",

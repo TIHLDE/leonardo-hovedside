@@ -52,8 +52,8 @@ describe("syncBaselineRoles", () => {
             await ctx.db
                 .insert(schema.group)
                 .values({
-                    slug: "index",
-                    name: "Index",
+                    slug: "webba",
+                    name: "Webba",
                     type: "SUBGROUP",
                     finesInfo: "",
                     finesActivated: false,
@@ -64,7 +64,7 @@ describe("syncBaselineRoles", () => {
                 .insert(schema.groupMembership)
                 .values({
                     userId: user.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     role: "member",
                 })
                 .onConflictDoNothing();

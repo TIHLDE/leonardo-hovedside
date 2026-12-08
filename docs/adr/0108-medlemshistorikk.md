@@ -10,7 +10,7 @@ Valg i tabellen:
 - `role` er fritekst og ikke enum. Tabellen skal bare vokse og vise det som var sant da, og verdien vises bare, den sammenlignes aldri.
 - En unik indeks på (bruker, gruppe, sluttdato) gjør at en ny import eller to samtidige utmeldinger ikke lager duplikater (`onConflictDoNothing`). Ingen rad skrives hvis det ikke fantes noe medlemskap, så kallet er trygt å gjenta.
 
-«Tidligere medlemmer», både per gruppe og per bruker, holder utenfor alle som er medlem i dag (de har kommet tilbake), og bruker bare siste periode per person. Den tilbakefylte Lepton-historikken har også rader for rolleendringer hos folk som aldri gikk ut, og de faller bort på samme måte.
+«Tidligere medlemmer», både per gruppe og per bruker, holder utenfor alle som er medlem i dag (de har kommet tilbake), og bruker bare siste periode per person. Den tilbakefylte historikken fra importen har også rader for rolleendringer hos folk som aldri gikk ut, og de faller bort på samme måte.
 
 Kode: `packages/db/src/schema/org.ts` (`groupMembershipHistory`), `apps/api/src/lib/group/index.ts` (removeUserFromGroup, removeUserPositionsInGroup), `apps/api/src/routes/groups/members/history.ts`, `apps/api/src/routes/user/get.ts`
 

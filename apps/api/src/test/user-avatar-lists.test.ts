@@ -4,8 +4,9 @@ import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-const FEIDE_IMAGE = "https://photon.tihlde.org/api/assets/feide.webp";
-const UPLOADED_IMAGE = "https://photon.tihlde.org/api/assets/uploads/me.webp";
+const FEIDE_IMAGE = "https://api.industrielldesign.no/api/assets/feide.webp";
+const UPLOADED_IMAGE =
+    "https://api.industrielldesign.no/api/assets/uploads/me.webp";
 
 async function memberWithUploadedAvatar(ctx: IntegrationTestContext) {
     const user = await ctx.utils.createTestUser();

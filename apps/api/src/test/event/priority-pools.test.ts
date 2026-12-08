@@ -11,7 +11,7 @@ const baseEventBody = {
     title: "Priority Pool Event",
     description: "Event for testing priority pool validation",
     categorySlug: "bedpres",
-    organizerGroupSlug: "index",
+    organizerGroupSlug: "webba",
     location: "Trondheim",
     imageUrl: "https://example.com/image.png",
     imageAlt: null,
@@ -159,8 +159,8 @@ describe("priority pool validation", () => {
                 json: {
                     ...baseEventBody,
                     priorityPools: [
-                        { groupSlug: "index", classYear: null },
-                        { groupSlug: "index", classYear: null },
+                        { groupSlug: "webba", classYear: null },
+                        { groupSlug: "webba", classYear: null },
                     ],
                 },
             });
@@ -284,7 +284,7 @@ describe("priority pool validation", () => {
             const response = await client.api.event.$post({
                 json: {
                     ...baseEventBody,
-                    priorityPools: [{ groupSlug: "index", classYear: 1 }],
+                    priorityPools: [{ groupSlug: "webba", classYear: 1 }],
                 },
             });
 
@@ -302,7 +302,7 @@ describe("priority pool validation", () => {
                 { groupSlug: null, classYear: 1 },
                 { groupSlug: "dataingenir", classYear: 2 },
                 { groupSlug: "digital-samhandling", classYear: 4 },
-                { groupSlug: "index", classYear: null },
+                { groupSlug: "webba", classYear: null },
             ];
 
             const createResponse = await client.api.event.$post({

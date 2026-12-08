@@ -25,7 +25,7 @@ import { notifyApplicationSubmitted } from "./notify";
 import {
     createApplicationResponseSchema,
     createExpenseApplicationSchema,
-    createHsCaseApplicationSchema,
+    createBoardCaseApplicationSchema,
     createSupportApplicationSchema,
 } from "./schema";
 
@@ -131,7 +131,7 @@ export const createExpenseRoute = route().post(
         summary: "Submit an expense claim",
         operationId: "createExpenseApplication",
         description:
-            "Submit an utlegg. Any authenticated member may submit; the claim is handled by the Finansminister.",
+            "Submit an utlegg. Any authenticated member may submit; the claim is handled by the økonomiansvarlig.",
     })
         .schemaResponse({
             statusCode: 201,
@@ -270,7 +270,7 @@ export const createSupportRoute = createSupportRouteFor("support", {
     operationId: "createSupportApplication",
     summary: "Apply for financial support",
     description:
-        "Submit a søknad om støtte. Handled by the Finansminister and Hovedstyret.",
+        "Submit a søknad om støtte. Handled by the økonomiansvarlig and Styret.",
 });
 
 export const createSportsSupportRoute = createSupportRouteFor(
@@ -280,18 +280,18 @@ export const createSportsSupportRoute = createSupportRouteFor(
         operationId: "createSportsSupportApplication",
         summary: "Apply for sports club support",
         description:
-            "Submit a søknad om støtte til idrettslag. Handled by IdKom.",
+            "Submit a søknad om støtte til idrettslag. Handled by Styret.",
     },
 );
 
-export const createHsCaseRoute = route().post(
-    "/hs-case",
+export const createBoardCaseRoute = route().post(
+    "/board-case",
     describeRoute({
         tags: ["applications"],
-        summary: "Submit a case to Hovedstyret",
-        operationId: "createHsCaseApplication",
+        summary: "Submit a case to Styret",
+        operationId: "createBoardCaseApplication",
         description:
-            "Submit a sak til HS. A Vedtakssak must include a recommendation.",
+            "Submit a sak til styret. A Vedtakssak must include a recommendation.",
     })
         .schemaResponse({
             statusCode: 201,
@@ -304,7 +304,7 @@ export const createHsCaseRoute = route().post(
         .unauthorized()
         .build(),
     requireAuth,
-    validator("json", createHsCaseApplicationSchema),
+    validator("json", createBoardCaseApplicationSchema),
     async (c) => {
         const body = c.req.valid("json");
         const ctx = c.get("ctx");
@@ -314,13 +314,13 @@ export const createHsCaseRoute = route().post(
 
         const id = await insertBase(
             ctx,
-            "hs_case",
+            "board_case",
             user.id,
             body.contactName,
             body.contactEmail,
         );
 
-        await ctx.db.insert(schema.applicationHsCase).values({
+        await ctx.db.insert(schema.applicationBoardCase).values({
             applicationId: id,
             caseName: body.caseName,
             caseType: body.caseType,

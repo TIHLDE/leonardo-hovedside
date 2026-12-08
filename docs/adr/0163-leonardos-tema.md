@@ -19,6 +19,6 @@ Figma har skarpe hjørner på kort, header og logo, så `--radius` er 0. Pillekn
 
 Fonten er Helvetica, med Arial som reserve, og Courier for Overhørt. Helvetica er ikke en webfont vi kan laste fritt. Den vises der systemet har den, og ellers vises Arial. Store overskrifter bruker `text-display`: fet, skrå, store bokstaver og en forskjøvet skygge i mørkere tone, satt med `--display-shadow`.
 
-Erstatter [ADR-0002](0002-tema-tokens.md) (TIHLDEs palett) og [ADR-0006](0006-hero-animasjon.md) (bølgene, som er fjernet).
+Erstatter [ADR-0002](0002-tema-tokens.md) (den gamle paletten) og [ADR-0006](0006-hero-animasjon.md) (bølgene, som er fjernet).
 
 Kode: `packages/ui/src/styles.css`, `packages/email/src/components/theme.ts`, `docs/design-system.md`

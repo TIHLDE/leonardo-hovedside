@@ -24,7 +24,7 @@ function createEventBody(overrides: Record<string, unknown>) {
         title: "Test Event",
         description: "A test event description",
         categorySlug: "bedpres",
-        organizerGroupSlug: "index",
+        organizerGroupSlug: "webba",
         location: "Oslo, Norway",
         imageUrl: null,
         start: "2025-12-01T18:00:00Z",

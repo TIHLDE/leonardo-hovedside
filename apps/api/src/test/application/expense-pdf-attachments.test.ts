@@ -41,7 +41,7 @@ function expenseApplication(assetKeys: string[]): ApplicationWithDetails {
             description: "Pizza til dugnad",
             accountNumber: "1234.56.78903",
             budgetType: "drift",
-            group: { name: "Index" },
+            group: { name: "Webba" },
         },
     } as unknown as ApplicationWithDetails;
 }

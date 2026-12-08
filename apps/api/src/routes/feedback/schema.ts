@@ -59,7 +59,7 @@ export const updateFeedbackSchema = Schema(
             .optional()
             .meta({
                 description:
-                    "Why Index rejected it. Only allowed with status 'rejected'; cleared when the status changes.",
+                    "Why Webba rejected it. Only allowed with status 'rejected'; cleared when the status changes.",
             }),
     }),
 );

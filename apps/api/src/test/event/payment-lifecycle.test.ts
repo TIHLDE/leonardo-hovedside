@@ -249,7 +249,7 @@ describe("Paid event payment lifecycle", () => {
 
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     classYear: null,
                 });
 
@@ -284,7 +284,7 @@ describe("Paid event payment lifecycle", () => {
                 });
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: prioritizedData.user.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     role: "member",
                 });
                 await ctx.utils.createPendingRegistration(

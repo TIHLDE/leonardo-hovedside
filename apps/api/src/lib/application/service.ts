@@ -12,7 +12,7 @@ type ApplicationTable = typeof schema.application;
 const applicationWith = {
     expense: { with: { group: { columns: { slug: true, name: true } } } },
     support: { with: { group: { columns: { slug: true, name: true } } } },
-    hsCase: true,
+    boardCase: true,
     companyContact: true,
     attachments: true,
     submittedBy: { columns: { id: true, name: true } },

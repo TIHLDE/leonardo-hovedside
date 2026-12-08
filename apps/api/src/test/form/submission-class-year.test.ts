@@ -12,8 +12,8 @@ describe("Study on a form submission", () => {
 
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: master.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: master.id, groupSlug: "webba", role: "member" },
             ]);
 
             const masterIntake = currentAcademicYear();
@@ -84,11 +84,11 @@ describe("Study on a form submission", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Påmelding",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: false,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -161,9 +161,9 @@ describe("Study on a form submission", () => {
 
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: alumnus.id, groupSlug: "index", role: "member" },
-                { userId: outsider.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: alumnus.id, groupSlug: "webba", role: "member" },
+                { userId: outsider.id, groupSlug: "webba", role: "member" },
             ]);
 
             await ctx.db.insert(schema.groupMembership).values([
@@ -183,11 +183,11 @@ describe("Study on a form submission", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Bli medlem",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: false,
                     is_open_for_submissions: true,
                     only_for_group_members: false,

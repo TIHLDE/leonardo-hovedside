@@ -8,4 +8,4 @@ Kode: `packages/auth/src/index.ts` (sharedParentDomain, `advanced.crossSubDomain
 
 ## Konsekvenser
 
-`cookiePrefix` er fortsatt `tihlde`. Å endre prefikset logger ut alle, og må gjøres før lansering.
+`cookiePrefix` er `leonardo`. Å endre prefikset logger ut alle.

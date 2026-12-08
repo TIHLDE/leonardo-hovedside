@@ -8,4 +8,4 @@ Betalte arrangementer er helt utenfor prikksystemet. Pengene er straff nok, og m
 
 Kode: `apps/api/src/lib/event/priority.ts` (`matchesPriorityRules`, `isUserPrioritized`), `apps/api/src/lib/event/strikes.ts` (`eventEnforcesStrikes`, `canRegisterBasedOnStrikes`), `apps/api/src/routes/event/update.ts` (`willBePaid`), `apps/api/src/routes/event/registration/create.ts`, `apps/api/src/lib/event/no-show.ts`
 
-TIHLDE-spesifikt: vurder å fjerne (tallene kommer fra TIHLDEs retningslinjer for prikker. Skillet mellom «hvem er arrangementet for» og «hvor står du i køen» bør beholdes uansett).
+Tallene må bekreftes av styret. Skillet mellom «hvem er arrangementet for» og «hvor står du i køen» skal stå uansett.

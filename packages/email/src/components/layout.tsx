@@ -82,7 +82,7 @@ export const EmailLayout = ({
                             <Text style={styles.footerNote}>{footerNote}</Text>
                         )}
                         <Text style={styles.footerText}>
-                            Levert av Index ·{" "}
+                            Levert av Webba ·{" "}
                             <Link
                                 href="https://industrielldesign.no"
                                 style={styles.footerLink}

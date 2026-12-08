@@ -65,7 +65,7 @@ const createMemberWithUsername = async (
 
 describe("buildSignature", () => {
     integrationTest(
-        "signs a Lepton-migrated member from their groups alone",
+        "signs a migrated member from their groups alone",
         async ({ ctx }) => {
             await seedStudyGroups(ctx);
             const user = await createMemberWithUsername(ctx, "natalict");

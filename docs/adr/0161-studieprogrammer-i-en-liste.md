@@ -4,7 +4,7 @@ Status: godtatt
 
 Leonardo har ett studium: Industriell design (`MTDESIG`), et integrert femårig masterstudium i Trondheim med kullgruppe fra første år. Programmet har derfor typen `integrated`, ikke `bachelor` eller `master`, og lengden er fem år. Det påvirker når et medlem regnes som alumni.
 
-Feide-koden kom fra Photon, som hadde seks programmer, ett masterstudium uten kullgruppe og to programmer på flere campuser. Den logikken er beholdt, men hvilke programmer som finnes, står nå bare i `packages/auth/src/study-programmes.ts`. I produksjon er lista bare MTDESIG. Testene bytter den ut med Photons seks programmer i `apps/api/src/test/setup-env.ts`, så master- og campusreglene fortsatt er testet. `leonardo-programmes.test.ts` sjekker selve Leonardo-lista.
+Feide-koden ble skrevet for et oppsett med seks programmer, ett masterstudium uten kullgruppe og to programmer på flere campuser. Den logikken er beholdt, men hvilke programmer som finnes, står nå bare i `packages/auth/src/study-programmes.ts`. I produksjon er lista bare MTDESIG. Testene bytter den ut med de seks programmene i `apps/api/src/test/setup-env.ts`, så master- og campusreglene fortsatt er testet. `leonardo-programmes.test.ts` sjekker selve Leonardo-lista.
 
 Nytt studieprogram: legg det i lista, i seeden (`apps/api/src/db/seed/org.ts`) og under riktig institutt.
 

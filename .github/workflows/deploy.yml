@@ -1,8 +1,8 @@
-name: "build -> push -> deploy"
+name: "build -> push"
 
-# Deploy trigges av en release-tag, ikke av push til en branch.
+# Trigges av en release-tag, ikke av push til en branch.
 # Tag-format: <dato>.release-<n>, f.eks. 2026-08-08.release-1.
-# Bruk `bun run cut-release` (scripts/cut-release.sh) for å lage taggen.
+# Bruk `bun run cut-release` (scripts/cut-release.ts) for å lage taggen.
 on:
     push:
         tags:
@@ -18,31 +18,54 @@ concurrency:
 
 jobs:
     build:
+        runs-on: ubuntu-latest
         permissions:
             contents: read
             packages: write
-        uses: TIHLDE/tihlde-workflows/.github/workflows/_ci_ghcr.yml@edef4c87e3c4338469df293ab1741483017f9f3b # main, 2026-08-29
-        with:
-            context: .
-            dockerfile: ./infra/docker/Dockerfile
-            # Tagger imaget med release-taggen, så Drift kan bruke den som
-            # deploy-markør på containeren i tillegg til latest + sha.
-            extra_tags: type=ref,event=tag
-            # Bakes inn som ENV og serveres av GET /api/version. Uten dem kan
-            # ingen se utenfra hvilken kode som faktisk kjører — bare at noe
-            # startet på nytt. `ref_name` er release-taggen både når taggen
-            # trigger kjøringen og ved rollback via workflow_dispatch --ref.
-            build_args: |
-                APP_VERSION=${{ github.ref_name }}
-                GIT_SHA=${{ github.sha }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    deploy:
-        needs: build
-        uses: TIHLDE/tihlde-workflows/.github/workflows/_notify_deploy.yml@edef4c87e3c4338469df293ab1741483017f9f3b # main, 2026-08-29
-        with:
-            deploy_url: "https://deploy-king.tihlde.org/deploy"
-        secrets:
-            DEPLOY_RECEIVER_TOKEN: ${{ secrets.DEPLOY_RECEIVER_TOKEN }}
+            - name: Normalize image name
+              id: image
+              run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+            - name: Docker meta
+              id: meta
+              uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+              with:
+                  images: ${{ steps.image.outputs.image }}
+                  # Release-taggen på imaget gjør det mulig å se hvilken release en container kjører.
+                  tags: |
+                      type=raw,value=latest
+                      type=raw,value={{sha}}
+                      type=ref,event=tag
+
+            - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+            - name: Log in to GHCR
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Build and push
+              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+              with:
+                  context: .
+                  file: ./infra/docker/Dockerfile
+                  # Bakes inn som ENV og serveres av GET /api/version. Uten dem kan
+                  # ingen se utenfra hvilken kode som faktisk kjører — bare at noe
+                  # startet på nytt. `ref_name` er release-taggen både når taggen
+                  # trigger kjøringen og ved rollback via workflow_dispatch --ref.
+                  build-args: |
+                      APP_VERSION=${{ github.ref_name }}
+                      GIT_SHA=${{ github.sha }}
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
 
     release_notes:
         needs: build
@@ -56,7 +79,7 @@ jobs:
                   fetch-depth: 0
 
             - name: Setup Tools
-              uses: tihlde/tihlde-workflows/.github/setup-bun@86297ca8bce65c80159645100f5e15c34cab76b9 # v1.1.4
+              uses: ./.github/actions/setup-bun
 
             # Teksten kommer fra «For medlemmer»-feltet i hver PR-beskrivelse.
             # Feiler skriptet, får releasen GitHubs vanlige liste i stedet for ingen release.

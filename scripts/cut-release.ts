@@ -62,7 +62,12 @@ if (dryRun) {
     process.exit(0);
 }
 
-assert.ok(await confirm("This deploys to production. Continue?"), "Cancelled");
+assert.ok(
+    await confirm(
+        "This publishes a release and pushes a production image. Continue?",
+    ),
+    "Cancelled",
+);
 
 await $`git tag -a ${tag} -m ${`Release ${tag}`}`;
 await $`git push origin ${tag}`;

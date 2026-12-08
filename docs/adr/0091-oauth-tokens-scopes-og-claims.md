@@ -12,4 +12,4 @@ Kode: `packages/auth/src/index.ts` (oauthProvider-oppsett, preferredUsernameClai
 
 ## Konsekvenser
 
-Token-prefiksene er `tihlde_…`. Endres de, slutter eksisterende tokens og klienthemmeligheter å matche.
+Token-prefiksene er `leonardo_…`. Endres de, slutter eksisterende tokens og klienthemmeligheter å matche.

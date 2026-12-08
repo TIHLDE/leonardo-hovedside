@@ -18,7 +18,7 @@ describe("Turnstile", () => {
             secret: env.AUTH_SECRET,
             turnstile: {
                 secretKey: "test-secret",
-                hostnames: ["tihlde.org"],
+                hostnames: ["industrielldesign.no"],
             },
             services: {
                 database: drizzleAdapter(ctx.db, { provider: "pg", schema }),
@@ -44,7 +44,7 @@ describe("Turnstile", () => {
 
     function stubSiteverify(
         success: boolean,
-        { action = "signup", hostname = "tihlde.org" } = {},
+        { action = "signup", hostname = "industrielldesign.no" } = {},
     ) {
         const fetchMock = vi.fn(
             async () =>

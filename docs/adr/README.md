@@ -2,7 +2,7 @@
 
 En ADR forklarer _hvorfor_ noe er som det er, når det ikke går fram av koden: en omvei rundt en feil i et eksternt bibliotek, en rekkefølge som ser feil ut men må være slik, en forretningsregel, eller en felle som neste person ellers ville «ryddet bort». Det som koden selv sier, hører ikke hjemme her. Skal du legge til en, bruk neste ledige nummer (`NNNN-kort-slug.md`), start fila med `# NNNN. Tittel` og linja `Status: godtatt`, og legg den inn i lista under. Når en beslutning erstattes, lar du den gamle fila stå og endrer statusen til `Status: erstattet av ADR-NNNN`.
 
-Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslista](../oppfolging.md).
+Ting som må følges opp (tester, navn, verdier som må bekreftes) står i [oppfølgingslista](../oppfolging.md).
 
 ## Plattform (UI, verktøy, CI og tester)
 
@@ -50,9 +50,9 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0037. Gruppen kobles til institutt og studieprogram med kolonner, ikke med kode](0037-gruppe-institutt-og-studieprogram.md)
 - [0038. Alle søknadstyper deler én basetabell med detaljtabeller 1:1](0038-soknader-felles-tabell.md)
 - [0039. Tilbakemeldinger er én tabell med type, anonyme som standard](0039-tilbakemelding-en-tabell.md)
-- [0040. Spor etter Lepton-importen i skjemaet](0040-lepton-importspor.md)
+- [0040. Spor etter en gammel dataimport i skjemaet](0040-gamle-importspor.md)
 - [0041. Seed-backfills kjøres ved hver oppstart og fyller bare inn det som mangler](0041-seed-backfill-hver-oppstart.md)
-- [0042. Hovedstyret får alle tilganger minus en utelatt-liste](0042-hs-tilganger-ved-subtraksjon.md)
+- [0042. Styret får alle tilganger minus en utelatt-liste](0042-hs-tilganger-ved-subtraksjon.md)
 - [0043. Engangsskript mot produksjon: bare lesing, egen tilkobling og persondata av som standard](0043-rapportskript-skrivebeskyttet.md)
 - [0044. Engangs-backfill av startår: bachelor fra kull-gruppen, master fra første gang vi så dem](0044-backfill-studiestart.md)
 - [0045. Opplastinger starter som «staged» og må kreves av en rad etter lagring; oppryddingen redder filer som fortsatt er i bruk](0045-opplastinger-staging-og-opprydding.md)
@@ -121,7 +121,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0101. Alle grupper er åpne unntatt private, og arkivering skjuler ingenting](0101-private-grupper-og-synlighet.md)
 - [0102. En arkivert gruppe er tømt og låst, og bare `groups:manage` kan hente den tilbake](0102-arkiverte-grupper.md)
 - [0103. En gruppe har én leder, unntatt interessegrupper](0103-en-leder-per-gruppe.md)
-- [0104. Hovedstyret holdes for hånd, og De Eldstes Raad meldes inn automatisk én gang, men aldri ut](0104-hovedstyret-og-de-eldstes-raad.md)
+- [0104. Styret holdes for hånd](0104-styret-holdes-for-hand.md)
 - [0105. Du kan bare gi tilganger du selv har, på det nivået du gir dem](0105-eskaleringsvakt-for-tilganger.md)
 - [0106. Lederen kan ikke endre sitt eget tilgangssett](0106-leder-endrer-ikke-egne-tilganger.md)
 - [0107. Bare administrator kan endre gruppetype](0107-gruppetype-endres-bare-av-admin.md)
@@ -139,7 +139,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0119. Hver søknadstype har sitt eget tilgangspar, og gruppescopede tilganger snevrer inn radene](0119-soknader-tilgang-per-type.md)
 - [0120. En søknad lagres først, og PDF og e-post får aldri velte innsendingen](0120-soknader-innsending-taper-aldri-data.md)
 - [0121. Søknads-PDF lages i minnet med innebygde vedlegg](0121-soknad-pdf.md)
-- [0122. Mottakeradresser og økonomiansvarlig-CC er utledet fra TIHLDEs faste rolleadresser](0122-soknader-mottakeradresser.md)
+- [0122. Mottakeradresser og CC til økonomiansvarlig er faste rolleadresser](0122-soknader-mottakeradresser.md)
 - [0123. Bedriftshenvendelser lagres før e-post og er begrenset per avsender](0123-bedriftshenvendelser.md)
 - [0124. Brukerinnstillinger: de fleste har ingen rad, allergisvar har et tidspunkt, og kalendernøkkelen ligger for seg selv](0124-brukerinnstillinger.md)
 - [0125. Opplastet profilbilde vinner over Feide-bildet overalt, og tom streng betyr «fjern»](0125-profilbilde-og-tommbare-felt.md)
@@ -147,7 +147,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0127. Andres profil viser mindre enn egen sesjon](0127-profil-synlighet.md)
 - [0128. Varsler bestemmes i transaksjonen og sendes etter commit, samlet](0128-varsler-sendes-etter-commit.md)
 - [0129. Varsellenker lagres relative, gjøres absolutte i e-post og forblir relative i push](0129-varsler-kanaler-og-lenker.md)
-- [0130. Arkiverte nyheter er usynlige for publikum, og gamle Lepton-lenker gir 404](0130-nyheter-arkivering-og-gamle-lenker.md)
+- [0130. Arkiverte nyheter er usynlige for publikum, og gamle lenker med tall-id gir 404](0130-nyheter-arkivering-og-gamle-lenker.md)
 - [0131. Felles feller i rutene: rekkefølge, validering før eierskap, query-booleans og sortering](0131-ruter-feller.md)
 - [0132. Tilbakemeldinger: status er moderering, innhold låses når andre har reagert, og anonym forfatter skjules i API-et](0132-tilbakemeldinger-moderering-og-anonymitet.md)
 - [0133. Alle stillingsannonser har frist, også «fortløpende», og utløper ved midnatt Oslo-tid](0133-stillingsannonser-utloper-alltid.md)
@@ -155,7 +155,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0135. Album har lesbare slugs med suffiks ved kollisjon, og bilder vises eldst først](0135-galleri-slugs-og-rekkefolge.md)
 - [0162. Bare utlegg kan sendes inn foreløpig](0162-bare-utlegg-er-apent.md)
 - [0165. Overhørt: anonym innsending, og styret godkjenner før noe vises](0165-overhort-anonymt-og-godkjent.md)
-- [0166. TheSign bruker TÖDDEL-arkivet i API-et](0166-thesign-bruker-toddel.md)
+- [0166. TheSign bruker bladarkivet (`toddel`) i API-et](0166-thesign-bruker-toddel.md)
 - [0167. Styresiden henter verv fra en egen offentlig rute](0167-styret-offentlig-vervliste.md)
 - [0168. «Si fra» sendes på e-post og lagres ikke](0168-si-fra-sendes-pa-epost.md)
 - [0169. Nettsiden logger inn med fetch mot Better Auth, uten auth-klienten](0169-innlogging-uten-auth-klient.md)

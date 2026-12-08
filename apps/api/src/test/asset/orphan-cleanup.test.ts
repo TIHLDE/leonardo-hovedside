@@ -12,7 +12,7 @@ async function uploadImage(
         contentType: "image/png",
         uploadedById: userId,
     });
-    return `https://photon.test/api/assets/${key}`;
+    return `https://api.leonardo.test/api/assets/${key}`;
 }
 
 describe("images are deleted with the row that used them", () => {
@@ -37,7 +37,7 @@ describe("images are deleted with the row that used them", () => {
                     title: "Event to delete",
                     description: "Has an image",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Trondheim",
                     imageUrl,
                     start: "2025-12-01T18:00:00Z",

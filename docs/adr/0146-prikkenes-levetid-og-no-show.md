@@ -8,4 +8,4 @@ No-show gir 2 prikker, men bare når minst én på arrangementet er sjekket inn.
 
 Kode: `apps/api/src/lib/event/strikes.ts` (`STRIKE_ACTIVE_DAYS`, `getFreezePeriods`, `getStrikeActiveCutoff`, `canRegisterBasedOnStrikes`, `issueStrike`), `apps/api/src/lib/event/no-show.ts` (`NO_SHOW_STRIKE_COUNT`, `NO_SHOW_LOOKBACK_DAYS`, `processEventNoShows`)
 
-TIHLDE-spesifikt: vurder å fjerne (frysperiodene, ventetidene og antall prikker er TIHLDEs regler. Regelen om at minst én må være sjekket inn før no-show-prikker gis, er et generelt vern og bør beholdes).
+Frysperiodene, ventetidene og antall prikker må bekreftes av styret. Regelen om at minst én må være sjekket inn før no-show-prikker gis, er et generelt vern og skal stå.

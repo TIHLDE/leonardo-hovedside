@@ -8,7 +8,7 @@ Nettleserens stavekontroll krever at hver bruker har lagt til norsk selv, og Gra
 
 - Norsk lager sammensatte ord fritt. Sammensetninger av kjente ord (min. 3 tegn per del, med bindebokstav s/e) godtas, ellers lærer folk å overse strekene.
 - Ord med versaler eller tall hoppes over (forkortelser, navn).
-- Ordboka hentes fra `/dictionaries/nb`, som `apps/kvark/scripts/copy-dictionary.ts` kopierte inn. Det skriptet finnes ikke i denne kopien; den nye frontenden må gjøre det samme.
-- `CUSTOM_WORDS` er TIHLDE-ord (TIHLDE, Index, Drift, Jubkom …). TIHLDE-spesifikt: listen må byttes til Leonardo sine ord.
+- Ordboka hentes fra `/dictionaries/nb`. Ingenting i repoet kopierer den dit ennå, så `apps/web` må gjøre det.
+- `CUSTOM_WORDS` er ord som hører til Leonardo (Leonardo, TheSign, Overhørt, industridesign …).
 
 Kode: `packages/ui/src/components/complex/markdown/internal/speller.ts` (loadSpeller, isCompound, CUSTOM_WORDS), `internal/spellcheck-extension.ts` (NorwegianSpellcheck, shouldSkip), `rich-editor.tsx`, `packages/ui/src/components/ui/textarea.tsx`

@@ -73,7 +73,7 @@ describe("asking to join an interest group", () => {
             const { group } = await interestGroupWithLeaders(ctx, 0);
             await ctx.db
                 .update(schema.group)
-                .set({ contactEmail: "gruppe@tihlde.org" })
+                .set({ contactEmail: "gruppe@industrielldesign.no" })
                 .where(eq(schema.group.slug, group.slug));
             const requester = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(requester);
@@ -86,7 +86,7 @@ describe("asking to join an interest group", () => {
             expect(response.status).toBe(201);
             expect(
                 sendEmailTemplate.mock.calls.some(
-                    ([options]) => options.to === "gruppe@tihlde.org",
+                    ([options]) => options.to === "gruppe@industrielldesign.no",
                 ),
             ).toBe(true);
         },

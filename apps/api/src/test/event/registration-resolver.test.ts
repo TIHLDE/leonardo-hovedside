@@ -134,7 +134,7 @@ describe("Registration Resolver", () => {
 
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     classYear: null,
                 });
 
@@ -151,7 +151,7 @@ describe("Registration Resolver", () => {
 
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: prioritizedUser.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     role: "member",
                 });
 
@@ -334,7 +334,7 @@ describe("Registration Resolver", () => {
 
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     classYear: null,
                 });
 
@@ -354,7 +354,7 @@ describe("Registration Resolver", () => {
                 });
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: strikedUserData.user.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     role: "member",
                 });
                 await ctx.db.insert(schema.eventStrike).values({
@@ -394,7 +394,7 @@ describe("Registration Resolver", () => {
 
                 await ctx.db.insert(schema.eventPriorityPool).values({
                     eventId: event.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     classYear: null,
                 });
 
@@ -407,7 +407,7 @@ describe("Registration Resolver", () => {
                 });
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user1Data.user.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     role: "member",
                 });
                 await ctx.utils.createPendingRegistration(
@@ -442,7 +442,7 @@ describe("Registration Resolver", () => {
                 });
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: user3Data.user.id,
-                    groupSlug: "index",
+                    groupSlug: "webba",
                     role: "member",
                 });
                 await ctx.utils.createPendingRegistration(

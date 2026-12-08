@@ -1,0 +1,112 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e92b8ee8-c8fa-45d2-ac85-80c8f851d2e5",
+  "prevIds": [
+    "b3fae5ff-23bf-420c-831f-dc42192e0736"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "application_hs_case"
+      ],
+      "writes": [
+        "s|tbl|public.application_hs_case",
+        "n|tbl|public.application_hs_case",
+        "n|rel|public.application_hs_case",
+        "n|type|public.application_hs_case",
+        "s|tbl|public.application_board_case",
+        "n|tbl|public.application_board_case",
+        "n|rel|public.application_board_case",
+        "n|type|public.application_board_case"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "application_budget_type"
+      ],
+      "writes": [
+        "s|enum|public.application_budget_type",
+        "n|enum|public.application_budget_type",
+        "e|enum|public.application_budget_type",
+        "n|type|public.application_budget_type",
+        "s|colprop|public.application_expense.budget_type.type",
+        "s|colprop|public.application_expense.budget_type.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.application_expense",
+        "n|sch|public",
+        "n|col|public.application_expense.budget_type"
+      ],
+      "sqlHash": "4acd83070362a3f5"
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "application_type"
+      ],
+      "writes": [
+        "s|enum|public.application_type",
+        "n|enum|public.application_type",
+        "e|enum|public.application_type",
+        "n|type|public.application_type",
+        "s|colprop|public.application.type.type",
+        "s|colprop|public.application.type.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.application",
+        "n|sch|public",
+        "n|col|public.application.type"
+      ],
+      "sqlHash": "dd66495e039c1c03"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"application_hs_case\"]",
+      "set": {
+        "name": "application_board_case"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"application_budget_type\"]",
+      "set": {
+        "values": [
+          "social_budget",
+          "group_budget",
+          "approved_board_application",
+          "approved_sports_application"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"application_type\"]",
+      "set": {
+        "values": [
+          "expense",
+          "support",
+          "sports_support",
+          "board_case",
+          "company_contact"
+        ]
+      }
+    }
+  ]
+}

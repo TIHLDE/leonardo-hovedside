@@ -122,7 +122,7 @@ describe("group positions", () => {
                 ].positions.$post({
                     param: { groupSlug: group.slug },
                     json: {
-                        name: "Sosialminister",
+                        name: "Arrangementssjef",
                         permissions: ["events:payments:refund"],
                         scope: "global",
                     },
@@ -438,7 +438,7 @@ describe("group positions", () => {
                 ].positions.$post({
                     param: { groupSlug: group.slug },
                     json: {
-                        name: "Teknologiminister",
+                        name: "Websjef",
                         permissions: ["root"],
                         scope: "global",
                     },
@@ -522,13 +522,13 @@ describe("group positions", () => {
         );
     });
 
-    describe("HS is managed by hand", () => {
-        const HS = { slug: "styret", name: "Hovedstyret", type: "board" };
+    describe("Styret is managed by hand", () => {
+        const BOARD = { slug: "styret", name: "Styret", type: "board" };
 
         integrationTest(
-            "becoming a subgroup leader does not seat anyone in HS",
+            "becoming a subgroup leader does not seat anyone in Styret",
             async ({ ctx }) => {
-                await ctx.utils.createTestGroup(HS);
+                await ctx.utils.createTestGroup(BOARD);
                 const subgroup = await ctx.utils.createTestGroup({
                     type: "subgroup",
                     name: "Testgruppen",
@@ -571,21 +571,21 @@ describe("group positions", () => {
         );
 
         integrationTest(
-            "a subgroup's leader role and an HS verv are separate grants",
+            "a subgroup's leader role and a Styret verv are separate grants",
             async ({ ctx }) => {
                 const admin = await ctx.utils.createTestUser();
                 await ctx.utils.giveUserPermissions(admin, ["root"]);
                 const client = await ctx.utils.clientForUser(admin);
-                await ctx.utils.createTestGroup(HS);
-                const index = await ctx.utils.createTestGroup({
+                await ctx.utils.createTestGroup(BOARD);
+                const webba = await ctx.utils.createTestGroup({
                     type: "subgroup",
-                    name: "Index",
+                    name: "Webba",
                 });
-                const [minister] = await ctx.db
+                const [boardMember] = await ctx.db
                     .insert(schema.groupPosition)
                     .values({
                         groupSlug: "styret",
-                        name: "Teknologiminister",
+                        name: "Websjef",
                         permissions: [],
                         scope: "global",
                     })
@@ -594,11 +594,11 @@ describe("group positions", () => {
                 const leaderWrite = await client.api.groups[":groupSlug"][
                     "leader-permissions"
                 ].$patch({
-                    param: { groupSlug: index.slug },
+                    param: { groupSlug: webba.slug },
                     json: {
                         permissions: [],
                         globalPermissions: ["root"],
-                        title: "Teknologiminister",
+                        title: "Websjef",
                     },
                 });
                 expect(leaderWrite.status).toBe(200);
@@ -606,34 +606,34 @@ describe("group positions", () => {
                 const vervWrite = await client.api.groups[
                     ":groupSlug"
                 ].positions[":positionId"].$patch({
-                    param: { groupSlug: "styret", positionId: minister!.id },
-                    json: { name: "Digitalminister", permissions: [] },
+                    param: { groupSlug: "styret", positionId: boardMember!.id },
+                    json: { name: "Mediesjef", permissions: [] },
                 });
                 expect(vervWrite.status).toBe(200);
 
                 const group = await ctx.db.query.group.findFirst({
-                    where: { slug: index.slug },
+                    where: { slug: webba.slug },
                 });
                 expect(group?.leaderGlobalPermissions).toEqual(["root"]);
-                expect(group?.leaderTitle).toBe("Teknologiminister");
+                expect(group?.leaderTitle).toBe("Websjef");
 
                 const verv = await ctx.db.query.groupPosition.findFirst({
-                    where: { id: minister!.id },
+                    where: { id: boardMember!.id },
                 });
                 expect(verv?.permissions).toEqual([]);
-                expect(verv?.name).toBe("Digitalminister");
+                expect(verv?.name).toBe("Mediesjef");
 
                 const leaderRead = await client.api.groups[":groupSlug"][
                     "leader-permissions"
-                ].$get({ param: { groupSlug: index.slug } });
+                ].$get({ param: { groupSlug: webba.slug } });
                 const leaderJson = await leaderRead.json();
                 expect(leaderJson.globalPermissions).toEqual(["root"]);
 
                 const leader = await ctx.utils.createTestUser();
                 await addUserToGroup(ctx, leader.id, "styret", "member");
-                await addUserToGroup(ctx, leader.id, index.slug, "leader");
+                await addUserToGroup(ctx, leader.id, webba.slug, "leader");
                 await ctx.db.insert(schema.groupPositionHolder).values({
-                    positionId: minister!.id,
+                    positionId: boardMember!.id,
                     userId: leader.id,
                 });
                 expect(await getUserPermissions(ctx, leader.id)).toContain(
@@ -643,7 +643,7 @@ describe("group positions", () => {
                 await updateGroupMemberRole(
                     ctx,
                     leader.id,
-                    index.slug,
+                    webba.slug,
                     "member",
                 );
                 expect(await getUserPermissions(ctx, leader.id)).not.toContain(
@@ -654,17 +654,17 @@ describe("group positions", () => {
         );
 
         integrationTest(
-            "a minister verv in HS is assigned and unassigned by hand",
+            "a verv in Styret is assigned and unassigned by hand",
             async ({ ctx }) => {
                 const admin = await ctx.utils.createTestUser();
                 await ctx.utils.giveUserPermissions(admin, ["root"]);
                 const client = await ctx.utils.clientForUser(admin);
-                await ctx.utils.createTestGroup(HS);
-                const [minister] = await ctx.db
+                await ctx.utils.createTestGroup(BOARD);
+                const [boardMember] = await ctx.db
                     .insert(schema.groupPosition)
                     .values({
                         groupSlug: "styret",
-                        name: "Teknologiminister",
+                        name: "Websjef",
                         scope: "global",
                     })
                     .returning();
@@ -674,7 +674,7 @@ describe("group positions", () => {
                 const assign = await client.api.groups[":groupSlug"].positions[
                     ":positionId"
                 ].holders.$post({
-                    param: { groupSlug: "styret", positionId: minister!.id },
+                    param: { groupSlug: "styret", positionId: boardMember!.id },
                     json: { userId: holder.id },
                 });
                 expect(assign.status).toBe(200);
@@ -684,7 +684,7 @@ describe("group positions", () => {
                 ].positions[":positionId"].holders[":userId"].$delete({
                     param: {
                         groupSlug: "styret",
-                        positionId: minister!.id,
+                        positionId: boardMember!.id,
                         userId: holder.id,
                     },
                 });
@@ -694,7 +694,10 @@ describe("group positions", () => {
                     .select()
                     .from(schema.groupPositionHolder)
                     .where(
-                        eq(schema.groupPositionHolder.positionId, minister!.id),
+                        eq(
+                            schema.groupPositionHolder.positionId,
+                            boardMember!.id,
+                        ),
                     );
                 expect(holders).toHaveLength(0);
             },
@@ -702,35 +705,35 @@ describe("group positions", () => {
         );
 
         integrationTest(
-            "nothing takes an HS seat away automatically",
+            "nothing takes a board seat away automatically",
             async ({ ctx }) => {
                 const admin = await ctx.utils.createTestUser();
                 await ctx.utils.giveUserPermissions(admin, ["root"]);
                 const client = await ctx.utils.clientForUser(admin);
-                await ctx.utils.createTestGroup(HS);
+                await ctx.utils.createTestGroup(BOARD);
                 const subgroup = await ctx.utils.createTestGroup({
                     type: "subgroup",
                     name: "Undergruppen",
                 });
                 const leader = await ctx.utils.createTestUser();
-                const minister = await ctx.utils.createTestUser();
-                const visepresident = await ctx.utils.createTestUser();
+                const boardMember = await ctx.utils.createTestUser();
+                const viceLeader = await ctx.utils.createTestUser();
 
-                for (const user of [leader, minister, visepresident]) {
+                for (const user of [leader, boardMember, viceLeader]) {
                     await addUserToGroup(ctx, user.id, "styret", "member");
                 }
                 await addUserToGroup(ctx, leader.id, subgroup.slug, "leader");
 
-                const [finansminister, vp] = await ctx.db
+                const [treasurer, vp] = await ctx.db
                     .insert(schema.groupPosition)
                     .values([
-                        { groupSlug: "styret", name: "Finansminister" },
+                        { groupSlug: "styret", name: "Økonomiansvarlig" },
                         { groupSlug: "styret", name: "Visepresident" },
                     ])
                     .returning();
                 await ctx.db.insert(schema.groupPositionHolder).values([
-                    { positionId: finansminister!.id, userId: minister.id },
-                    { positionId: vp!.id, userId: visepresident.id },
+                    { positionId: treasurer!.id, userId: boardMember.id },
+                    { positionId: vp!.id, userId: viceLeader.id },
                 ]);
 
                 await updateGroupMemberRole(
@@ -745,8 +748,8 @@ describe("group positions", () => {
                 ].positions[":positionId"].holders[":userId"].$delete({
                     param: {
                         groupSlug: "styret",
-                        positionId: finansminister!.id,
-                        userId: minister.id,
+                        positionId: treasurer!.id,
+                        userId: boardMember.id,
                     },
                 });
                 expect(unassign.status).toBe(200);
@@ -762,7 +765,7 @@ describe("group positions", () => {
                     where: { groupSlug: "styret" },
                 });
                 expect(hsMembers.map((m) => m.userId).sort()).toEqual(
-                    [leader.id, minister.id, visepresident.id].sort(),
+                    [leader.id, boardMember.id, viceLeader.id].sort(),
                 );
             },
             500_000,

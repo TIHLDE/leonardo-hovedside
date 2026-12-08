@@ -10,4 +10,4 @@ Vi bestemte at én funksjon (`computeUserClassYear`) eier omregningen, og at pro
 
 Kode: `packages/auth/src/academic-year.ts` (MASTER_STUDY_SLUGS, MASTER_CLASS_OFFSET, programmeLength), `packages/auth/src/feide.ts` (syncDerivedStudyGroups, deriveStartYear), `apps/api/src/routes/user/get.ts`, `apps/api/src/routes/user/list.ts`, `apps/api/src/routes/user/study-year/update.ts`, `apps/api/src/routes/form/schema.ts` (submissionUserSchema), `apps/api/src/routes/form/submission/download.ts`, `list.ts`, `get.ts`, `mine.ts`, `apps/api/src/routes/groups/members/list.ts`
 
-TIHLDE-spesifikt: vurder å fjerne. Modellen antar 3-årig bachelor som standard og én 5-årig master som bygger på den. Hvis Leonardos program er et integrert 5-årig studium, er `programmeLength` (standard 3) feil for dem og må endres før alumni-reglene kan stoles på.
+Modellen antar 3-årig bachelor som standard og en 5-årig master som bygger på den. Leonardos eget studium er integrert og fem år langt, se [ADR-0161](0161-studieprogrammer-i-en-liste.md).

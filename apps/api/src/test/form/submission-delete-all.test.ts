@@ -11,7 +11,7 @@ describe("Delete all form submissions", () => {
         await ctx.utils.setupGroups();
         await ctx.db.insert(schema.groupMembership).values({
             userId: leader.id,
-            groupSlug: "index",
+            groupSlug: "webba",
             role: "leader",
         });
 
@@ -19,11 +19,11 @@ describe("Delete all form submissions", () => {
         const createResponse = await leaderClient.api.groups[
             ":slug"
         ].forms.$post({
-            param: { slug: "index" },
+            param: { slug: "webba" },
             json: {
                 title: "Slettetest",
                 template: false,
-                group: "index",
+                group: "webba",
                 can_submit_multiple: true,
                 is_open_for_submissions: true,
                 only_for_group_members: false,

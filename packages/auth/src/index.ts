@@ -33,7 +33,6 @@ import {
     revokeUnprovenCredentials,
     syncFeideHook,
 } from "./feide";
-import { syncDeEldstesRaad } from "./de-eldstes-raad";
 import { sessionUserFields } from "./session-user";
 
 const OAUTH_CLIENT_REFERENCE = "leonardo";
@@ -471,18 +470,6 @@ export function createAuth(options: CreateAuthOptions) {
             session: {
                 create: {
                     after: async (session) => {
-                        try {
-                            await syncDeEldstesRaad(
-                                options.services.db,
-                                session.userId,
-                            );
-                        } catch (error) {
-                            console.error(
-                                "Failed to sync De Eldstes Raad membership",
-                                error,
-                            );
-                        }
-
                         try {
                             await recoverMissingBaselineRole(
                                 options.services.db,

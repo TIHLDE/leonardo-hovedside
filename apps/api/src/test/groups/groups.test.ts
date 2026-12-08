@@ -105,7 +105,7 @@ describe("groups", () => {
                 expect(ownGroup.status).toBe(201);
 
                 const otherGroup = await leaderClient.api.event.$post({
-                    json: activityFor("index"),
+                    json: activityFor("webba"),
                 });
                 expect(otherGroup.status).toBe(403);
 
@@ -851,7 +851,7 @@ describe("groups", () => {
         );
 
         integrationTest(
-            "Hovedstyret and groups Feide maintains cannot be archived",
+            "Styret and groups Feide maintains cannot be archived",
             async ({ ctx }) => {
                 const admin = await ctx.utils.createTestUser();
                 const client = await ctx.utils.clientForUser(admin);

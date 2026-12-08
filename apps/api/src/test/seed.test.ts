@@ -34,8 +34,6 @@ describe("seed", () => {
             expect(
                 groups.filter((g) => g.type === "INTERESTGROUP"),
             ).toHaveLength(8);
-            expect(bySlug.has("hs")).toBe(false);
-            expect(bySlug.has("index")).toBe(false);
 
             const positions = await ctx.db.query.groupPosition.findMany({
                 where: { groupSlug: "styret" },

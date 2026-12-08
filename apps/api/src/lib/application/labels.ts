@@ -9,7 +9,7 @@ export const applicationTypeLabels: Record<ApplicationType, string> = {
     expense: "Utlegg",
     support: "Søknad om støtte",
     sports_support: "Søknad om støtte til idrettslag",
-    hs_case: "Sak til HS",
+    board_case: "Sak til styret",
     company_contact: "Henvendelse fra bedrift",
 };
 
@@ -26,8 +26,8 @@ export const applicationBudgetTypeLabels: Record<
 > = {
     social_budget: "Sosialbudsjett",
     group_budget: "Gruppebudsjett",
-    approved_hs_application: "Godkjent søknad til HS",
-    approved_idkom_application: "Godkjent søknad fra IdKom",
+    approved_board_application: "Godkjent søknad til styret",
+    approved_sports_application: "Godkjent søknad om idrettsstøtte",
 };
 
 export const applicationCaseTypeLabels: Record<ApplicationCaseType, string> = {

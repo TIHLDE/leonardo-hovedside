@@ -157,7 +157,7 @@ describe("group member permissions", () => {
         );
 
         integrationTest(
-            "a group-scoped holder cannot promote it to the whole of TIHLDE",
+            "a group-scoped holder cannot promote it to the whole of Leonardo",
             async ({ ctx }) => {
                 const leader = await ctx.utils.createTestUser();
                 const client = await ctx.utils.clientForUser(leader);

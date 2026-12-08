@@ -272,7 +272,7 @@ describe("individually prioritized users", () => {
                     title: "Prioritert arrangement",
                     description: "…",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Trondheim",
                     imageUrl: null,
                     start: "2026-12-01T18:00:00Z",
@@ -364,7 +364,7 @@ describe("individually prioritized users", () => {
                     title: "Stengt for alle",
                     description: "…",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Trondheim",
                     imageUrl: null,
                     start: "2026-12-01T18:00:00Z",
@@ -400,7 +400,7 @@ describe("individually prioritized users", () => {
             await ctx.utils.setupEventCategories();
 
             const event = await ctx.utils.createTestEvent({
-                organizerGroupSlug: "index",
+                organizerGroupSlug: "webba",
             });
             const named = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.eventPriorityUser).values({
@@ -485,7 +485,7 @@ describe("individually prioritized users", () => {
                     title: "Ukjent prioritert",
                     description: "…",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Trondheim",
                     imageUrl: null,
                     start: "2026-12-01T18:00:00Z",
@@ -526,7 +526,7 @@ describe("individually prioritized users", () => {
             await ctx.utils.setupEventCategories();
 
             const event = await ctx.utils.createTestEvent({
-                organizerGroupSlug: "index",
+                organizerGroupSlug: "webba",
             });
             const named = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.eventPriorityUser).values({
@@ -570,7 +570,7 @@ describe("individually prioritized users", () => {
 
             const event = await ctx.utils.createTestEvent({
                 capacity: 1,
-                organizerGroupSlug: "index",
+                organizerGroupSlug: "webba",
                 enforcesPreviousStrikes: false,
             });
 

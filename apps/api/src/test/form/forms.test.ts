@@ -31,13 +31,13 @@ describe("Forms System", () => {
 
             await ctx.db.insert(schema.groupMembership).values({
                 userId: eventOrganizer.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
             await ctx.db.insert(schema.groupMembership).values({
                 userId: groupLeader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -90,7 +90,7 @@ describe("Forms System", () => {
                     title: "Test Event",
                     description: "Test event for forms",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",
@@ -201,12 +201,12 @@ describe("Forms System", () => {
             const groupFormResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Group Feedback Form",
                     description: "Feedback for group members",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     email_receiver_on_submit: "test@example.com",
                     can_submit_multiple: false,
                     is_open_for_submissions: true,
@@ -236,7 +236,7 @@ describe("Forms System", () => {
             expect(groupFormDetailResponse.status).toBe(200);
             const groupFormDetail = await groupFormDetailResponse.json();
             expect(groupFormDetail.resource_type).toBe("GroupForm");
-            expect(groupFormDetail.group?.slug).toBe("index");
+            expect(groupFormDetail.group?.slug).toBe("webba");
             expect(groupFormDetail.can_submit_multiple).toBe(false);
             expect(groupFormDetail.is_open_for_submissions).toBe(true);
             expect(groupFormDetail.only_for_group_members).toBe(true);
@@ -260,7 +260,7 @@ describe("Forms System", () => {
 
             await ctx.db.insert(schema.groupMembership).values({
                 userId: regularUser.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "member",
             });
 
@@ -461,7 +461,7 @@ describe("Forms System", () => {
 
             await ctx.db.insert(schema.groupMembership).values({
                 userId: organizer.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -475,7 +475,7 @@ describe("Forms System", () => {
                     title: "Test Event",
                     description: "Event with evaluation",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",

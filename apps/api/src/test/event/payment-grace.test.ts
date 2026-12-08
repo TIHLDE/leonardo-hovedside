@@ -4,11 +4,11 @@ import { DEFAULT_PAYMENT_GRACE_MINUTES } from "~/lib/event/payment";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";
 
-const KVARK_CREATE_BODY = {
+const WEBSITE_CREATE_BODY = {
     title: "Betalt arrangement",
-    description: "Opprettet slik Kvark gjør det",
+    description: "Opprettet slik nettsiden gjør det",
     categorySlug: "bedpres",
-    organizerGroupSlug: "index",
+    organizerGroupSlug: "webba",
     location: "Trondheim",
     imageUrl: null,
     start: "2026-12-01T18:00:00Z",
@@ -32,7 +32,7 @@ const KVARK_CREATE_BODY = {
 
 describe("betalingsfrist på betalte arrangementer", () => {
     integrationTest(
-        "an event created the way Kvark creates it can enforce a deadline",
+        "an event created the way the website creates it can enforce a deadline",
         async ({ ctx }) => {
             const admin = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(admin);
@@ -44,7 +44,7 @@ describe("betalingsfrist på betalte arrangementer", () => {
             ]);
 
             const created = await client.api.event.$post({
-                json: KVARK_CREATE_BODY,
+                json: WEBSITE_CREATE_BODY,
             });
             expect(created.status).toBe(201);
             const { eventId } = await created.json();
@@ -87,16 +87,16 @@ describe("betalingsfrist på betalte arrangementer", () => {
             ]);
 
             const created = await client.api.event.$post({
-                json: KVARK_CREATE_BODY,
+                json: WEBSITE_CREATE_BODY,
             });
             const { eventId } = await created.json();
 
             const saved = await client.api.event[":id"].$put({
                 param: { id: eventId },
                 json: {
-                    ...KVARK_CREATE_BODY,
+                    ...WEBSITE_CREATE_BODY,
                     paymentGracePeriodMinutes: 0,
-                } as unknown as typeof KVARK_CREATE_BODY,
+                } as unknown as typeof WEBSITE_CREATE_BODY,
             });
             expect(saved.status).toBe(200);
 

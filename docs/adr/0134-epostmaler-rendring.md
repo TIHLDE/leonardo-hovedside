@@ -12,4 +12,4 @@ Kode: `packages/email/src/template/index.tsx`, `packages/email/src/date.ts` (for
 
 ## Konsekvenser
 
-`colors.brand` er fortsatt TIHLDE-blå (`#1c458a`). TIHLDE-spesifikt: vurder å fjerne (fargen, ikke mekanismen).
+`colors.brand` er Leonardos blå (`#007994`) og må holdes lik `--color-leo-blue-600` i `styles.css`.

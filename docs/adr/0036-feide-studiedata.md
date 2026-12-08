@@ -2,8 +2,6 @@
 
 Status: godtatt
 
-Delvis TIHLDE-spesifikt: studieprogramkodene og tallene gjelder TIHLDE. Modellen gjelder alle NTNU-linjer som bruker Feide.
-
 - `start_year` kan være null. Feide gir ikke alltid en kull-gruppe (`fc:fs:kull`), og raden er likevel det som beviser at studenten er tatt opp. Noen programmer får aldri en kull-gruppe.
 - `start_year_source` er rangert: `manual` > `feide` > `migrated` > `derived`. Bare en høyere rang skriver over. Ved lik rang blir det første svaret stående. Null betyr at året aldri ble løst. Det er med vilje for alumni, så vi ikke stempler noen som ble ferdige for lenge siden som nye førsteårsstudenter.
 - `feide_active` er null når vi ikke vet. Null er ikke det samme som inaktiv, men den som trenger bevis på at noen er registrert som student, må regne null som nei. `feide_checked_at` viser hvor gammelt svaret er. Det oppdateres bare ved innlogging. Det finnes ikke noe refresh token eller `offline_access` som kan fylle inn feltet i en batch-jobb.

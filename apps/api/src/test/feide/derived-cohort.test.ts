@@ -290,7 +290,7 @@ describe("deriving a cohort", () => {
     );
 
     integrationTest(
-        "never overwrites a year carried over from Lepton",
+        "never overwrites a year carried over from an earlier system",
         async ({ ctx }) => {
             await seedProgrammes(ctx.db);
             const user = await ctx.utils.createTestUser();

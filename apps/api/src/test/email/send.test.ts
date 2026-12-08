@@ -266,9 +266,9 @@ describe("send email endpoint", () => {
             const response = await client.api.email.send.$post({
                 json: {
                     to: "test@example.com",
-                    cc: ["au@test.tihlde.org"],
-                    bcc: ["arkiv@test.tihlde.org"],
-                    replyTo: "hs@test.tihlde.org",
+                    cc: ["au@test.industrielldesign.no"],
+                    bcc: ["arkiv@test.industrielldesign.no"],
+                    replyTo: "styret@test.industrielldesign.no",
                     subject: "Copied Email",
                     content: [{ type: "text", content: "Body." }],
                 },
@@ -283,9 +283,9 @@ describe("send email endpoint", () => {
             expect(jobs).toHaveLength(1);
             expect(jobs[0]?.data.options).toMatchObject({
                 to: "test@example.com",
-                cc: ["au@test.tihlde.org"],
-                bcc: ["arkiv@test.tihlde.org"],
-                replyTo: "hs@test.tihlde.org",
+                cc: ["au@test.industrielldesign.no"],
+                bcc: ["arkiv@test.industrielldesign.no"],
+                replyTo: "styret@test.industrielldesign.no",
             });
         },
         500_000,
@@ -301,8 +301,8 @@ describe("send email endpoint", () => {
             const response = await client.api.email.send.$post({
                 json: {
                     to: "test@example.com",
-                    from: "hs@test.tihlde.org",
-                    subject: "From HS",
+                    from: "styret@test.industrielldesign.no",
+                    subject: "From Styret",
                     content: [{ type: "text", content: "Body." }],
                 },
             });
@@ -313,7 +313,9 @@ describe("send email endpoint", () => {
                 ctx.queue.getQueue<EmailQueueJobData>(EMAIL_QUEUE_NAME);
             const jobs = await emailQueue.getJobs(["waiting", "active"]);
 
-            expect(jobs[0]?.data.options.from).toBe("hs@test.tihlde.org");
+            expect(jobs[0]?.data.options.from).toBe(
+                "styret@test.industrielldesign.no",
+            );
         },
         500_000,
     );

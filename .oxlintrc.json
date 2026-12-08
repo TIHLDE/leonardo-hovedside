@@ -53,20 +53,20 @@
                     "error",
                     {
                         "property": "toLocaleDateString",
-                        "message": "Formaterer i tidssonen koden kjører i — UTC i API-containeren og på SSR-serveren, Europe/Oslo i nettleseren. Bruk formatOsloDate / formatOsloDateTime (apps/kvark/src/lib/date.ts, apps/api/src/lib/oslo-day.ts, packages/email/src/date.ts)."
+                        "message": "Formaterer i tidssonen koden kjører i — UTC i API-containeren og på SSR-serveren, Europe/Oslo i nettleseren. Bruk formatOsloDate / formatOsloDateTime (apps/api/src/lib/oslo-day.ts, packages/email/src/date.ts) eller hjelperne i apps/web/src/lib/date.ts."
                     },
                     {
                         "property": "toLocaleTimeString",
-                        "message": "Formaterer i tidssonen koden kjører i — UTC i API-containeren og på SSR-serveren, Europe/Oslo i nettleseren. Bruk formatOsloDate / formatOsloDateTime (apps/kvark/src/lib/date.ts, apps/api/src/lib/oslo-day.ts, packages/email/src/date.ts)."
+                        "message": "Formaterer i tidssonen koden kjører i — UTC i API-containeren og på SSR-serveren, Europe/Oslo i nettleseren. Bruk formatOsloDate / formatOsloDateTime (apps/api/src/lib/oslo-day.ts, packages/email/src/date.ts) eller hjelperne i apps/web/src/lib/date.ts."
                     },
                     {
                         "property": "toLocaleString",
-                        "message": "Formaterer i tidssonen koden kjører i — UTC i API-containeren og på SSR-serveren, Europe/Oslo i nettleseren. Bruk formatOsloDate / formatOsloDateTime (apps/kvark/src/lib/date.ts, apps/api/src/lib/oslo-day.ts, packages/email/src/date.ts)."
+                        "message": "Formaterer i tidssonen koden kjører i — UTC i API-containeren og på SSR-serveren, Europe/Oslo i nettleseren. Bruk formatOsloDate / formatOsloDateTime (apps/api/src/lib/oslo-day.ts, packages/email/src/date.ts) eller hjelperne i apps/web/src/lib/date.ts."
                     },
                     {
                         "object": "Intl",
                         "property": "DateTimeFormat",
-                        "message": "Formaterer i tidssonen koden kjører i — UTC i API-containeren og på SSR-serveren, Europe/Oslo i nettleseren. Bruk formatOsloDate / formatOsloDateTime (apps/kvark/src/lib/date.ts, apps/api/src/lib/oslo-day.ts, packages/email/src/date.ts)."
+                        "message": "Formaterer i tidssonen koden kjører i — UTC i API-containeren og på SSR-serveren, Europe/Oslo i nettleseren. Bruk formatOsloDate / formatOsloDateTime (apps/api/src/lib/oslo-day.ts, packages/email/src/date.ts) eller hjelperne i apps/web/src/lib/date.ts."
                     }
                 ]
             }

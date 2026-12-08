@@ -29,7 +29,7 @@ describe("Feedback anonymity, comments and rejection", () => {
                     json: {
                         type: "idea",
                         title: "Navngitt idé",
-                        description: "Index kan spørre meg om detaljer.",
+                        description: "Webba kan spørre meg om detaljer.",
                         isAnonymous: false,
                     },
                 })
@@ -69,17 +69,17 @@ describe("Feedback anonymity, comments and rejection", () => {
     );
 
     integrationTest(
-        "Index comments, author is notified and replies anonymously",
+        "Webba comments, author is notified and replies anonymously",
         async ({ ctx }) => {
             const author = await ctx.utils.createTestUser();
-            const indexMember = await ctx.utils.createTestUser();
+            const webbaMember = await ctx.utils.createTestUser();
             const bystander = await ctx.utils.createTestUser();
-            await ctx.utils.giveUserPermissions(indexMember, [
+            await ctx.utils.giveUserPermissions(webbaMember, [
                 "feedback:update",
             ]);
 
             const authorClient = await ctx.utils.clientForUser(author);
-            const indexClient = await ctx.utils.clientForUser(indexMember);
+            const webbaClient = await ctx.utils.clientForUser(webbaMember);
             const bystanderClient = await ctx.utils.clientForUser(bystander);
 
             const feedback = await (
@@ -100,16 +100,16 @@ describe("Feedback anonymity, comments and rejection", () => {
             });
             expect(denied.status).toBe(403);
 
-            const indexReply = await indexClient.api.feedback[
+            const webbaReply = await webbaClient.api.feedback[
                 ":id"
             ].comments.$post({
                 param: { id: feedback.id },
                 json: { body: "Hvilken telefon bruker du?" },
             });
-            expect(indexReply.status).toBe(201);
-            const indexComment = await indexReply.json();
-            expect(indexComment.isFeedbackAuthor).toBe(false);
-            expect(indexComment.author?.id).toBe(indexMember.id);
+            expect(webbaReply.status).toBe(201);
+            const webbaComment = await webbaReply.json();
+            expect(webbaComment.isFeedbackAuthor).toBe(false);
+            expect(webbaComment.author?.id).toBe(webbaMember.id);
 
             const authorNotifications = await ctx.db
                 .select()
@@ -117,7 +117,7 @@ describe("Feedback anonymity, comments and rejection", () => {
                 .where(eq(schema.notification.userId, author.id));
             expect(authorNotifications).toHaveLength(1);
             expect(authorNotifications[0]?.title).toBe(
-                "Index har svart på tilbakemeldingen din",
+                "Webba har svart på tilbakemeldingen din",
             );
             expect(authorNotifications[0]?.description).toContain(
                 "Hvilken telefon bruker du?",
@@ -137,12 +137,12 @@ describe("Feedback anonymity, comments and rejection", () => {
             expect(authorComment.isFeedbackAuthor).toBe(true);
             expect(authorComment.author).toBeNull();
 
-            const indexNotifications = await ctx.db
+            const webbaNotifications = await ctx.db
                 .select()
                 .from(schema.notification)
-                .where(eq(schema.notification.userId, indexMember.id));
-            expect(indexNotifications).toHaveLength(1);
-            expect(indexNotifications[0]?.title).toBe(
+                .where(eq(schema.notification.userId, webbaMember.id));
+            expect(webbaNotifications).toHaveLength(1);
+            expect(webbaNotifications[0]?.title).toBe(
                 "Nytt svar på «Kalenderen henger»",
             );
 
@@ -166,14 +166,14 @@ describe("Feedback anonymity, comments and rejection", () => {
             const deniedDelete = await authorClient.api.feedback[
                 ":id"
             ].comments[":commentId"].$delete({
-                param: { id: feedback.id, commentId: indexComment.id },
+                param: { id: feedback.id, commentId: webbaComment.id },
             });
             expect(deniedDelete.status).toBe(403);
 
-            const deleted = await indexClient.api.feedback[":id"].comments[
+            const deleted = await webbaClient.api.feedback[":id"].comments[
                 ":commentId"
             ].$delete({
-                param: { id: feedback.id, commentId: indexComment.id },
+                param: { id: feedback.id, commentId: webbaComment.id },
             });
             expect(deleted.status).toBe(200);
         },
@@ -214,15 +214,15 @@ describe("Feedback anonymity, comments and rejection", () => {
     );
 
     integrationTest(
-        "Index rejects with a reason, and the author is told why",
+        "Webba rejects with a reason, and the author is told why",
         async ({ ctx }) => {
             const author = await ctx.utils.createTestUser();
-            const indexMember = await ctx.utils.createTestUser();
-            await ctx.utils.giveUserPermissions(indexMember, [
+            const webbaMember = await ctx.utils.createTestUser();
+            await ctx.utils.giveUserPermissions(webbaMember, [
                 "feedback:update",
             ]);
             const authorClient = await ctx.utils.clientForUser(author);
-            const indexClient = await ctx.utils.clientForUser(indexMember);
+            const webbaClient = await ctx.utils.clientForUser(webbaMember);
 
             const feedback = await (
                 await authorClient.api.feedback.$post({
@@ -242,7 +242,7 @@ describe("Feedback anonymity, comments and rejection", () => {
             );
             expect(authorAttempt.status).toBe(403);
 
-            const reasonWithoutRejecting = await indexClient.api.feedback[
+            const reasonWithoutRejecting = await webbaClient.api.feedback[
                 ":id"
             ].$patch({
                 param: { id: feedback.id },
@@ -250,7 +250,7 @@ describe("Feedback anonymity, comments and rejection", () => {
             });
             expect(reasonWithoutRejecting.status).toBe(400);
 
-            const rejected = await indexClient.api.feedback[":id"].$patch({
+            const rejected = await webbaClient.api.feedback[":id"].$patch({
                 param: { id: feedback.id },
                 json: {
                     status: "rejected",
@@ -276,7 +276,7 @@ describe("Feedback anonymity, comments and rejection", () => {
                 "«Gratis pizza»: Budsjettet tillater det ikke.",
             );
 
-            const edited = await indexClient.api.feedback[":id"].$patch({
+            const edited = await webbaClient.api.feedback[":id"].$patch({
                 param: { id: feedback.id },
                 json: { rejectionReason: "For dyrt." },
             });
@@ -288,7 +288,7 @@ describe("Feedback anonymity, comments and rejection", () => {
                     .where(eq(schema.notification.userId, author.id)),
             ).toHaveLength(1);
 
-            const reopened = await indexClient.api.feedback[":id"].$patch({
+            const reopened = await webbaClient.api.feedback[":id"].$patch({
                 param: { id: feedback.id },
                 json: { status: "open" },
             });
@@ -302,13 +302,13 @@ describe("Feedback anonymity, comments and rejection", () => {
         async ({ ctx }) => {
             const author = await ctx.utils.createTestUser();
             const voter = await ctx.utils.createTestUser();
-            const indexMember = await ctx.utils.createTestUser();
-            await ctx.utils.giveUserPermissions(indexMember, [
+            const webbaMember = await ctx.utils.createTestUser();
+            await ctx.utils.giveUserPermissions(webbaMember, [
                 "feedback:update",
             ]);
             const authorClient = await ctx.utils.clientForUser(author);
             const voterClient = await ctx.utils.clientForUser(voter);
-            const indexClient = await ctx.utils.clientForUser(indexMember);
+            const webbaClient = await ctx.utils.clientForUser(webbaMember);
 
             const create = async (title: string) =>
                 (
@@ -325,30 +325,30 @@ describe("Feedback anonymity, comments and rejection", () => {
             expect(feedback.isEditable).toBe(true);
 
             const asIndex = await (
-                await indexClient.api.feedback[":id"].$get({
+                await webbaClient.api.feedback[":id"].$get({
                     param: { id: feedback.id },
                 })
             ).json();
             expect(asIndex.isEditable).toBe(false);
 
-            const indexEdit = await indexClient.api.feedback[":id"].$patch({
+            const webbaEdit = await webbaClient.api.feedback[":id"].$patch({
                 param: { id: feedback.id },
-                json: { title: "Index sin tittel" },
+                json: { title: "Webba sin tittel" },
             });
-            expect(indexEdit.status).toBe(403);
-            const indexDescription = await indexClient.api.feedback[
+            expect(webbaEdit.status).toBe(403);
+            const webbaDescription = await webbaClient.api.feedback[
                 ":id"
             ].$patch({
                 param: { id: feedback.id },
-                json: { description: "Index skrev om beskrivelsen." },
+                json: { description: "Webba skrev om beskrivelsen." },
             });
-            expect(indexDescription.status).toBe(403);
+            expect(webbaDescription.status).toBe(403);
 
-            const indexReveal = await indexClient.api.feedback[":id"].$patch({
+            const webbaReveal = await webbaClient.api.feedback[":id"].$patch({
                 param: { id: feedback.id },
                 json: { isAnonymous: false },
             });
-            expect(indexReveal.status).toBe(403);
+            expect(webbaReveal.status).toBe(403);
 
             await authorClient.api.feedback[":id"].vote.$put({
                 param: { id: feedback.id },
@@ -391,7 +391,7 @@ describe("Feedback anonymity, comments and rejection", () => {
             expect(lockedAnonymity.status).toBe(409);
 
             const commented = await create("Kommentert");
-            await indexClient.api.feedback[":id"].comments.$post({
+            await webbaClient.api.feedback[":id"].comments.$post({
                 param: { id: commented.id },
                 json: { body: "Hvilken nettleser?" },
             });
@@ -402,7 +402,7 @@ describe("Feedback anonymity, comments and rejection", () => {
             expect(afterComment.status).toBe(409);
 
             const inProgress = await create("Under arbeid");
-            await indexClient.api.feedback[":id"].$patch({
+            await webbaClient.api.feedback[":id"].$patch({
                 param: { id: inProgress.id },
                 json: { status: "in_progress" },
             });
@@ -424,7 +424,7 @@ describe("Feedback anonymity, comments and rejection", () => {
     );
 
     integrationTest(
-        "An Index member who filed it is locked like any other author",
+        "An Webba member who filed it is locked like any other author",
         async ({ ctx }) => {
             const moderator = await ctx.utils.createTestUser();
             const voter = await ctx.utils.createTestUser();
@@ -437,7 +437,7 @@ describe("Feedback anonymity, comments and rejection", () => {
                     json: {
                         type: "idea",
                         title: "Egen idé",
-                        description: "En idé fra noen i Index.",
+                        description: "En idé fra noen i Webba.",
                     },
                 })
             ).json();
@@ -468,16 +468,16 @@ describe("Feedback anonymity, comments and rejection", () => {
             const author = await ctx.utils.createTestUser();
             const voter = await ctx.utils.createTestUser();
             const deleter = await ctx.utils.createTestUser();
-            const indexAuthor = await ctx.utils.createTestUser();
+            const webbaAuthor = await ctx.utils.createTestUser();
             await ctx.utils.giveUserPermissions(deleter, ["feedback:delete"]);
-            await ctx.utils.giveUserPermissions(indexAuthor, [
+            await ctx.utils.giveUserPermissions(webbaAuthor, [
                 "feedback:manage",
             ]);
             const authorClient = await ctx.utils.clientForUser(author);
             const voterClient = await ctx.utils.clientForUser(voter);
             const deleterClient = await ctx.utils.clientForUser(deleter);
-            const indexAuthorClient =
-                await ctx.utils.clientForUser(indexAuthor);
+            const webbaAuthorClient =
+                await ctx.utils.clientForUser(webbaAuthor);
 
             const create = async (client: typeof authorClient, title: string) =>
                 (
@@ -506,20 +506,20 @@ describe("Feedback anonymity, comments and rejection", () => {
             );
             expect(lockedDelete.status).toBe(409);
 
-            const indexDelete = await deleterClient.api.feedback[":id"].$delete(
+            const webbaDelete = await deleterClient.api.feedback[":id"].$delete(
                 { param: { id: voted.id } },
             );
-            expect(indexDelete.status).toBe(200);
+            expect(webbaDelete.status).toBe(200);
 
-            const indexOwn = await create(indexAuthorClient, "Fra Index");
+            const webbaOwn = await create(webbaAuthorClient, "Fra Webba");
             await voterClient.api.feedback[":id"].vote.$put({
-                param: { id: indexOwn.id },
+                param: { id: webbaOwn.id },
                 json: { value: "down" },
             });
-            const indexOwnDelete = await indexAuthorClient.api.feedback[
+            const webbaOwnDelete = await webbaAuthorClient.api.feedback[
                 ":id"
-            ].$delete({ param: { id: indexOwn.id } });
-            expect(indexOwnDelete.status).toBe(200);
+            ].$delete({ param: { id: webbaOwn.id } });
+            expect(webbaOwnDelete.status).toBe(200);
         },
         500_000,
     );

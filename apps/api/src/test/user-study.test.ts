@@ -159,8 +159,8 @@ describe("PATCH /api/user/:id/study", () => {
                 type: "STUDY",
             });
             await ctx.utils.createTestGroup({
-                slug: "index",
-                name: "Index",
+                slug: "webba",
+                name: "Webba",
                 type: "SUBGROUP",
             });
 
@@ -173,7 +173,7 @@ describe("PATCH /api/user/:id/study", () => {
 
             const res = await client.api.user[":id"].study.$patch({
                 param: { id: target.id },
-                json: { studyProgramSlug: "index" },
+                json: { studyProgramSlug: "webba" },
             });
 
             expect(res.status).toBe(400);

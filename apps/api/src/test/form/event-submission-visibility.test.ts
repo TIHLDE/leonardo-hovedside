@@ -17,7 +17,7 @@ describe("Event form submission visibility", () => {
 
             await ctx.db.insert(schema.groupMembership).values({
                 userId: organizer.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -29,7 +29,7 @@ describe("Event form submission visibility", () => {
                     title: "Bedpres",
                     description: "Event with evaluation",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Trondheim",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",
@@ -161,11 +161,11 @@ describe("Event form submission access", () => {
             await ctx.db
                 .update(schema.group)
                 .set({ memberPermissions: ["events:update", "events:manage"] })
-                .where(eq(schema.group.slug, "index"));
+                .where(eq(schema.group.slug, "webba"));
 
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: committee.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: committee.id, groupSlug: "webba", role: "member" },
             ]);
 
             const leaderClient = await ctx.utils.clientForUser(leader);
@@ -177,7 +177,7 @@ describe("Event form submission access", () => {
                     title: "Bedpres",
                     description: "Event with evaluation",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Trondheim",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",
@@ -263,7 +263,7 @@ describe("Event form submission access", () => {
 
             await ctx.db.insert(schema.formGroupForm).values({
                 formId: groupForm!.id,
-                groupSlug: "index",
+                groupSlug: "webba",
             });
 
             const groupFormResponse = await committeeClient.api.forms[

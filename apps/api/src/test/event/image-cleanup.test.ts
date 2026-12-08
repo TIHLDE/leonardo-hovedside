@@ -6,7 +6,7 @@ const baseEventBody = {
     title: "Image Cleanup Event",
     description: "Event for testing image deletion",
     categorySlug: "bedpres",
-    organizerGroupSlug: "index",
+    organizerGroupSlug: "webba",
     location: "Trondheim",
     start: "2025-12-01T18:00:00Z",
     end: "2025-12-01T20:00:00Z",
@@ -57,7 +57,7 @@ describe("event image cleanup", () => {
             const createResponse = await client.api.event.$post({
                 json: {
                     ...baseEventBody,
-                    imageUrl: `https://photon.test/api/assets/${key}`,
+                    imageUrl: `https://api.leonardo.test/api/assets/${key}`,
                 },
             });
             expect(createResponse.status).toBe(201);
@@ -95,7 +95,7 @@ describe("event image cleanup", () => {
                 contentType: "image/png",
                 uploadedById: user.id,
             });
-            const imageUrl = `https://photon.test/api/assets/${key}`;
+            const imageUrl = `https://api.leonardo.test/api/assets/${key}`;
 
             const first = await client.api.event.$post({
                 json: { ...baseEventBody, imageUrl },
@@ -141,7 +141,7 @@ describe("event image cleanup", () => {
             const createResponse = await client.api.event.$post({
                 json: {
                     ...baseEventBody,
-                    imageUrl: `https://photon.test/api/assets/${key}`,
+                    imageUrl: `https://api.leonardo.test/api/assets/${key}`,
                 },
             });
             expect(createResponse.status).toBe(201);
@@ -188,7 +188,7 @@ describe("event image cleanup", () => {
             const rejected = await client.api.event[":id"].$put({
                 param: { id: eventId },
                 json: {
-                    imageUrl: `https://photon.test/api/assets/${key}`,
+                    imageUrl: `https://api.leonardo.test/api/assets/${key}`,
                     categorySlug: "finnes-ikke",
                 },
             });

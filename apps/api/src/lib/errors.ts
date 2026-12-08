@@ -196,7 +196,7 @@ export function globalErrorHandler(err: Error, c: Context): Response {
         const response: HttpAppExceptionData = {
             status: 507,
             message:
-                "Lagringen er full, så filen ble ikke lagret. Si fra til Teknologiminister.",
+                "Lagringen er full, så filen ble ikke lagret. Si fra til Webba.",
         };
         return c.json(response, 507);
     }

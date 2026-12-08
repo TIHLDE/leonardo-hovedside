@@ -287,7 +287,7 @@ export const userListItemSchema = Schema(
         }),
         approvalStatus: z.enum(["pending", "approved"]).nullable().meta({
             description:
-                "'pending' for a self-registered account still waiting for an admin, 'approved' once one said yes. Null for accounts that never needed approving — Feide logins and members migrated from Lepton.",
+                "'pending' for a self-registered account still waiting for an admin, 'approved' once one said yes. Null for accounts that never needed approving — Feide logins and members imported from an earlier system.",
         }),
         email: z.string().nullable().meta({
             description:

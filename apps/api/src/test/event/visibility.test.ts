@@ -118,7 +118,7 @@ describe("event visibility", () => {
                     title: "Members Only Event",
                     description: "A members-only event",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Oslo, Norway",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",

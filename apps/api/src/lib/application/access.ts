@@ -23,9 +23,9 @@ const permissionsByType: Record<
         view: ["applications:view", "applications:sports-support:view"],
         manage: ["applications:manage", "applications:sports-support:manage"],
     },
-    hs_case: {
-        view: ["applications:view", "applications:hs-case:view"],
-        manage: ["applications:manage", "applications:hs-case:manage"],
+    board_case: {
+        view: ["applications:view", "applications:board-case:view"],
+        manage: ["applications:manage", "applications:board-case:manage"],
     },
     company_contact: {
         view: ["company-contact:view"],
