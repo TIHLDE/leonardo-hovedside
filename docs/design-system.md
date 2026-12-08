@@ -198,7 +198,6 @@ Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i
 | `EventCard`                      | Arrangementskort med bilde, tittel og dato, lenker til detaljsiden                           | Nyheter                              |
 | `EventGrid`                      | Kort i én, to eller tre kolonner                                                             | Den sidelengse lista på forsiden     |
 | `PageBanner`                     | Blått toppfelt med sidetittel på listesider                                                  | Forsiden                             |
-| `RegistrationInfo`               | Påmeldingsstatus og knapp på detaljsiden                                                     | Selve påmeldingen                    |
 | `NewsItem`                       | Én nyhet i lista, lenker til nyheten                                                         | Nyheten på forsiden (blå flate)      |
 | `PageHeading`                    | Sidetittel med `text-display` og skygge: rosa (som «NYHETER» i Figma), blå eller blekk       | Seksjonstitler på forsiden           |
 | `FactList`                       | Fakta på detaljsider: etikett i versaler til venstre, verdi til høyre                        | Lange tekster                        |
@@ -213,6 +212,7 @@ Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i
 | `SubmitButton`, `FormFeedback`   | Send-knapp som viser «Sender …», og takk eller feil i en `aria-live`-sone                    | Knapper som ikke sender skjema       |
 | `AuthLayout`                     | Tittel og tekst til venstre, skjema i ramme til høyre. Brukes av innlogging og passordsidene | Sider med mer enn ett skjema         |
 | `UserButton`                     | Person-ikon i toppmenyen, eller initialer og bilde når man er logget inn                     | Andre lenker i menyen                |
+| `RegistrationPanel`              | Påmelding, venteliste, betaling og avmelding på arrangementssiden                            | Lister over arrangementer            |
 | `JobItem`                        | Én stillingsannonse i lista, med logo, type, sted, trinn og frist                            | Arrangementer                        |
 | `CompanyLogo`                    | Bedriftslogo på hvit flate, eller forbokstaven når logo mangler                              | Profilbilder                         |
 | `LoadMore`                       | «Vis flere»-knapp under lister, med feilmelding                                              | Sidenummer                           |

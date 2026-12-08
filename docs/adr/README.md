@@ -159,6 +159,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0167. Styresiden henter verv fra en egen offentlig rute](0167-styret-offentlig-vervliste.md)
 - [0168. «Si fra» sendes på e-post og lagres ikke](0168-si-fra-sendes-pa-epost.md)
 - [0169. Nettsiden logger inn med fetch mot Better Auth, uten auth-klienten](0169-innlogging-uten-auth-klient.md)
+- [0170. Påmeldingen hentes på nytt i nettleseren, og reglene godtas der man melder seg på](0170-pamelding-pa-nettsiden.md)
 
 ## Arrangementer, påmelding og betaling
 

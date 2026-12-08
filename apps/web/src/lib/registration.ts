@@ -1,3 +1,4 @@
+import { formatDateTime } from "./date";
 import type { components } from "@leonardo/sdk";
 
 type Event = components["schemas"]["Event"];
@@ -54,4 +55,27 @@ export function registrationState(
         full,
         waitlist: full && event.allowWaitlist,
     };
+}
+
+export function describeRegistration(state: RegistrationState) {
+    switch (state.kind) {
+        case "ended":
+            return "Arrangementet er over.";
+        case "not-required":
+            return "Ingen påmelding. Bare møt opp.";
+        case "closed":
+            return "Påmeldingen er stengt.";
+        case "not-open":
+            return `Påmeldingen åpner ${formatDateTime(state.opensAt)}.`;
+        case "open": {
+            const deadline = state.closesAt
+                ? ` til ${formatDateTime(state.closesAt)}`
+                : "";
+            if (state.waitlist) {
+                return `Fullt, men du kan sette deg på venteliste${deadline}.`;
+            }
+            if (state.full) return "Arrangementet er fullt.";
+            return `Påmeldingen er åpen${deadline}.`;
+        }
+    }
 }
