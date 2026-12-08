@@ -1,10 +1,5 @@
 import { route } from "~/lib/route";
-import {
-    createExpenseRoute,
-    createHsCaseRoute,
-    createSportsSupportRoute,
-    createSupportRoute,
-} from "./create";
+import { createExpenseRoute } from "./create";
 import { getAttachmentRoute, getPdfRoute, regeneratePdfRoute } from "./files";
 import { getRoute } from "./get";
 import { listMineRoute, listRoute } from "./list";
@@ -15,9 +10,6 @@ export const applicationRoutes = route()
     .route("/", optionsRoute)
     .route("/", listMineRoute)
     .route("/", createExpenseRoute)
-    .route("/", createSupportRoute)
-    .route("/", createSportsSupportRoute)
-    .route("/", createHsCaseRoute)
     .route("/", listRoute)
     .route("/", getPdfRoute)
     .route("/", getAttachmentRoute)

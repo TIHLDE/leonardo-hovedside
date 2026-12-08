@@ -111,6 +111,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0097. Tillatelsesregisteret mangler noen handlinger med vilje](0097-registeret-utelater-medlemsrettigheter.md)
 - [0098. Roller har posisjon, og man styrer bare det som står strengt under seg](0098-rollehierarki.md)
 - [0099. API-nøkler har sitt eget, lille tillatelsesregister](0099-api-nokler-eget-register.md)
+- [0161. Studieprogrammene Feide godtar står i én liste, og testene bruker sin egen](0161-studieprogrammer-i-en-liste.md)
 
 ## Grupper, skjema, søknader og innhold
 
@@ -150,6 +151,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0133. Alle stillingsannonser har frist, også «fortløpende», og utløper ved midnatt Oslo-tid](0133-stillingsannonser-utloper-alltid.md)
 - [0134. E-postmaler rendres synkront, med Oslo-tid og bare inline-stiler](0134-epostmaler-rendring.md)
 - [0135. Album har lesbare slugs med suffiks ved kollisjon, og bilder vises eldst først](0135-galleri-slugs-og-rekkefolge.md)
+- [0162. Bare utlegg kan sendes inn foreløpig](0162-bare-utlegg-er-apent.md)
 
 ## Arrangementer, påmelding og betaling
 

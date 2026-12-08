@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2c4ee289-63bc-4f48-b2ee-fb329d228445",
+  "prevIds": [
+    "246d4d07-1df4-4d8a-817f-5818b6f53532"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "org_study_program_type"
+      ],
+      "writes": [
+        "s|enum|public.org_study_program_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"org_study_program_type\"]",
+      "set": {
+        "values": [
+          "bachelor",
+          "master",
+          "integrated"
+        ]
+      }
+    }
+  ]
+}

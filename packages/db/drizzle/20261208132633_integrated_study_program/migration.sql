@@ -1,0 +1,1 @@
+ALTER TYPE "org_study_program_type" ADD VALUE 'integrated';

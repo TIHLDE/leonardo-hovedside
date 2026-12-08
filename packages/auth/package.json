@@ -12,6 +12,7 @@
         "./feide": "./src/feide.ts",
         "./de-eldstes-raad": "./src/de-eldstes-raad.ts",
         "./academic-year": "./src/academic-year.ts",
+        "./study-programmes": "./src/study-programmes.ts",
         "./client": "./src/client.ts"
     },
     "scripts": {

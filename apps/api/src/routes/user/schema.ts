@@ -145,7 +145,7 @@ export const updateStudyYearInputSchema = Schema(
             }),
         studyProgramSlug: z.string().trim().min(1).max(64).nullish().meta({
             description:
-                "Which study programme the year applies to, e.g. 'digital-samhandling'. Omit to correct the member's current programme, which is what the admin list shows. Only members who have switched studies have more than one.",
+                "Which study programme the year applies to, e.g. 'industriell-design'. Omit to correct the member's current programme, which is what the admin list shows. Only members who have switched studies have more than one.",
         }),
     }),
 );
@@ -167,7 +167,7 @@ export const updateStudyInputSchema = Schema(
     z.object({
         studyProgramSlug: z.string().trim().min(1).max(64).nullable().meta({
             description:
-                "Slug of the STUDY group the member should be on, e.g. 'dataingenir'. Replaces the one they have; null removes it.",
+                "Slug of the STUDY group the member should be on, e.g. 'industriell-design'. Replaces the one they have; null removes it.",
         }),
     }),
 );
@@ -202,7 +202,7 @@ export const registerUserInputSchema = Schema(
         }),
         studyProgramSlug: z.string().trim().min(1).meta({
             description:
-                "Slug of the STUDY group to enrol the member in, e.g. 'dataingenir'",
+                "Slug of the STUDY group to enrol the member in, e.g. 'industriell-design'",
         }),
         username: z
             .string()

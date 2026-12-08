@@ -66,22 +66,10 @@ const INSTITUTES: {
     groupSlugs: string[];
 }[] = [
     {
-        slug: "idi",
-        shortName: "IDI",
-        name: "Institutt for datateknologi og informatikk",
-        groupSlugs: [
-            "dataingenir",
-            "digital-forretningsutvikling",
-            "digital-samhandling",
-            "drift-studie",
-            "informasjonsbehandling",
-        ],
-    },
-    {
-        slug: "iik",
-        shortName: "IIK",
-        name: "Institutt for informasjonssikkerhet og kommunikasjonsteknologi",
-        groupSlugs: ["digital-infrastruktur-og-cybersikkerhet"],
+        slug: "ipd",
+        shortName: "IPD",
+        name: "Institutt for design",
+        groupSlugs: ["industriell-design"],
     },
 ];
 
@@ -142,7 +130,7 @@ export async function syncBoardPositions({ db }: AppContext) {
             name: "Bedriftssjef",
             description:
                 "L'Affari, leder Bedkom og har kontakten med bedrifter",
-            permissions: ["company-contact"],
+            permissions: ["company-contact:view", "company-contact:manage"],
         },
         {
             name: "Arrangementssjef",
@@ -369,40 +357,10 @@ export default async ({ db }: AppContext) => {
 
     await db.insert(schema.studyProgram).values([
         {
-            displayName: "Dataingeniør",
-            feideCode: "BIDATA",
-            slug: "dataingenir",
-            type: "bachelor",
-        },
-        {
-            displayName: "Digital Forretningsutvikling",
-            feideCode: "ITBAITBEDR",
-            slug: "digital-forretningsutvikling",
-            type: "bachelor",
-        },
-        {
-            displayName: "Digital Infrastruktur og Cybersikkerhet",
-            feideCode: "BDIGSEC",
-            slug: "digital-infrastruktur-og-cybersikkerhet",
-            type: "bachelor",
-        },
-        {
-            displayName: "Digital Samhandling",
-            feideCode: "ITMAIKTSA",
-            slug: "digital-samhandling",
-            type: "master",
-        },
-        {
-            displayName: "Drift",
-            feideCode: "ITBAINFODR",
-            slug: "drift-studie",
-            type: "bachelor",
-        },
-        {
-            displayName: "Informasjonsbehandling",
-            feideCode: "ITBAINFO",
-            slug: "informasjonsbehandling",
-            type: "bachelor",
+            displayName: "Industriell design",
+            feideCode: "MTDESIG",
+            slug: "industriell-design",
+            type: "integrated",
         },
     ]);
 };
