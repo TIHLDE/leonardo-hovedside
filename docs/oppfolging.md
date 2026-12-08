@@ -24,6 +24,19 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `apps/api/src/lib/event/strikes.ts` og `no-show.ts`: frysperioder, ventetider og antall prikker må bekreftes av styret ([ADR-0146](adr/0146-prikkenes-levetid-og-no-show.md)).
 - `packages/db/src/schema/event.ts`: `priority_pool_group` er et arkiv over gamle pooler. En ny Leonardo-database har ingen rader å bevare, så tabellen kan fjernes ([ADR-0142](adr/0142-prioriteringspooler.md)).
 
+## Etter sikkerhetsgjennomgangen
+
+- `EMAIL_API_KEY` har ikke lenger en standardverdi. E-post-API-et er av til nøkkelen er satt i prod.
+- `TRUSTED_PROXY_COUNT` må stemme med antall proxyer foran API-et i prod. Ellers treffer grensene for innsending feil adresse.
+- Better Auth sin `advanced.ipAddress` og `trustedProxies` er ikke satt. Sett dem når proxyen i prod er kjent.
+- Utestengte brukere kan beholde en åpen økt til `cookieCache` går ut. Vurder kortere levetid eller å tømme øktene ved utestengning.
+- `encryptOAuthTokens` er av i Better Auth. Skru det på sammen med en plan for tokenene som alt er lagret.
+- PDF-er vises fortsatt rett i nettleseren, fordi thesign leses der. Vurder å servere dem fra et eget domene.
+- Arrangører kan melde på hvilket som helst medlem og se allergier. Bekreft med styret at det er meningen.
+- Vipps-webhooken har ingen grense for hvor gamle meldinger som godtas. Lav risiko, men verdt å se på.
+- GitHub: tag-regler for `*.release-*`, standard `GITHUB_TOKEN` til bare lesing, og at Actions ikke kan godkjenne PR-er. Det er innstillinger i repoet, ikke kode.
+- `bun audit` viser fortsatt sårbarheter i verktøy som bare brukes i utvikling (e-postforhåndsvisning, shadcn og lignende). Oppdater når pakkene får rettelser.
+
 ## Mulige feil funnet i gjennomgangen
 
 - `apps/api/src/db/seed/org.ts` (`backfillGroupData`): kommentaren sier at en liste som er tømt med vilje, får være i fred, men koden fyller den igjen ved neste oppstart. Bestem hva som er riktig ([ADR-0041](adr/0041-seed-backfill-hver-oppstart.md)).

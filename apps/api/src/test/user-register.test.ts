@@ -1,3 +1,4 @@
+import type { Permission } from "@leonardo/auth/rbac";
 import {
     applyFeideStudyPrograms,
     currentAcademicYear,
@@ -13,10 +14,13 @@ import {
 describe("POST /api/user/register", () => {
     async function apiKeyWith(
         ctx: IntegrationTestContext,
-        permissions: string[],
+        permissions: Permission[],
     ): Promise<string> {
         const owner = await ctx.utils.createTestUser();
-        await ctx.utils.giveUserPermissions(owner, ["api-keys:create"]);
+        await ctx.utils.giveUserPermissions(owner, [
+            "api-keys:create",
+            ...permissions,
+        ]);
         const client = await ctx.utils.clientForUser(owner);
 
         const res = await client.api["api-keys"].$post({

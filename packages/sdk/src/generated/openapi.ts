@@ -5848,8 +5848,9 @@ export interface components {
                 id: string;
                 name: string;
             } | null;
+            /** @description One entry per reaction. Who reacted is only shown to approved members; everyone else gets null for other people's reactions. */
             reactions: {
-                userId: string;
+                userId: string | null;
                 /** Format: uuid */
                 newsId: string;
                 emoji: string;
@@ -5857,7 +5858,7 @@ export interface components {
                 user: {
                     id: string;
                     name: string;
-                };
+                } | null;
             }[];
         };
         CreateNews: {
@@ -7965,6 +7966,13 @@ export interface operations {
                     "application/json": components["schemas"]["Strike"];
                 };
             };
+            /** @description Bad Request - The user had no place on the event */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Authentication required */
             401: {
                 headers: {
@@ -7990,7 +7998,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The user was promoted from the waitlist after the event started */
+            /** @description The user already has a strike for this event, or was promoted from the waitlist after the event started */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12388,7 +12396,14 @@ export interface operations {
                     "application/json": components["schemas"]["GroupFormerMemberList"];
                 };
             };
-            /** @description Forbidden - The group is private and you are not a member */
+            /** @description Unauthorized - Study and cohort groups require a signed-in member */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - The group is private and you are not a member, or it is a study or cohort group and you are not an approved member */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -12424,7 +12439,14 @@ export interface operations {
                     "application/json": components["schemas"]["GroupMemberList"];
                 };
             };
-            /** @description Forbidden - The group is private and you are not a member */
+            /** @description Unauthorized - Study and cohort groups require a signed-in member */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - The group is private and you are not a member, or it is a study or cohort group and you are not an approved member */
             403: {
                 headers: {
                     [name: string]: unknown;

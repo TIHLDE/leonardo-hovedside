@@ -1,4 +1,6 @@
 import { validator } from "hono-openapi";
+import { assertHoldsEveryPermission } from "~/lib/grant";
+import { validateApiKeyPermissions } from "~/lib/service/api-key";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { requireAccess } from "~/middleware/access";
@@ -20,6 +22,10 @@ export const updateRoute = route().patch(
             description: "API key updated successfully",
         })
         .notFound({ description: "API key not found" })
+        .forbidden({
+            description:
+                "Requires the api-keys permission, and every permission given to the key",
+        })
         .build(),
     requireAuth,
     requireAccess({ permission: "api-keys:update" }),
@@ -29,6 +35,14 @@ export const updateRoute = route().patch(
         const body = c.req.valid("json");
         const { apiKey: service } = c.get("service");
         const { id } = c.req.valid("param");
+
+        if (body.permissions) {
+            await assertHoldsEveryPermission(
+                c.get("ctx"),
+                c.get("user").id,
+                validateApiKeyPermissions(body.permissions),
+            );
+        }
 
         const updatedApiKey = await service.update(id, body);
 

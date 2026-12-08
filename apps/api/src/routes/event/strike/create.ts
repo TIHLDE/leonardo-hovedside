@@ -1,4 +1,5 @@
 import { schema } from "@leonardo/db";
+import type { RegistrationStatus } from "@leonardo/db/schema";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import type z from "zod";
@@ -10,6 +11,13 @@ import { userImageExtra } from "~/lib/user/avatar";
 import { requireAccess } from "~/middleware/access";
 import { requireAuth } from "~/middleware/auth";
 import { createStrikeSchema, strikeSchema } from "./schema";
+
+const STRIKABLE_STATUSES: ReadonlySet<RegistrationStatus> = new Set([
+    "registered",
+    "attended",
+    "no_show",
+    "cancelled",
+]);
 
 export const createStrikeRoute = route().post(
     "/strikes",
@@ -29,11 +37,14 @@ export const createStrikeRoute = route().post(
             description:
                 "Requires events:strikes:create, or the right to arrange the event",
         })
+        .badRequest({
+            description: "The user had no place on the event",
+        })
         .notFound({ description: "User or event not found" })
         .response({
             statusCode: 409,
             description:
-                "The user was promoted from the waitlist after the event started",
+                "The user already has a strike for this event, or was promoted from the waitlist after the event started",
         })
         .build(),
     requireAuth,
@@ -84,12 +95,30 @@ export const createStrikeRoute = route().post(
         }
 
         const registration = await db.query.eventRegistration.findFirst({
-            columns: { promotedFromWaitlistAt: true },
+            columns: { status: true, promotedFromWaitlistAt: true },
             where: { userId: body.userId, eventId: body.eventId },
         });
 
+        if (!registration || !STRIKABLE_STATUSES.has(registration.status)) {
+            throw new HTTPException(400, {
+                message:
+                    "Medlemmet har ikke hatt plass på dette arrangementet, og kan ikke få prikk for det.",
+            });
+        }
+
+        const existingStrike = await db.query.eventStrike.findFirst({
+            columns: { id: true },
+            where: { userId: body.userId, eventId: body.eventId },
+        });
+
+        if (existingStrike) {
+            throw new HTTPException(409, {
+                message:
+                    "Medlemmet har allerede fått prikk for dette arrangementet. Fjern den først om antallet skal endres.",
+            });
+        }
+
         if (
-            registration &&
             wasPromotedAfterStart(
                 registration.promotedFromWaitlistAt,
                 targetEvent.start,

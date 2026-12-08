@@ -9,7 +9,11 @@ export {
     getRoleUserIds,
 } from "./user-roles";
 
-export { getUserHighestRolePosition, userCanManageUser } from "./hierarchy";
+export {
+    getUserHighestRolePosition,
+    userCanActOnUser,
+    userCanManageUser,
+} from "./hierarchy";
 
 export { assignRolePermissions, setRolePermissions } from "./role-permissions";
 

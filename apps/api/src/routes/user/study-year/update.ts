@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";
+import { assertCanActOnUser } from "~/lib/user/rank";
 import { route } from "~/lib/route";
 import { listMemberStudyPrograms } from "~/lib/user/study";
 import { requireAccess } from "~/middleware/access";
@@ -48,6 +49,8 @@ export const updateStudyYearRoute = route().patch(
                 message: `User "${userId}" not found`,
             });
         }
+
+        await assertCanActOnUser(ctx, c.get("user").id, userId);
 
         const programmes = await listMemberStudyPrograms(ctx, userId);
 

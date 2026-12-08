@@ -1,5 +1,6 @@
 import { schema } from "@leonardo/db";
 import { HTTPException } from "hono/http-exception";
+import { isMemberAudience } from "~/lib/auth";
 import { canSeeArchivedNews } from "~/lib/news/middleware";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
@@ -72,6 +73,18 @@ export const getRoute = route().get(
             });
         }
 
-        return c.json(newsArticle);
+        const viewer = c.get("user");
+        if (isMemberAudience(viewer)) {
+            return c.json(newsArticle);
+        }
+
+        return c.json({
+            ...newsArticle,
+            reactions: newsArticle.reactions.map((reaction) =>
+                reaction.userId === viewer?.id
+                    ? reaction
+                    : { ...reaction, userId: null, user: null },
+            ),
+        });
     },
 );

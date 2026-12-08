@@ -169,7 +169,9 @@ export const getRoute = route().get(
             ? {
                   id: event.contactPerson.id,
                   name: event.contactPerson.name,
-                  email: user ? event.contactPerson.email : null,
+                  email: isMemberAudience(user)
+                      ? event.contactPerson.email
+                      : null,
               }
             : null;
 
@@ -248,7 +250,7 @@ export const getRoute = route().get(
                 event.cancellationDeadline?.toISOString() ?? null,
             organizer,
             contactPerson,
-            contactInfo: user ? event.contactInfo : null,
+            contactInfo: isMemberAudience(user) ? event.contactInfo : null,
             category,
             closed: event.isRegistrationClosed,
             requiresSigningUp: event.requiresSigningUp,
