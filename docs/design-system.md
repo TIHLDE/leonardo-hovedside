@@ -129,6 +129,14 @@ Figma har listesiden («arragementer»), men kortene er tomme rammer og detaljsi
 - Detaljsiden er satt sammen av de samme delene: bildet til venstre, tittel med `text-display`, fakta i en liste, en boks med påmeldingsstatus og beskrivelsen som markdown (`MarkdownView`).
 - Påmeldingsstatus regnes ut i `apps/web/src/lib/registration.ts`, med tester.
 
+## Nyheter
+
+Figma har listesiden («nyheter») med et tomt toppbilde («(BILDE)») og overskriften «NYHETER» i rosa 500 med skygge i rosa 900, 72 px fra kanten. Selve lista og detaljsiden er ikke tegnet.
+
+- Toppbildet er utelatt til Leonardo har et bilde. Overskriften står øverst (`NewsHeading`).
+- Lista viser åtte nyheter om gangen, med bilde til venstre (512 × 361, som på forsiden) og dato, tittel og ingress til høyre. På mobil står bildet over teksten.
+- Detaljsiden har dato, tittel i samme stil som overskriften, bilde, ingress i kursiv og brødtekst som markdown.
+
 ## Bevegelse
 
 Felles easing ligger i `styles.css` (`--ease-out`, `--ease-in-out`, `--ease-drawer`), og inngangsanimasjon gjøres med `data-slot="reveal"` og `data-slot="stagger"`. Alt respekterer `prefers-reduced-motion`. Figma beskriver tre egne animasjoner, som lages når forsiden bygges:
@@ -156,6 +164,10 @@ Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i
 | `EventGrid`             | Kort i én, to eller tre kolonner                                                | Den sidelengse lista på forsiden  |
 | `PageBanner`            | Blått toppfelt med sidetittel på listesider                                     | Forsiden                          |
 | `RegistrationInfo`      | Påmeldingsstatus og knapp på detaljsiden                                        | Selve påmeldingen                 |
+| `NewsItem`              | Én nyhet i lista, lenker til nyheten                                            | Nyheten på forsiden (blå flate)   |
+| `NewsHeading`           | Rosa sidetittel med skygge, som «NYHETER» i Figma                               | Seksjonstitler på forsiden        |
+| `LoadMore`              | «Vis flere»-knapp under lister, med feilmelding                                 | Sidenummer                        |
+| `BackLink`              | «← Alle …»-lenke øverst på detaljsider                                          | Hovedmenyen                       |
 
 Bilder fra Figma ligger i `apps/web/public/figma` og brukes med faste `width` og `height`, så siden ikke hopper når de lastes. Ikoner er Lucide (`lucide-react`), som i Figma.
 

@@ -86,7 +86,8 @@ function LatestNews({ latest }: { latest: NewsListItem | null | undefined }) {
     }
     return (
         <Link
-            to="/nyheter"
+            to="/nyheter/$id"
+            params={{ id: latest.id }}
             className="group flex flex-col gap-4 lg:mt-18 lg:w-128 lg:shrink-0"
         >
             <div className="aspect-512/361 overflow-hidden border border-primary-foreground shadow-card-soft">

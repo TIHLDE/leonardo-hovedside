@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import type { components } from "@leonardo/sdk";
-import { Button } from "@leonardo/ui/ui/button";
 import { EventGrid } from "#/components/events/event-grid";
 import { PageBanner } from "#/components/events/page-banner";
+import { LoadMore } from "#/components/site/load-more";
 import { apiGet } from "#/lib/api";
+import { usePagedList } from "#/lib/use-paged-list";
 
 type EventList = components["schemas"]["EventList"];
 
@@ -81,50 +81,20 @@ function EventsPage() {
 }
 
 function PastEvents({ first }: { first: EventList }) {
-    const [items, setItems] = useState(first.items);
-    const [nextPage, setNextPage] = useState(first.nextPage);
-    const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-
-    async function loadMore() {
-        if (nextPage === null) return;
-        setStatus("loading");
-        try {
-            const page = await apiGet("/api/event", {
-                query: {
-                    expired: true,
-                    ordering: "newest",
-                    pageSize: PAST_PAGE_SIZE,
-                    page: nextPage,
-                },
-            });
-            setItems((current) => [...current, ...page.items]);
-            setNextPage(page.nextPage);
-            setStatus("idle");
-        } catch {
-            setStatus("error");
-        }
-    }
-
+    const { items, hasMore, status, loadMore } = usePagedList(first, (page) =>
+        apiGet("/api/event", {
+            query: {
+                expired: true,
+                ordering: "newest",
+                pageSize: PAST_PAGE_SIZE,
+                page,
+            },
+        }),
+    );
     return (
         <>
             <EventGrid events={items} />
-            {nextPage !== null ? (
-                <div className="mt-14 flex flex-col items-center gap-3">
-                    <Button
-                        variant="outline"
-                        onClick={loadMore}
-                        disabled={status === "loading"}
-                        className="h-12 rounded-pill border-2 border-ink px-8 text-lg font-bold tracking-nav italic"
-                    >
-                        {status === "loading" ? "Henter …" : "Vis flere"}
-                    </Button>
-                    {status === "error" ? (
-                        <p role="alert" className="text-destructive">
-                            Vi fikk ikke hentet flere. Prøv igjen.
-                        </p>
-                    ) : null}
-                </div>
-            ) : null}
+            {hasMore ? <LoadMore onClick={loadMore} status={status} /> : null}
         </>
     );
 }
