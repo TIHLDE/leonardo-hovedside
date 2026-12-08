@@ -40,12 +40,6 @@ describe("notification list", () => {
             expect(all.status).toBe(200);
             expect((await all.json()).totalCount).toBe(3);
 
-            /**
-             * The profile badge asks for a single row and reads totalCount, so
-             * the count must reflect the filter and not the page size. A
-             * `z.coerce.boolean()` query param would read "false" as true and
-             * make this return the read one instead.
-             */
             const unread = await client.api.notification.$get({
                 query: { isRead: "false", pageSize: "1" },
             });
@@ -124,7 +118,6 @@ describe("mark all notifications as read", () => {
 
             const response = await client.api.notification["read-all"].$patch();
             expect(response.status).toBe(200);
-            // The already-read one is not counted as updated.
             expect((await response.json()).updatedCount).toBe(2);
 
             const unread = await client.api.notification.$get({
@@ -168,8 +161,6 @@ describe("push notification devices", () => {
                 json: { token, platform: "ios" },
             });
 
-            // One row, owned by whoever logged in last — otherwise the phone
-            // would keep buzzing with the previous owner's notifications.
             const devices = await ctx.db.query.notificationDevice.findMany();
             expect(devices).toHaveLength(1);
             expect(devices[0]?.userId).toBe(second.id);
@@ -232,8 +223,6 @@ describe("push notification devices", () => {
             link: "/arrangementer/123",
         });
 
-        // The push points at the row it was created from, so a tap in the app
-        // can mark that one as read without guessing from the title.
         const [stored] = await ctx.db.query.notification.findMany();
         expect(stored).toBeDefined();
         expect(jobs[0]?.data.notificationId).toBe(stored?.id);
@@ -321,16 +310,12 @@ describe("push notification devices", () => {
 
             expect(requests).toHaveLength(1);
 
-            // Both the link and the id have to survive into the Expo payload —
-            // they are all the app gets to act on when the push is tapped.
             const sent = requests[0] as { data: unknown }[];
             expect(sent[0]?.data).toEqual({
                 link: "/grupper/drift/boter",
                 notificationId: "varsel-123",
             });
 
-            // The dead token is deleted rather than retried: Expo rejects it
-            // forever once the app is gone from the device.
             const remaining = await ctx.db.query.notificationDevice.findMany();
             expect(remaining).toHaveLength(1);
             expect(remaining[0]?.token).toBe("ExponentPushToken[ok]");

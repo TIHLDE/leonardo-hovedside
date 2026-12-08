@@ -6,18 +6,15 @@ import { integrationTest } from "./config/integration";
 integrationTest(
     "Test that dependencies are working",
     async ({ ctx }) => {
-        // Use the test database instance
         const users = await ctx.db.select().from(schema.user).limit(10);
 
         expect(Array.isArray(users)).toBe(true);
 
-        // Use the test cache instance
         await ctx.cache.set("test-key", "test-value");
         const value = await ctx.cache.get("test-key");
 
         expect(value).toBe("test-value");
 
-        // Use the test queue manager
         const queue = ctx.queue.getQueue("registration");
 
         expect(queue).toBeDefined();
@@ -29,10 +26,8 @@ integrationTest(
 integrationTest(
     "Database seeding should run without throwing errors",
     async ({ ctx }) => {
-        // Run the seed function - if it completes without throwing, test passes
         await seed(ctx);
 
-        // Optionally verify something was seeded
         expect(true).toBe(true);
     },
     500_000,

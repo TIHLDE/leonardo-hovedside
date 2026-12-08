@@ -43,7 +43,6 @@ export const deleteRoute = route().delete(
         const ctx = c.get("ctx");
         const { db } = ctx;
 
-        // Check if the event exists
         const event = await db
             .select()
             .from(schema.event)
@@ -55,8 +54,6 @@ export const deleteRoute = route().delete(
             return c.json({ message: "Event not found" }, 404);
         }
 
-        // Payment rows cascade with the event, so this is the last chance to
-        // keep the record of money that has moved.
         const movedMoney = await db.query.eventPayment.findFirst({
             columns: { id: true },
             where: { eventId, status: { in: ["paid", "refunded"] } },
@@ -69,7 +66,6 @@ export const deleteRoute = route().delete(
             });
         }
 
-        // Delete the event and all associated data in a transaction
         await db.transaction(async (tx) => {
             await tx.delete(schema.event).where(eq(schema.event.id, eventId));
         });

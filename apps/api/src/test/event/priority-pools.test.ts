@@ -34,7 +34,6 @@ const baseEventBody = {
     reactionsAllowed: true,
 };
 
-/** Signs in an admin who may create events for any group. */
 async function adminClient(ctx: IntegrationTestContext) {
     const user = await ctx.utils.createTestUser();
     await ctx.utils.setupGroups();
@@ -52,8 +51,6 @@ describe("priority pool validation", () => {
         async ({ ctx }) => {
             const client = await adminClient(ctx);
 
-            // Without this the event would look prioritized while matching
-            // nobody — and with onlyAllowPrioritized it would be unjoinable.
             const response = await client.api.event.$post({
                 json: {
                     ...baseEventBody,
@@ -178,7 +175,6 @@ describe("priority pool validation", () => {
         async ({ ctx }) => {
             const client = await adminClient(ctx);
 
-            // Index arranging an event may not prioritize Basket's members.
             const response = await client.api.event.$post({
                 json: {
                     ...baseEventBody,
@@ -232,7 +228,6 @@ describe("priority pool validation", () => {
         async ({ ctx }) => {
             const client = await adminClient(ctx);
 
-            // There is no bare "4. klasse": only the master reaches it.
             const response = await client.api.event.$post({
                 json: {
                     ...baseEventBody,
@@ -267,8 +262,6 @@ describe("priority pool validation", () => {
         async ({ ctx }) => {
             const client = await adminClient(ctx);
 
-            // The master exists in the picker only as 4. and 5. klasse, so a
-            // bare entry would silently mean both.
             const response = await client.api.event.$post({
                 json: {
                     ...baseEventBody,
@@ -325,7 +318,6 @@ describe("priority pool validation", () => {
             const detailResponse = await client.api.event[":eventId"].$get({
                 param: { eventId },
             });
-            // Narrowed so the body is the event and not the 404 union arm.
             if (detailResponse.status !== 200) {
                 throw new Error("Expected the event to be found");
             }
@@ -350,8 +342,6 @@ describe("priority pool validation", () => {
                 ),
             );
 
-            // The editor sends back exactly what it was given, so saving an
-            // untouched event must be a no-op rather than a 400.
             const updateResponse = await client.api.event[":id"].$put({
                 param: { id: eventId },
                 json: { priorityPools: pools, onlyAllowPrioritized: true },

@@ -1,0 +1,13 @@
+# 0045. Opplastinger starter som «staged» og må kreves av en rad etter lagring; oppryddingen redder filer som fortsatt er i bruk
+
+Status: godtatt
+
+En opplasting får status `staged` og ligger i staging til en rad peker på den. Cron-jobben (minutt 15 hver time, maks 100 per kjøring) sletter staged-filer som er eldre enn 2 dager. Hver rute som lagrer en bilde- eller fil-URL, må derfor kreve filen: `claimPrivateAssetUrls` for private filer (for eksempel botbilder og profilbilder) eller `promoteAssetUrls` for offentlige. Det skal skje *etter* at raden er skrevet. Promotering tar filen ut av oppryddingen, så en lagring som blir avvist etterpå, ville etterlatt en fil ingen rydder opp. Glemmes kravet, forsvinner bildene to dager senere uten feilmelding.
+
+Sikkerhetsnettet: før oppryddingen sletter noe, sjekker den `ASSET_REFERENCE_COLUMNS`. Peker en rad på filen, blir filen promotert i stedet, og det logges en advarsel. En rute som glemmer å promotere, gir altså en advarsel i loggen og ikke et bilde som forsvinner. Listen må være komplett. `asset-references.test.ts` feiler hvis en ny kolonne ser ut som en asset-kolonne og ikke står verken der eller i `NON_ASSET_COLUMNS`.
+
+Andre veien: `releaseAssetUrls` / `releaseAssetKeys` / `releaseReplacedAssetUrls` sletter filer som ingen rad peker på lenger. De kalles når en rad slettes eller bildet byttes, etter lagringen, og de feiler aldri utad. Kolonner lagrer enten vår URL eller den rå nøkkelen (f.eks. vedlegg). Begge formene må håndteres, ellers blir filer med rå nøkkel stille liggende igjen. En rad som forsvinner gjennom en kaskade på en fremmednøkkel, frigjør ikke filene sine.
+
+Töddel tar imot asset-nøkler, aldri URL-er, fordi en klient-satt URL kunne pekt på en fil cronen fortsatt kan slette. URL-en bygges absolutt fra `ROOT_URL` fordi alle importerte rader har den formen. PDF-en løses før forsiden, så en ugyldig nøkkel feiler før forsiden er flyttet ut av cronens rekkevidde. Töddel-delen er TIHLDE-spesifikt: vurder å fjerne.
+
+Kode: `apps/api/src/lib/asset/index.ts` (`promoteAssetUrls`, `claimPrivateAssetUrls`), `apps/api/src/lib/asset/worker.ts` (`runAssetCleanup`, `STAGING_EXPIRY_DAYS`), `apps/api/src/lib/asset/references.ts` (`ASSET_REFERENCE_COLUMNS`, `NON_ASSET_COLUMNS`), `apps/api/src/lib/asset/release.ts`, `packages/db/src/schema/asset.ts` (`assetStatus`), rutene som lagrer URL-er: `apps/api/src/routes/groups/create.ts`, `groups/update.ts`, `news/create.ts`, `news/update.ts`, `job/create.ts`, `job/update.ts`, `gallery/create.ts`, `gallery/update.ts`, `gallery/pictures/create.ts`, `groups/fines/create.ts`, `apps/api/src/lib/user/settings.ts` (createUserSettings), `apps/api/src/routes/toddel/asset-url.ts` (publishAsset), `toddel/create.ts`, `toddel/schema.ts`

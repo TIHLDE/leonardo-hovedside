@@ -49,9 +49,6 @@ export const createRoute = route().post(
             );
         }
 
-        // The PDF is what makes the row worth having, so it is resolved first:
-        // a bad key fails before a cover has been promoted out of reach of the
-        // cleanup cron.
         const pdfUrl = await publishAsset(bucket, body.pdfKey);
         const imageUrl = body.imageKey
             ? await publishAsset(bucket, body.imageKey)

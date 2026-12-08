@@ -5,13 +5,6 @@ import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-/**
- * En kansellert påmelding er sporet etter en som tok slutt — fristen gikk ut,
- * prikkene sperret, eller påmeldingen ble stengt. Varselet brukeren får sier
- * «Du kan melde deg på på nytt», men raden ble liggende og svarte 409 på
- * forsøket. Det låste ute alle som mistet plassen på Immatrikuleringsball 2026
- * uten å betale i tide.
- */
 async function seedCancelledRegistration(ctx: IntegrationTestContext) {
     await ctx.utils.setupGroups();
     await ctx.utils.setupEventCategories();
@@ -54,7 +47,6 @@ describe("melde seg på igjen etter en kansellert plass", () => {
                 where: { eventId: event.id, userId: user.id },
             });
             expect(reg?.status).toBe("registered");
-            // Ventelisteplassen hørte til runden som tok slutt.
             expect(reg?.waitlistPosition).toBeNull();
             expect(reg?.promotedFromWaitlistAt).toBeNull();
         },
@@ -94,7 +86,6 @@ describe("melde seg på igjen etter en kansellert plass", () => {
         async ({ ctx }) => {
             const { event, user } = await seedCancelledRegistration(ctx);
 
-            // Den kansellerte raden er fra da påmeldingen åpnet.
             const gammel = new Date(Date.now() - 60 * 60 * 1000);
             await ctx.db
                 .update(schema.eventRegistration)

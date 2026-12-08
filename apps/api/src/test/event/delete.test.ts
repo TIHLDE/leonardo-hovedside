@@ -51,10 +51,6 @@ async function deleteAs(
     return client.api.event[":eventId"].$delete({ param: { eventId } });
 }
 
-/**
- * Payment rows cascade with the event, so deleting an event where money has
- * moved would erase the record of it.
- */
 describe("Deleting an event with payments", () => {
     for (const status of ["paid", "refunded"] as const) {
         integrationTest(

@@ -7,12 +7,6 @@ import { isValidElement } from "react";
 import { cn } from "#/lib/utils";
 
 const buttonVariants = cva(
-    // The press state pairs a 1px drop with a 0.97 scale: the nudge alone is
-    // easy to miss, and the scale is what actually reads as "the button heard
-    // you". Both are skipped on popup triggers (aria-haspopup) — those stay
-    // visually pressed for as long as their menu is open, so animating the
-    // press there fights the open state. `translate` and `scale` are separate
-    // CSS properties in Tailwind v4, so the two compose instead of clobbering.
     "group/button inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate,scale] duration-150 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     {
         variants: {
@@ -67,12 +61,6 @@ function Button({
 }: ButtonProps) {
     const classNames = cn(buttonVariants({ variant, size, className }));
 
-    // Base UI is explicit that links "have their own semantics and should not
-    // be rendered as buttons through the `render` prop": routed through
-    // ButtonPrimitive they either warn (`nativeButton` defaults to true, and
-    // the element turns out not to be a `<button>`) or get `role="button"`
-    // slapped on, which hides the link from screen readers. So a link only
-    // borrows the styling — the anchor keeps its own semantics.
     if (isLinkRender(render)) {
         return <ButtonLink {...props} className={classNames} render={render} />;
     }
@@ -82,11 +70,6 @@ function Button({
             data-slot="button"
             className={classNames}
             render={render}
-            // Any other non-`<button>` render element (a `<div>`, a `<span>`)
-            // does want Base UI's button semantics — it just has to say so, or
-            // Base UI warns. Infer it instead of asking every call site; an
-            // explicit prop still wins, and a render *function* is opaque here
-            // so it keeps the native default.
             nativeButton={nativeButton ?? isNativeButtonRender(render)}
             {...props}
         />
@@ -116,10 +99,6 @@ function isLinkRender(render: ButtonProps["render"]) {
         return false;
     }
 
-    // `<a href>` and TanStack Router's `<Link to>` — the two ways this codebase
-    // renders a button that navigates. A destination is what makes it a link:
-    // an `<a>` without one is just a clickable element, and does want Base UI's
-    // button semantics (`role="button"`, keyboard activation).
     return render.props.href !== undefined || render.props.to !== undefined;
 }
 

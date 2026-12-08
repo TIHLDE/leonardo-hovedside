@@ -2,12 +2,6 @@ import { Hono } from "hono";
 import { describe, expect, test } from "vitest";
 import { globalErrorHandler, isStorageQuotaExceeded } from "~/lib/errors";
 
-/**
- * The shape stack.it's Ceph/RGW actually returned when `photon-files` hit its
- * quota on 3. september 2026, copied field for field from the live response.
- * Note the 403 and the useless `UnknownError` message: nothing but the name
- * says what went wrong, which is why the uploader saw «Internal server error».
- */
 function quotaExceededError(): Error {
     const err = new Error("UnknownError");
     err.name = "QuotaExceeded";
@@ -56,10 +50,6 @@ describe("full object storage", () => {
         ).toBe(true);
     });
 
-    /**
-     * The quota error arrives as a 403, so matching on the status would turn
-     * every permission failure into «lagringsplassen er full».
-     */
     test("leaves other 403s alone", async () => {
         const denied = Object.assign(new Error("Access Denied"), {
             name: "AccessDenied",

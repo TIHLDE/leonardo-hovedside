@@ -8,10 +8,6 @@ import {
 } from "~/lib/application/labels";
 import type { ApplicationWithDetails } from "~/lib/application/types";
 
-/**
- * A one-line title for list views. Cases have a real name; the money types
- * get "<gruppe> – <beløp>", which is what a handler scans for.
- */
 function buildTitle(application: ApplicationWithDetails): string {
     if (application.hsCase) return application.hsCase.caseName;
     if (application.companyContact) return application.companyContact.company;
@@ -64,10 +60,6 @@ export function serializeApplicationSummary(
     };
 }
 
-/**
- * @param includeInternal whether the reader is a handler. The submitter must
- * never see the internal note.
- */
 export function serializeApplicationDetail(
     application: ApplicationWithDetails,
     includeInternal: boolean,
@@ -135,7 +127,6 @@ export function serializeApplicationDetail(
     };
 }
 
-/** The 3–4 at-a-glance lines used in the notification and receipt emails. */
 export function buildEmailDetails(
     application: ApplicationWithDetails,
 ): { label: string; value: string }[] {

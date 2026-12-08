@@ -4,15 +4,6 @@ import { describe, expect } from "vitest";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * PATCH /api/user/:id/study — correcting a member's study programme by hand.
- *
- * STUDY groups are derived from Feide, so the membership routes refuse to
- * touch them; this is the only way to fix a member Feide never speaks for.
- * Unlike the sync it replaces rather than adds, so the assertions below are
- * mostly about what is *gone* afterwards.
- */
-
 const studyGroupsOf = async (
     db: IntegrationTestContext["db"],
     userId: string,
@@ -167,8 +158,6 @@ describe("PATCH /api/user/:id/study", () => {
                 name: "Dataingeniør",
                 type: "STUDY",
             });
-            // A committee, not a programme. Letting it through would put the
-            // member in a group the study filter reads as their study.
             await ctx.utils.createTestGroup({
                 slug: "index",
                 name: "Index",
@@ -188,7 +177,6 @@ describe("PATCH /api/user/:id/study", () => {
             });
 
             expect(res.status).toBe(400);
-            // Nothing was removed on the way to the error.
             expect(await studyGroupsOf(ctx.db, target.id)).toEqual([
                 "dataingenior",
             ]);

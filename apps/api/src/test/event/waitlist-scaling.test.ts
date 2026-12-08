@@ -7,19 +7,6 @@ import {
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-/**
- * Ventelisteberegningen spurte databasen to ganger per ventelistet for å svare
- * for én av dem — og resolveren kalte den én gang per ventelistet, altså
- * `n × (1 + 2n)` spørringer inne i en transaksjon som holdt `FOR UPDATE`-låser.
- * Med 200 på venteliste ble det titusenvis.
- *
- * Testen teller faktiske spørringer i stedet for å måle tid: tid varierer med
- * maskinen, antall spørringer er en egenskap ved koden.
- *
- * Merk at telleren bare ser spørringer utenfor en transaksjon — PGlite kjører
- * transaksjoner gjennom et eget objekt. Derfor måles funksjonene direkte, ikke
- * gjennom resolveren.
- */
 function countQueries(ctx: IntegrationTestContext) {
     const pglite = (
         ctx as unknown as { _pglite: { query: (...a: never[]) => unknown } }
@@ -71,7 +58,6 @@ describe("waitlist position calculation scales linearly", () => {
                 })),
             );
 
-            // Slik resolveren gjorde det: én posisjon om gangen, for alle.
             const perUser = countQueries(ctx);
             let positions: number[] = [];
             try {
@@ -90,11 +76,9 @@ describe("waitlist position calculation scales linearly", () => {
                 perUser.restore();
             }
 
-            // Før: 25 × (1 + 2×25) = 1275 spørringer. Nå: 3 per kall.
             expect(perUser.count).toBeLessThan(150);
             expect(new Set(positions).size).toBe(WAITLIST_SIZE);
 
-            // Og hele lista på én gang koster en håndfull uansett størrelse.
             const batched = countQueries(ctx);
             try {
                 const all = await calculateWaitlistPositions(

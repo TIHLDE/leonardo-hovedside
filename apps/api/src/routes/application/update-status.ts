@@ -40,7 +40,6 @@ export const updateStatusRoute = route().patch(
         .forbidden()
         .build(),
     requireAuth,
-    // Cheap gate; the type-specific check happens once the row is loaded.
     requireAccess({ permission: ALL_MANAGE_PERMISSIONS, anyGroupScope: true }),
     validator("json", updateApplicationStatusSchema),
     async (c) => {
@@ -67,9 +66,6 @@ export const updateStatusRoute = route().patch(
         const isDecision =
             body.status === "approved" || body.status === "rejected";
 
-        // A bedrift is not a submitter with a "Mine søknader" page, and an
-        // automated "Henvendelse fra bedrift er avslått" would be the wrong
-        // way to answer one. The Næringslivsminister replies by email.
         const notifiesSubmitter = existing.type !== "company_contact";
 
         await ctx.db
@@ -88,7 +84,6 @@ export const updateStatusRoute = route().patch(
         const updated = await findApplicationById(ctx, existing.id);
         if (!updated) throw HTTPAppException.NotFound("Søknad");
 
-        // Only final decisions are worth an email; "under behandling" is noise.
         if (
             notifiesSubmitter &&
             isDecision &&

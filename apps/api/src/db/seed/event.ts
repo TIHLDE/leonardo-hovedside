@@ -2,9 +2,6 @@ import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 
-/**
- * Seed event-related tables (event, eventCategory, eventRegistration, etc.)
- */
 export default async ({ db }: AppContext) => {
     const eventCategories = [
         { label: "Kurs", slug: "kurs" },

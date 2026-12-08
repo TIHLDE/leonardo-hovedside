@@ -70,23 +70,6 @@ export const listFinesRoute = route().get(
             (fine) => eq(fine.groupSlug, groupSlug),
         ];
 
-        /**
-         * Reading the group's whole botliste is for the group: members, the
-         * botsjef, root. A former member is narrowed to the fines they are
-         * party to rather than turned away.
-         *
-         * That narrowing is what being removed leaves them with, and they need
-         * it. Leaving the group ends their bøter there — the unpaid total
-         * stops counting them — but the ones already handed out stay theirs to
-         * look up: what they were fined for and still owe, and what they
-         * handed out to others while they were in the group. Being removed
-         * should not black out your own record, and a botsjef fielding "hva
-         * var det jeg fikk bot for?" should not be the only way to read it.
-         *
-         * Having belonged to the group is the price of entry, though. Bøter
-         * are internal, so someone who never was a member is refused outright
-         * rather than handed an empty list.
-         */
         if (!(await canViewFines(ctx, user.id, group))) {
             if (!(await wasEverGroupMember(ctx, user.id, groupSlug))) {
                 throw new HTTPException(403, {
@@ -111,8 +94,6 @@ export const listFinesRoute = route().get(
             and(...conditions.map((condition) => condition(fine)));
         const totalCount = await db.$count(schema.fine, filters(schema.fine));
 
-        // Include public user info (name/image) so the UI can display names
-        // instead of user IDs
         const fines = await db.query.fine.findMany({
             where: { RAW: (fine) => filters(fine) ?? EmptyFilter },
             orderBy: { createdAt: "desc" },
@@ -133,8 +114,6 @@ export const listFinesRoute = route().get(
                     },
                     extras: userImageExtra,
                 },
-                // The paragraph the fine cites, so the list can show
-                // "3.10 - Møtte ikke opp" instead of the bare reason.
                 law: {
                     columns: {
                         id: true,

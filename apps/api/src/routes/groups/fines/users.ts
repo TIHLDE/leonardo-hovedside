@@ -62,16 +62,6 @@ export const listFineUsersRoute = route().get(
             });
         }
 
-        /**
-         * Lepton parity: the list is driven by the membership table, not by the
-         * fines, so a member who has stayed out of trouble still shows up with
-         * 0. That is what makes "per medlem" a roster rather than a rap sheet.
-         *
-         * Without a status filter only the active fines count: the ones that
-         * have not been settled. Paid fines are history and rejected ones never
-         * happened, and counting both inflated the number a botsjef reads as
-         * "who owes something right now".
-         */
         const fineJoin = and(
             eq(schema.fine.userId, schema.groupMembership.userId),
             eq(schema.fine.groupSlug, groupSlug),
@@ -104,8 +94,6 @@ export const listFineUsersRoute = route().get(
             .leftJoin(schema.fine, fineJoin)
             .where(eq(schema.groupMembership.groupSlug, groupSlug))
             .groupBy(schema.user.id, schema.user.name, schema.user.image)
-            // Lepton left this unordered, which makes paging skip and repeat
-            // rows. Name breaks ties so the order is total.
             .orderBy(desc(finesAmount), asc(schema.user.name))
             .limit(pageSize)
             .offset(getPageOffset(page, pageSize));

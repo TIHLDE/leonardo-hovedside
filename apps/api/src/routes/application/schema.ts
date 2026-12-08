@@ -7,11 +7,6 @@ import {
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-/**
- * Attachments are uploaded through POST /api/assets first; a submission only
- * carries the resulting keys. The cap keeps a single søknad from pulling tens
- * of megabytes into memory when its PDF is rendered.
- */
 const MAX_ATTACHMENTS = 10;
 
 const attachmentKeysSchema = z
@@ -29,8 +24,6 @@ const contactSchema = {
         .meta({ description: "Full name of the person submitting" }),
     contactEmail: z.email().meta({ description: "Contact email address" }),
 };
-
-// ===== INPUT SCHEMAS =====
 
 export const createExpenseApplicationSchema = Schema(
     "CreateExpenseApplication",
@@ -69,8 +62,6 @@ export const createExpenseApplicationSchema = Schema(
                 "Kontonummer må være i formatet xxxx.xx.xxxxx",
             )
             .meta({ description: "Norwegian account number, xxxx.xx.xxxxx" }),
-        // Unlike the old portal, where this was only a toast in the UI, a
-        // receipt is genuinely required.
         attachmentKeys: attachmentKeysSchema
             .min(1, "Utlegg må ha minst én kvittering")
             .meta({ description: "Receipt images, at least one" }),
@@ -152,8 +143,6 @@ export const createHsCaseApplicationSchema = Schema(
                 description: "Optional attachments",
             }),
         })
-        // The old portal marked this required in the UI but left it optional
-        // in validation, so a Vedtakssak could arrive without an innstilling.
         .superRefine((data, ctx) => {
             if (data.caseType === "decision" && !data.recommendation?.trim()) {
                 ctx.addIssue({
@@ -190,8 +179,6 @@ export const listApplicationsQuerySchema = Schema(
         offset: z.coerce.number().int().min(0).default(0),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 const attachmentSchema = z.object({
     id: z.uuid(),
@@ -242,7 +229,6 @@ export const applicationDetailSchema = Schema(
     "ApplicationDetail",
     applicationSummarySchema.extend({
         signature: z.string(),
-        /** Only present for handlers — omitted when the submitter reads it. */
         internalComment: z.string().nullable().optional(),
         attachments: z.array(attachmentSchema),
         expense: z

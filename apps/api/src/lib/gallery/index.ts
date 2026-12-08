@@ -1,12 +1,6 @@
 import { schema } from "@leonardo/db";
 import type { AppContext } from "~/lib/ctx";
 
-/**
- * Turn an album title into a URL-safe slug.
- *
- * Norwegian letters are transliterated rather than stripped, so "Låvefest"
- * becomes "laavefest" and not "l-vefest".
- */
 export function slugifyTitle(title: string): string {
     const transliterated = title
         .toLowerCase()
@@ -25,12 +19,6 @@ export function slugifyTitle(title: string): string {
     );
 }
 
-/**
- * Slug that is free in `gallery_album`, derived from `title`.
- *
- * Titles repeat across years ("Julebord"), and the slug is the public URL key,
- * so collisions get a numeric suffix instead of failing the insert.
- */
 export async function generateUniqueAlbumSlug(
     { db }: AppContext,
     title: string,
@@ -47,12 +35,6 @@ export async function generateUniqueAlbumSlug(
     }
 }
 
-/**
- * Look up an album by slug, falling back to its UUID.
- *
- * The public site links by slug, but older links and admin tooling carry the
- * id, so both resolve.
- */
 export async function findAlbumBySlugOrId(
     { db }: AppContext,
     slugOrId: string,
@@ -72,12 +54,6 @@ export async function findAlbumBySlugOrId(
 type AlbumRow = typeof schema.galleryAlbum.$inferSelect;
 type EventSummary = { id: string; title: string; slug: string; start: Date };
 
-/**
- * Shape one album row the way every gallery response returns it.
- *
- * Four routes hand back an album, and they must agree field for field — the
- * generated SDK types are derived from this shape.
- */
 export function serializeAlbum(
     album: AlbumRow,
     pictureCount: number,
@@ -105,7 +81,6 @@ export function serializeAlbum(
     };
 }
 
-/** The event summary an album links to, or null when it links to none. */
 export async function findAlbumEvent(
     { db }: AppContext,
     eventId: string | null,
@@ -120,7 +95,6 @@ export async function findAlbumEvent(
     return found ?? null;
 }
 
-/** Whether the given user created the album (used for ownership checks). */
 export async function isAlbumCreator(
     ctx: AppContext,
     slugOrId: string,

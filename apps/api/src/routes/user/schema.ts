@@ -6,11 +6,6 @@ import {
     UserSettingsSchema,
 } from "~/lib/user/settings";
 
-/**
- * The two baseline roles, which are mutually exclusive: `member` is what an
- * active student gets, `alumni` what a former one gets. Everything else in the
- * role table is an admin role and is not this endpoint's business.
- */
 export const BASELINE_ROLES = ["member", "alumni"] as const;
 
 export const USER_LIST_ISSUES = [
@@ -20,8 +15,6 @@ export const USER_LIST_ISSUES = [
 ] as const;
 
 export type UserListIssue = (typeof USER_LIST_ISSUES)[number];
-
-// ===== RESPONSE SCHEMAS =====
 
 export const allergySchema = Schema(
     "Allergy",
@@ -43,11 +36,6 @@ export const allergiesListSchema = Schema(
     z.array(allergySchema),
 );
 
-/**
- * Når medlemmet sist svarte på allergispørsmålet. `null` betyr «har aldri
- * svart», som ikke er det samme som «har ingen allergier» — det er nettopp den
- * forskjellen arrangøren trenger.
- */
 const allergiesConfirmedAtSchema = z.iso.datetime().nullable().meta({
     description:
         "When the member last answered the allergy question, including when the answer was «none». Null means they have never answered.",
@@ -80,9 +68,6 @@ export const updateUserSettingsInputSchema = Schema(
 
 export const updateUserSettingsResponseSchema = Schema(
     "UpdateUserSettings",
-    // Ruta svarer med hele innstillingssettet, ikke et ekko av de feltene som
-    // ble sendt inn — skjemaet sa noe annet, og gjorde alt valgfritt for
-    // klientene uten grunn.
     UserSettingsSchema.extend({
         allergiesConfirmedAt: allergiesConfirmedAtSchema,
     }),
@@ -103,16 +88,6 @@ export const unansweredEvaluationsSchema = Schema(
     ),
 );
 
-/**
- * An admin edits allergies and nothing else about the profile.
- *
- * Everything else in {@link UpdateUserSettingsSchema} — gender, bio, links,
- * mail preferences — is the member's own answer, and `acceptsEventRules` is a
- * consent nobody can give on their behalf. Allergies are the exception because
- * they are read by whoever orders the food: a member who wrote nonsense, or
- * whose allergies changed while they were unreachable, is an arrangør's
- * problem to fix.
- */
 export const updateUserAllergiesInputSchema = Schema(
     "UpdateUserAllergiesInput",
     z.object({
@@ -152,12 +127,6 @@ export const updateUserStatusResponseSchema = Schema(
     }),
 );
 
-/**
- * Bounds on a hand-entered cohort year.
- *
- * The same window `parseValidStudyPrograms` accepts from Feide, so a
- * correction cannot express an intake the sync would have rejected.
- */
 const MIN_COHORT_YEAR = 2000;
 const MAX_COHORT_YEAR = 3000;
 
@@ -263,7 +232,6 @@ export const registerUserResponseSchema = Schema(
     }),
 );
 
-/** Sentinel for "no study programme" in the `study` filter. */
 export const NO_STUDY_FILTER = "none";
 
 export const userListQuerySchema = z.object({
@@ -365,12 +333,6 @@ export const userListResponseSchema = Schema(
     }),
 );
 
-/**
- * What one member may see about another. Deliberately excludes gender,
- * allergies and notification settings — those belong to the session, not to a
- * profile page someone else is looking at. E-mail is the one exception, and
- * only for an admin holding `users:view`, who sees it in the user list anyway.
- */
 export const userProfileSchema = Schema(
     "UserProfile",
     z.object({

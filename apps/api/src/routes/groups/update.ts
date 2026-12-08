@@ -49,7 +49,6 @@ export const updateRoute = route().patch(
         const user = c.get("user");
         const { db, bucket } = ctx;
 
-        // Check if group exists
         const existingGroup = await db
             .select()
             .from(schema.group)
@@ -63,16 +62,6 @@ export const updateRoute = route().patch(
             });
         }
 
-        // The type decides what the group is: who may lead it, whether it
-        // takes join requests, whether Feide keeps its roster and what
-        // registration priority it gives. That is the organisation's call, not
-        // the group's own, so a leader — or a grant scoped to this group —
-        // may not change it.
-        //
-        // Without that access the type is never written, not even when it
-        // matches: the comparison is against a read that may be stale by the
-        // time the update runs, and re-writing it would undo a type change an
-        // administrator made in between.
         const { type, subtype, ...fields } = body;
         const writeType =
             type !== undefined &&
@@ -91,9 +80,6 @@ export const updateRoute = route().patch(
             });
         }
 
-        // Only interest groups have a subtype. A form opened before an
-        // administrator changed the type can still send the old one, so it is
-        // judged against the type the group ends up with.
         const effectiveType = writeType ? type : previousGroup.type;
         const writeSubtype =
             subtype === undefined
@@ -105,7 +91,6 @@ export const updateRoute = route().patch(
                               : null,
                   };
 
-        // Validate fines admin if provided
         if (body.finesAdminId !== undefined && body.finesAdminId !== null) {
             const finesAdmin = await db
                 .select()
@@ -130,7 +115,6 @@ export const updateRoute = route().patch(
             })
             .where(eq(schema.group.slug, slug));
 
-        // Etter lagringen: se promoteAssetUrls for hvorfor rekkefølgen teller.
         await promoteAssetUrls(bucket, [body.imageUrl, body.logoUrl]);
 
         await releaseReplacedAssetUrls(ctx, [

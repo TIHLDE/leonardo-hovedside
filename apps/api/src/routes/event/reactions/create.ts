@@ -41,7 +41,6 @@ export const createEventReactionRoute = route().post(
         const { db } = c.get("ctx");
         const { eventId } = c.req.valid("param");
 
-        // Check if event exists and reactions are allowed
         const event = await db.query.event.findFirst({
             where: { id: eventId },
         });
@@ -52,8 +51,6 @@ export const createEventReactionRoute = route().post(
             });
         }
 
-        // Same answer the detail route gives: a members-only event does not
-        // exist for someone who is not a member.
         if (event.visibility === "members" && !isMemberAudience(user)) {
             throw new HTTPException(404, {
                 message: "Event not found",
@@ -66,8 +63,6 @@ export const createEventReactionRoute = route().post(
             });
         }
 
-        // One reaction per user per event: (user_id, event_id) is the primary
-        // key, so reacting again replaces the emoji in the same statement.
         const [reaction] = await db
             .insert(schema.eventReaction)
             .values({ userId, eventId, emoji: body.emoji })

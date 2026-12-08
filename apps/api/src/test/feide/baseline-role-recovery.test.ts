@@ -5,14 +5,6 @@ import { afterEach, describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-/**
- * A member whose Feide sync failed in the callback stays signed in without a
- * baseline role, and nothing retried it. In production on 2026-08-21 that
- * surfaced as "Kontoen din har ikke tilgang til å melde seg på" when the
- * immatrikuleringsball opened — on a session two weeks old, with a Feide
- * account that had synced fine before.
- */
-
 const dataportenGroups = [
     {
         id: "fc:fs:fs:kull:ntnu.no:BIDATA:2026H",
@@ -137,8 +129,6 @@ describe("recoverMissingBaselineRole", () => {
 
             await recoverMissingBaselineRole(ctx.db, user.id);
 
-            // Every session goes through this: it must not talk to Feide for
-            // the overwhelming majority who are fine.
             expect(fetchMock).not.toHaveBeenCalled();
             expect(await baselineRolesOf(ctx, user.id)).toEqual(["member"]);
         },
@@ -151,8 +141,6 @@ describe("recoverMissingBaselineRole", () => {
             const fetchMock = stubDataporten();
             await seedStudyProgramme(ctx);
 
-            // No role and no Feide account is not a broken state: this is
-            // someone waiting for an admin to approve them.
             const user = await ctx.utils.createTestUser();
 
             await recoverMissingBaselineRole(ctx.db, user.id);
@@ -163,16 +151,6 @@ describe("recoverMissingBaselineRole", () => {
         500_000,
     );
 
-    /**
-     * A login Feide has no TIHLDE programme for used to end in silence: no
-     * role, no groups, and `approval_status` left null, which keeps the account
-     * out of the very queue that exists for deciding whether someone is a
-     * member. Eight such accounts sat in production between 7 August and
-     * 5 September 2026; every one of them signed in once and never returned.
-     *
-     * Pending is not a punishment, it is the account finally being visible to
-     * someone who can decide.
-     */
     integrationTest(
         "queues an account Feide cannot place for admin approval",
         async ({ ctx }) => {
@@ -218,11 +196,6 @@ describe("recoverMissingBaselineRole", () => {
         500_000,
     );
 
-    /**
-     * And it lets go again on its own. The day Feide does report the
-     * programme, the member branch moves pending -> approved, so nobody has to
-     * clear the queue entry by hand.
-     */
     integrationTest(
         "clears the queue entry once Feide places the member",
         async ({ ctx }) => {

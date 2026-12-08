@@ -52,17 +52,11 @@ export const updateRoute = route().put(
         const userId = c.get("user").id;
         const { db, bucket } = c.get("ctx");
 
-        /**
-         * Whether this update opened room that was not there before. Set
-         * inside the transaction, acted on after it commits — see below.
-         */
         let capacityGrew = false;
 
-        /** Bildet raden pekte på før kallet. Ryddes opp etter commit. */
         let previousImageUrl: string | null = null;
 
         const updatedSlug = await db.transaction(async (tx) => {
-            // Fetch existing event
             const existing = await tx
                 .select()
                 .from(schema.event)
@@ -76,23 +70,6 @@ export const updateRoute = route().put(
 
             previousImageUrl = event.imageUrl;
 
-            /**
-             * Reglene for betalte arrangementer leses på arrangementet slik
-             * det blir *etter* oppdateringen, ikke bare på feltene kallet
-             * sender med.
-             *
-             * Skjemaet ser bare kroppen, og blokka der kjører kun når kallet
-             * selv setter `isPaidEvent: true`. Et kall som bare skrudde på
-             * prikkeflagget mot et arrangement som allerede var betalt, kom
-             * derfor forbi regelen om at betalte arrangementer står utenfor
-             * prikksystemet.
-             *
-             * Kallet avvises bare når det er kallet som ber om bruddet. Står
-             * bruddet i raden fra før, ryddes det bort ved lagring i stedet —
-             * ellers ville hver eneste endring på et slikt arrangement blitt
-             * avvist, også de som ikke rører prikker, og raden hadde vært
-             * umulig å redigere seg ut av.
-             */
             const willBePaid = body.isPaidEvent ?? event.isPaidEvent;
 
             if (willBePaid) {
@@ -116,7 +93,6 @@ export const updateRoute = route().put(
                 }
             }
 
-            // Validate referenced entities if updated
             if (body.categorySlug && body.categorySlug !== event.categorySlug) {
                 const category = await tx
                     .select()
@@ -149,15 +125,8 @@ export const updateRoute = route().put(
                     });
                 }
 
-                // Handing the event to another group is arranging an event
-                // for that group, so it takes the permission there too —
-                // otherwise a group-scoped grant could push events onto
-                // groups it has no say over.
                 if (
                     !(await canActOnEventsForGroup(
-                        // Must read through `tx`: the pool connection is held
-                        // by this transaction, so querying past it would
-                        // deadlock.
                         { ...c.get("ctx"), db: tx },
                         userId,
                         body.organizerGroupSlug,
@@ -169,9 +138,6 @@ export const updateRoute = route().put(
                     });
                 }
             }
-            // Validated against the organizer the event will have after this
-            // update, not the one it had before: moving an event to another
-            // group can invalidate a pool that was legal a moment ago.
             await validatePriorityPools(
                 tx,
                 body.priorityPools,
@@ -194,8 +160,6 @@ export const updateRoute = route().put(
                 }
             }
 
-            // Institute restriction is tri-state: an absent field leaves it
-            // as is, null lifts the restriction, a slug sets it.
             let restrictedToInstituteId: number | null | undefined;
             if (body.restrictedToInstituteSlug === null) {
                 restrictedToInstituteId = null;
@@ -218,8 +182,6 @@ export const updateRoute = route().put(
                 restrictedToInstituteId = institute[0].id;
             }
 
-            // If title is updated, generate new slug. A date change alone keeps
-            // the existing slug — rewriting it would break links already shared.
             let slug = event.slug;
             if (body.title && body.title !== event.title) {
                 slug = await generateUniqueEventSlug(
@@ -236,7 +198,6 @@ export const updateRoute = route().put(
             }
 
             if (body.priorityPools) {
-                // Start by removing all exising
                 await tx
                     .delete(schema.eventPriorityPool)
                     .where(eq(schema.eventPriorityPool.eventId, eventId));
@@ -252,9 +213,6 @@ export const updateRoute = route().put(
                 }
             }
 
-            // Som poolene over: feltet erstattes i sin helhet når det er med,
-            // og røres ikke når det mangler — en PATCH som ikke nevner
-            // prioriterte personer skal ikke fjerne dem.
             if (body.priorityUserIds) {
                 await tx
                     .delete(schema.eventPriorityUser)
@@ -287,18 +245,6 @@ export const updateRoute = route().put(
                 return undefined;
             };
 
-            /**
-             * Prisen følger nå samme regel som alle de andre feltene: utelatt
-             * betyr «ikke rør». Den gjorde ikke det før — `undefined` ble
-             * tvunget til `null`, så enhver delvis oppdatering som ikke nevnte
-             * prisen gjorde et betalt arrangement gratis for alle som meldte
-             * seg på etterpå, uten et eneste varsel. Kvark sender hele skjemaet
-             * hver gang og slapp derfor unna; et skript mot API-et gjorde det
-             * ikke.
-             *
-             * `null` og 0 nullstiller fortsatt, som før, og det gjør også det
-             * å skru av betaling: en pris uten betaling betyr ingenting.
-             */
             const nextPriceMinor = ((): number | null | undefined => {
                 if (body.isPaidEvent === false) return null;
                 if (body.price === undefined) return undefined;
@@ -309,10 +255,6 @@ export const updateRoute = route().put(
                 body.registrationStart,
             );
 
-            // Moving the opening means the already-sent "åpner snart" reminder
-            // was about the old time, so clear the marker and let the reminder
-            // cron send a fresh one for the new opening. `undefined` leaves the
-            // opening — and therefore the marker — untouched.
             const registrationStartChanged =
                 nextRegistrationStart !== undefined &&
                 (nextRegistrationStart?.getTime() ?? null) !==
@@ -322,15 +264,12 @@ export const updateRoute = route().put(
                 allowWaitlist: body.allowWaitlist,
                 categorySlug: body.categorySlug,
                 contactPersonId: body.contactPersonUserId,
-                // undefined lar feltet stå; tom tekst lagres som null.
                 contactInfo:
                     body.contactInfo === undefined
                         ? undefined
                         : body.contactInfo?.trim() || null,
                 description: body.description,
                 location: body.location,
-                // undefined lar Drizzle stå over feltet; eksplisitt null
-                // nullstiller koordinatene når stedet endres til fritekst.
                 locationLat: body.locationLat,
                 locationLng: body.locationLng,
                 organizerGroupSlug: body.organizerGroupSlug,
@@ -346,8 +285,6 @@ export const updateRoute = route().put(
                 isRegistrationClosed: body.isRegistrationClosed,
                 reactionsAllowed: body.reactionsAllowed,
                 requiresSigningUp: body.requiresSigningUp,
-                // Se sjekken over: et betalt arrangement lagres alltid uten
-                // prikker, også når raden bar dem fra før.
                 enforcesPreviousStrikes: willBePaid
                     ? false
                     : body.enforcesPreviousStrikes,
@@ -373,21 +310,6 @@ export const updateRoute = route().put(
                 .set(updatedEvent)
                 .where(eq(schema.event.id, eventId));
 
-            /**
-             * Ventelista står i den rekkefølgen prioriteringen ga den, og
-             * `waitlistPosition` er det lagrede svaret — både medlemmet og
-             * `promoteFromWaitlist` leser den kolonnen, ikke reglene.
-             *
-             * Uten denne omregningen ville en nettopp lagt til prioritert
-             * blitt stående der hen sto til noen andre meldte seg på og
-             * resolveren regnet om lista som en bieffekt. Det er nettopp det
-             * tilfellet feltet er laget for: arrangementet er fullt, noen får
-             * plass lovet, og de legges til etterpå.
-             *
-             * Kjøres når prioriteringen faktisk er rørt — endres bare
-             * tittelen, er rekkefølgen den samme. Prikkehåndhevingen teller
-             * med, siden den avgjør hvem prioriteringen gjelder for.
-             */
             const priorityChanged =
                 body.priorityPools !== undefined ||
                 body.priorityUserIds !== undefined ||
@@ -434,18 +356,9 @@ export const updateRoute = route().put(
                 }
             }
 
-            // `undefined` leaves the capacity alone; `null` lifts the limit
-            // entirely, which frees every remaining spot at once.
             const nextCapacity =
                 body.capacity === undefined ? event.capacity : body.capacity;
 
-            /**
-             * Turning sign-up off forces `capacity` to null (the schema says
-             * so), which reads exactly like lifting the limit — but there are
-             * no spots to hand out on an event nobody signs up for, and every
-             * member left waiting would get a "du har fått plass" they cannot
-             * use. Only an event that still takes registrations promotes.
-             */
             const stillRequiresSigningUp =
                 body.requiresSigningUp ?? event.requiresSigningUp;
 
@@ -457,38 +370,12 @@ export const updateRoute = route().put(
             return slug;
         });
 
-        // Etter lagringen: se promoteAssetUrls for hvorfor rekkefølgen teller.
         await promoteAssetUrls(bucket, [body.imageUrl]);
 
-        /**
-         * Et bilde ingen rad peker på lenger blir aldri ryddet av noe annet:
-         * opprydningsjobben ser bare assets som fortsatt står som «staged», og
-         * dette ble forfremmet da det ble tatt i bruk.
-         *
-         * Med vilje etter transaksjonen: sjekken av om noe annet bruker filen
-         * leser den lagrede raden.
-         */
         await releaseReplacedAssetUrls(c.get("ctx"), [
             [previousImageUrl, body.imageUrl],
         ]);
 
-        /**
-         * Raising the capacity frees spots, and a freed spot belongs to the
-         * waiting list — the same rule an unregistration follows. Nothing did
-         * that before: the new room simply sat there until somebody new
-         * happened to sign up and took it ahead of members who had been
-         * waiting for days. That is how it went for Immatrikuleringsball 2026
-         * in August 2026.
-         *
-         * Deliberately outside the transaction above, like the unregister
-         * route: promotion hands out payment obligations and queues their
-         * countdown timers, and those must not ride on a transaction that can
-         * still roll back.
-         *
-         * One call moves one member, so it runs until the waiting list or the
-         * new room runs out — `promoteFromWaitlist` counts the spots itself
-         * and stops once the event is full again.
-         */
         if (capacityGrew) {
             const event = await db.query.event.findFirst({
                 where: { id: eventId },
@@ -496,9 +383,7 @@ export const updateRoute = route().put(
             });
 
             if (event) {
-                while (await promoteFromWaitlist(c.get("ctx"), event)) {
-                    // Until the event is full or nobody is waiting.
-                }
+                while (await promoteFromWaitlist(c.get("ctx"), event)) {}
             }
         }
 

@@ -18,21 +18,6 @@ import React from "react";
 import type { ReactNode } from "react";
 import { colors, fontFamily } from "./theme";
 
-/*
- * Shared building blocks for every email.
- *
- * The layout is a fluid 640px column: it fills a phone screen and stops
- * growing at a comfortable reading width on desktop. Everything is inline
- * styles and tables (via @react-email/components) because that is all email
- * clients agree on. The one <style> block only tightens padding on small
- * screens, and clients that strip it still get a usable layout.
- *
- * These live outside `src/template/` so the React Email preview does not list
- * them as emails.
- */
-
-// Tabellen e-posten er bygget av vokser til det lengste ordet den ikke kan
-// bryte, så en lang lenke i teksten gjorde hele e-posten bredere.
 const breakLongWords = {
     overflowWrap: "anywhere",
     wordBreak: "break-word",
@@ -51,11 +36,9 @@ const responsiveCss = `
 `;
 
 type EmailLayoutProps = {
-    /** Inbox preview line shown after the subject. */
     preview: string;
     logoUrl: string;
     children: ReactNode;
-    /** Small print under the card, e.g. why the member got this email. */
     footerNote?: ReactNode;
 };
 
@@ -150,7 +133,6 @@ export const CtaButton = ({
     </Section>
 );
 
-/** Label/value rows in a tinted panel — amounts, dates, contact details. */
 export const DetailList = ({
     rows,
     title,
@@ -182,7 +164,6 @@ export const DetailList = ({
     </Section>
 );
 
-/** A quoted piece of text with a label — a reason, a message from a person. */
 export const Callout = ({
     label,
     children,
@@ -204,7 +185,6 @@ export const Callout = ({
     </Section>
 );
 
-/** One value the whole email is about: a code, a place in a queue. */
 export const Highlight = ({
     label,
     value,
@@ -214,7 +194,6 @@ export const Highlight = ({
     label: string;
     value: ReactNode;
     monospace?: boolean;
-    /** `sm` for longer values such as a date and time. */
     size?: "sm" | "lg";
 }): React.ReactElement => (
     <Section style={{ ...styles.panel, ...styles.highlightPanel }}>
@@ -233,13 +212,11 @@ export const Highlight = ({
 
 export const Divider = (): React.ReactElement => <Hr style={styles.hr} />;
 
-/** Multi-line text where the line breaks matter (messages typed by people). */
 export const MultilineText = ({
     text,
 }: {
     text: string;
 }): React.ReactElement => (
-    // white-space: pre-line er ikke støttet i alle e-postklienter.
     <>
         {text.split("\n").map((line, index) => (
             <React.Fragment key={index}>
@@ -269,9 +246,6 @@ const styles = {
     header: {
         padding: "0 4px 20px",
     },
-    // The gap is padding, not leftover column width, and the logo size is set
-    // in CSS too: Apple Mail can ignore the <img> width attribute and grow the
-    // logo to fill the whole column, leaving no space before the wordmark.
     logoCell: {
         paddingRight: "12px",
         verticalAlign: "middle",
@@ -299,7 +273,6 @@ const styles = {
         backgroundColor: colors.surface,
         border: `1px solid ${colors.border}`,
         borderRadius: "16px",
-        // Bottom is shorter: the last block always brings its own margin.
         padding: "44px 48px 28px",
     },
     title: {
@@ -421,7 +394,6 @@ const styles = {
         fontFamily:
             "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
         letterSpacing: "0.3em",
-        // Letter-spacing pads the right side too; this keeps the code centred.
         paddingLeft: "0.3em",
     },
     hr: {

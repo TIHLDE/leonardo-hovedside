@@ -39,7 +39,6 @@ export const deleteRoute = route().delete(
             throw new HTTPException(404, { message: "Fant ikke galleriet" });
         }
 
-        // Pictures go with it via the cascading FK.
         await ctx.db
             .delete(schema.galleryAlbum)
             .where(eq(schema.galleryAlbum.id, album.id));

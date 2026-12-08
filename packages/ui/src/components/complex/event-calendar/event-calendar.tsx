@@ -22,40 +22,23 @@ import {
 } from "#/components/ui/popover";
 import { cn } from "#/lib/utils";
 
-/** Days rendered in the grid: always six full weeks, so the height never jumps. */
 const CELL_COUNT = 42;
 
-/** Pills shown inside a day cell before the rest collapse into "+ N flere". */
 const MAX_VISIBLE_PER_DAY = 3;
 
 export type EventCalendarEvent = {
     id: string;
     title: string;
-    /** ISO timestamp or Date for when the event starts. */
     start: string | Date;
-    /** Optional element the pill renders as, e.g. a router `<Link />`. */
     render?: useRender.RenderProp;
 };
 
 type EventCalendarProps = {
     events: readonly EventCalendarEvent[];
-    /** Month to show initially. Defaults to the month of the next event. */
     defaultMonth?: Date;
-    /**
-     * The month shown, for callers that load events one month at a time.
-     * Pair with `onMonthChange`; leave both out to let the calendar own it.
-     */
     month?: Date;
     onMonthChange?: (month: Date) => void;
-    /**
-     * Events for the shown month are still loading. `events` may then belong
-     * to another month, so the grid is dimmed and "no events" is not claimed.
-     */
     loading?: boolean;
-    /**
-     * Today's date as local midnight. Defaults to the browser's today; pass
-     * the date in the events' own timezone when that differs.
-     */
     today?: Date;
     className?: string;
 };
@@ -71,10 +54,6 @@ function toResolvedEvents(
         .sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
-/**
- * Open on the month holding the next upcoming event so a calendar of future
- * events is never empty on first paint. Falls back to the current month.
- */
 function initialMonth(events: ResolvedEvent[]): Date {
     const now = Date.now();
     const upcoming = events.find((event) => event.date.getTime() >= now);
@@ -85,10 +64,6 @@ function dayKey(date: Date): string {
     return format(date, "yyyy-MM-dd");
 }
 
-/**
- * Renders as whatever the event asked for (typically a router link), falling
- * back to a plain span when the event is not clickable.
- */
 function EventPill({
     event,
     className,
@@ -104,10 +79,6 @@ function EventPill({
     });
 }
 
-/**
- * "+ N flere" on a full day. Opens every event of that day next to the cell,
- * so the grid keeps its height and the reader keeps their place in the month.
- */
 function DayOverflow({
     date,
     events,
@@ -136,7 +107,6 @@ function DayOverflow({
                         {label}
                     </PopoverTitle>
                 </PopoverHeader>
-                {/* The heading stays put; only the list scrolls on a packed day. */}
                 <div className="flex min-h-0 flex-col gap-1 overflow-y-auto">
                     {events.map((event) => (
                         <EventPill
@@ -205,8 +175,6 @@ export function EventCalendar({
         setSelected(null);
     };
 
-    // Without a pick, the agenda lists today — or, in another month, its first
-    // day, so it never reports on a day outside what the caller loaded.
     const today = startOfDay(todayProp ?? new Date());
     const agendaDay =
         selected ?? (isSameMonth(today, month) ? today : startOfMonth(month));
@@ -283,16 +251,10 @@ export function EventCalendar({
                                 key={key}
                                 className={cn(
                                     "relative flex min-h-14 flex-col items-start gap-1 bg-card p-1 text-left sm:min-h-28 sm:gap-1.5 sm:p-1.5",
-                                    // Dim the leading/trailing days rather than
-                                    // tinting them — a filled background reads
-                                    // as "selected" in the dark theme.
                                     !inMonth && "text-foreground/40 opacity-60",
                                     isSelected && "bg-muted",
                                 )}
                             >
-                                {/* Day picker for the mobile agenda below. Above `sm`
-                                    the pills themselves are the interactive elements,
-                                    so this overlay must not swallow their clicks. */}
                                 <button
                                     type="button"
                                     onClick={() => setSelected(date)}
@@ -314,7 +276,6 @@ export function EventCalendar({
                                     {date.getDate()}
                                 </span>
 
-                                {/* Compact density on phones: a dot per event. */}
                                 <span className="flex flex-wrap gap-0.5 sm:hidden">
                                     {dayEvents
                                         .slice(0, MAX_VISIBLE_PER_DAY)
@@ -353,7 +314,6 @@ export function EventCalendar({
                 </div>
             </div>
 
-            {/* Phones cannot fit pills in the grid, so the picked day is listed out. */}
             <div className="flex flex-col gap-2 sm:hidden">
                 <p className="text-sm font-medium first-letter:uppercase">
                     {format(agendaDay, "EEEE d. MMMM", {

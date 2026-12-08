@@ -1,7 +1,6 @@
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/** Put a file in storage the way POST /api/assets would, and hand back its key. */
 async function stageAsset(
     bucket: {
         upload: (
@@ -43,8 +42,6 @@ describe("TÖDDEL archive", () => {
                 "image/png",
             );
 
-            // === CREATE ===
-
             const created = await editorClient.api.toddel.$post({
                 json: {
                     edition: 99,
@@ -61,16 +58,12 @@ describe("TÖDDEL archive", () => {
             expect(issue.pdfUrl).toContain(`/api/assets/${pdfKey}`);
             expect(issue.imageUrl).toContain(`/api/assets/${coverKey}`);
 
-            // Both files must survive the staging cleanup now that an issue
-            // links to them.
             const promoted = await db.query.asset.findMany({
                 where: { status: "ready" },
             });
             expect(promoted.map((a) => a.key)).toEqual(
                 expect.arrayContaining([pdfKey, coverKey]),
             );
-
-            // === PERMISSIONS ===
 
             const forbidden = await userClient.api.toddel.$post({
                 json: {
@@ -81,8 +74,6 @@ describe("TÖDDEL archive", () => {
                 },
             });
             expect(forbidden.status).toBe(403);
-
-            // === VALIDATION ===
 
             const duplicate = await editorClient.api.toddel.$post({
                 json: {
@@ -104,15 +95,11 @@ describe("TÖDDEL archive", () => {
             });
             expect(unknownAsset.status).toBe(400);
 
-            // === LIST (public) ===
-
             const listed = await ctx.utils.client().api.toddel.$get();
             expect(listed.status).toBe(200);
             expect((await listed.json()).some((i) => i.edition === 99)).toBe(
                 true,
             );
-
-            // === UPDATE ===
 
             const updated = await editorClient.api.toddel[":edition"].$patch({
                 param: { edition: "99" },
@@ -122,7 +109,6 @@ describe("TÖDDEL archive", () => {
             expect(updated.status).toBe(200);
             const updatedIssue = await updated.json();
             expect(updatedIssue.title).toBe("Töddel – revidert");
-            // Files were not touched, so they must not be cleared.
             expect(updatedIssue.pdfUrl).toBe(issue.pdfUrl);
             expect(updatedIssue.imageUrl).toBe(issue.imageUrl);
 
@@ -131,8 +117,6 @@ describe("TÖDDEL archive", () => {
                 json: { imageKey: null },
             });
             expect((await cleared.json()).imageUrl).toBe(null);
-
-            // === DELETE ===
 
             const forbiddenDelete = await userClient.api.toddel[
                 ":edition"

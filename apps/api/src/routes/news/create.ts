@@ -40,7 +40,6 @@ export const createRoute = route().post(
             })
             .returning();
 
-        // Etter lagringen: se promoteAssetUrls for hvorfor rekkefølgen teller.
         await promoteAssetUrls(bucket, [body.imageUrl]);
 
         return c.json(newNews, 201);

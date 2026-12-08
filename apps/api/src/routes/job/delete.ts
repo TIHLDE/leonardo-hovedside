@@ -37,7 +37,6 @@ export const deleteRoute = route().delete(
         const { db } = ctx;
         const { id } = c.req.param();
 
-        // Check if job exists
         const job = await db.query.jobPost.findFirst({
             where: { id },
         });
@@ -48,7 +47,6 @@ export const deleteRoute = route().delete(
             });
         }
 
-        // Delete the job posting
         await db.delete(schema.jobPost).where(eq(schema.jobPost.id, id));
 
         await releaseAssetUrls(ctx, [job.imageUrl]);

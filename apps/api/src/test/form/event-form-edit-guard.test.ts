@@ -2,15 +2,6 @@ import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Et besvart spørsmål kan ikke fjernes fra et arrangement-skjema.
- *
- * Vernet fantes, men gjaldt bare gruppeskjemaer: arrangøren skulle få justere
- * påmeldingsskjemaet mens påmeldingen løper. Å endre spørsmålene er fortsatt
- * greit — det er bare det å rydde vekk et spørsmål med svarene sine som
- * stoppes, og et evalueringsskjema får uansett ikke svar før arrangementet er
- * over.
- */
 describe("Editing an event form that has answers", () => {
     integrationTest(
         "refuses to remove an answered question, but allows renaming it",

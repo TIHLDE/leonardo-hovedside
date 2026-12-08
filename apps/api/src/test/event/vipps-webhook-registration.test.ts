@@ -45,11 +45,6 @@ vi.mock("@vippsmobilepay/sdk", () => ({
     }),
 }));
 
-// `env` er en Proxy uten `ownKeys`, så den kan ikke spres — da forsvinner
-// DATABASE_URL og resten. Legg et lag over i stedet.
-// Tokenet caches i Redis, som ikke finnes i CI. Det er en ren cache med TTL,
-// så en tom en er et gyldig svar — men uten dette ville testen bevist at
-// Redis var oppe, ikke at registreringen lagres i basen.
 vi.mock("~/lib/cache", () => ({
     getRedis: async () => ({
         get: async () => null,
@@ -93,7 +88,6 @@ describe("Vipps-webhook lagres i basen", () => {
             const { setupWebhooks } = await import("~/lib/vipps");
 
             const first = await setupWebhooks(ctx.db);
-            // En omstart tømmer Redis, men ikke basen.
             const second = await setupWebhooks(ctx.db);
 
             expect(second.id).toBe(first.id);
@@ -112,7 +106,6 @@ describe("Vipps-webhook lagres i basen", () => {
         async ({ ctx }) => {
             const { setupWebhooks } = await import("~/lib/vipps");
 
-            // Slik prod så ut 6. september: registreringer ingen har nøkkelen til.
             registered.push({ id: "gammel-1", url: OUR_URL, events: [] });
             registered.push({ id: "gammel-2", url: OUR_URL, events: [] });
             registered.push({

@@ -19,7 +19,6 @@ describe("list my groups", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create a group but don't add the user to it
             await ctx.utils.createTestGroup({
                 slug: "some-group",
                 name: "Some Group",
@@ -42,7 +41,6 @@ describe("list my groups", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create test groups
             const group1 = await ctx.utils.createTestGroup({
                 slug: "my-group-1",
                 name: "My Group 1",
@@ -54,7 +52,6 @@ describe("list my groups", () => {
                 description: "Second group description",
             });
 
-            // Add user as member to group1 and leader to group2
             await ctx.db.insert(schema.groupMembership).values([
                 {
                     userId: user.id,
@@ -76,7 +73,6 @@ describe("list my groups", () => {
             expect(Array.isArray(json)).toBe(true);
             expect(json.length).toBe(2);
 
-            // Check first group
             const returnedGroup1 = json.find((g) => g.slug === "my-group-1");
             expect(returnedGroup1).toBeDefined();
             expect(returnedGroup1?.name).toBe("My Group 1");
@@ -86,7 +82,6 @@ describe("list my groups", () => {
             expect(returnedGroup1?.membership.joinedAt).toBeDefined();
             expect(returnedGroup1?.membership.updatedAt).toBeDefined();
 
-            // Check second group
             const returnedGroup2 = json.find((g) => g.slug === "my-group-2");
             expect(returnedGroup2).toBeDefined();
             expect(returnedGroup2?.name).toBe("My Group 2");
@@ -101,7 +96,6 @@ describe("list my groups", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create groups with names that would be out of alphabetical order by creation
             const groupC = await ctx.utils.createTestGroup({
                 slug: "group-c",
                 name: "Charlie Group",
@@ -115,7 +109,6 @@ describe("list my groups", () => {
                 name: "Bravo Group",
             });
 
-            // Add user to all groups
             await ctx.db.insert(schema.groupMembership).values([
                 { userId: user.id, groupSlug: groupC.slug, role: "member" },
                 { userId: user.id, groupSlug: groupA.slug, role: "member" },
@@ -129,7 +122,6 @@ describe("list my groups", () => {
             const json = await response.json();
             expect(json.length).toBe(3);
 
-            // Verify alphabetical order
             expect(json[0]?.name).toBe("Alpha Group");
             expect(json[1]?.name).toBe("Bravo Group");
             expect(json[2]?.name).toBe("Charlie Group");
@@ -143,7 +135,6 @@ describe("list my groups", () => {
             const user = await ctx.utils.createTestUser();
             const client = await ctx.utils.clientForUser(user);
 
-            // Create another user and add them to a group
             const otherUser = await ctx.auth.api.createUser({
                 body: {
                     email: "other@test.com",
@@ -161,14 +152,12 @@ describe("list my groups", () => {
                 name: "Other Group",
             });
 
-            // Add current user to myGroup only
             await ctx.db.insert(schema.groupMembership).values({
                 userId: user.id,
                 groupSlug: myGroup.slug,
                 role: "member",
             });
 
-            // Add other user to otherGroup
             await ctx.db.insert(schema.groupMembership).values({
                 userId: otherUser.user.id,
                 groupSlug: otherGroup.slug,
@@ -183,7 +172,6 @@ describe("list my groups", () => {
             expect(json.length).toBe(1);
             expect(json[0]?.slug).toBe("my-only-group");
 
-            // Make sure other group is not included
             const slugs = json.map((g) => g.slug);
             expect(slugs).not.toContain("other-group");
         },

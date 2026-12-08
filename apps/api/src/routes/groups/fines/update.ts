@@ -45,7 +45,6 @@ export const updateFineRoute = route().patch(
             });
         }
 
-        // Get fine
         const fine = await db
             .select()
             .from(schema.fine)
@@ -69,10 +68,7 @@ export const updateFineRoute = route().patch(
 
         const isOwner = fine.userId === user.id;
 
-        // Authorization checks
         if (body.status) {
-            // Handing out a fine is any member's business; settling it is the
-            // botsjef's and the leader's.
             if (!(await canUpdateFines(ctx, user.id, group))) {
                 throw new HTTPException(403, {
                     message:
@@ -90,11 +86,6 @@ export const updateFineRoute = route().patch(
             }
         }
 
-        /**
-         * The fine itself — what it was for, under which paragraph and how
-         * many — is the botsjef's to correct. The one who gave it and the one
-         * who got it both have a stake in it, so neither gets to rewrite it.
-         */
         const editsFine =
             body.reason !== undefined ||
             body.amount !== undefined ||
@@ -107,7 +98,6 @@ export const updateFineRoute = route().patch(
             });
         }
 
-        // Same rule as on create: a fine may only cite its own group's lovverk.
         if (body.lawId) {
             const law = await db
                 .select({ groupSlug: schema.groupLaw.groupSlug })
@@ -123,22 +113,13 @@ export const updateFineRoute = route().patch(
             }
         }
 
-        // `!== undefined`, not truthiness: clearing a defense by sending "" is
-        // still writing to someone's fine, and must not skip the owner check.
         if (body.defense !== undefined) {
-            // Only the fine owner can add defense
             if (!isOwner) {
                 throw new HTTPException(403, {
                     message: "Only the fine recipient can add a defense",
                 });
             }
 
-            /**
-             * A defense is an argument put to the group, and it only means
-             * something while you are in it. Someone who has left keeps
-             * reading their old bøter, but the record closes: they cannot
-             * write into a case the group is still settling among itself.
-             */
             if (!(await canViewFines(ctx, user.id, group))) {
                 throw new HTTPException(403, {
                     message:
@@ -153,7 +134,6 @@ export const updateFineRoute = route().patch(
             });
         }
 
-        // Build update object
         const updateData: {
             updatedAt: Date;
             defense?: string;
@@ -186,8 +166,6 @@ export const updateFineRoute = route().patch(
         }
 
         if (body.image !== undefined) {
-            // Uploaded pictures are staged until a row claims them, and the
-            // one a fine points at is private: it shows who was fined for what.
             await claimPrivateAssetUrls(bucket, [body.image]);
             updateData.image = body.image;
         }
@@ -195,7 +173,6 @@ export const updateFineRoute = route().patch(
         if (body.status !== undefined) {
             updateData.status = body.status;
 
-            // Set timestamps based on status
             if (body.status === "approved") {
                 updateData.approvedAt = new Date();
                 updateData.approvedByUserId = user.id;

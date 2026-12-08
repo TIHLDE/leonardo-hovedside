@@ -3,7 +3,6 @@ import React from "react";
 import { pdfStyles as styles } from "./styles";
 
 export type SupportPdfProps = {
-    /** "Søknad om støtte" or "Søknad om støtte til idrettslag". */
     title: string;
     name: string;
     email: string;
@@ -11,21 +10,13 @@ export type SupportPdfProps = {
     purpose: string;
     eventDescription: string;
     justification: string;
-    /** Preformatted, e.g. "12 000 kr". */
     totalAmount: string;
     budgetLink?: string | null;
     summary?: string | null;
     signature: string;
-    /** Budget documentation as `data:` URIs. */
     budgetImages: string[];
 };
 
-/**
- * Søknad om støtte. Used for both `support` and `sports_support` — the two
- * only differ in the title and in who receives them.
- *
- * Ported from Utlegg/app/template/support-pdf.tsx.
- */
 export function SupportPdf({
     title,
     name,

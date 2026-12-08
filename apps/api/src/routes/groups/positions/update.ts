@@ -52,9 +52,6 @@ export const updatePositionRoute = route().patch(
             throw new HTTPException(404, { message: "Position not found" });
         }
 
-        // The strictest of old and new scope decides who may touch this —
-        // otherwise a leader could downgrade a global position (or an
-        // upgrade could sneak past the roles:create requirement).
         const effectiveScope =
             position.scope === "global" || body.scope === "global"
                 ? "global"
@@ -68,13 +65,9 @@ export const updatePositionRoute = route().patch(
             });
         }
 
-        // Permission/scope changes re-run the grant guardrail on the resulting
-        // permission list at the resulting scope.
         const nextPermissions = body.permissions ?? position.permissions;
         const nextScope = body.scope ?? position.scope;
 
-        // Checked only when the list or scope changes, so renaming a verv that
-        // predates the rule does not force a cleanup first.
         if (
             nextScope === "group" &&
             (body.permissions !== undefined || body.scope !== undefined)

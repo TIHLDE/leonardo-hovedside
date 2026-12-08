@@ -50,10 +50,6 @@ export const listPicturesRoute = route().get(
         );
         const totalPages = getTotalPages(totalCount, pageSize);
 
-        /**
-         * Oldest first, so paging forward appends to the end of the grid and
-         * never reshuffles pictures the user is already looking at.
-         */
         const pictures = await ctx.db.query.galleryPicture.findMany({
             where: { albumId: album.id },
             orderBy: { createdAt: "asc", id: "asc" },

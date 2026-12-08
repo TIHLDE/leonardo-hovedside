@@ -1,27 +1,9 @@
-/**
- * Group-specific resource ownership checkers.
- *
- * These functions are used with the centralized requireOwnershipOrPermission middleware
- * to check if a user has ownership or specific relationships with group resources.
- *
- * @example
- * app.put('/groups/:slug',
- *     requireAuth,
- *     requireScopedPermission("groups:update", (c) => `group:${c.req.param('slug')}`),
- *     requireOwnershipOrPermission("slug", isGroupLeader, "groups:manage"),
- *     async (c) => { ... }
- * );
- */
-
 import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { isValidUUID } from "~/lib/validation/uuid";
 import type { OwnershipChecker } from "~/middleware/access";
 import type { AppContext } from "../ctx";
 
-/**
- * Check if a user is a group leader
- */
 export const isGroupLeader: OwnershipChecker = async (
     ctx: AppContext,
     groupSlug: string,
@@ -34,9 +16,6 @@ export const isGroupLeader: OwnershipChecker = async (
     return !!membership;
 };
 
-/**
- * Check if a user is a group member (any role)
- */
 export const isGroupMember = async (
     ctx: AppContext,
     groupSlug: string,
@@ -49,9 +28,6 @@ export const isGroupMember = async (
     return !!membership;
 };
 
-/**
- * Check if a user is the fines admin for a group
- */
 export const isFinesAdmin = async (
     ctx: AppContext,
     groupSlug: string,
@@ -67,9 +43,6 @@ export const isFinesAdmin = async (
     return group?.finesAdminId === userId;
 };
 
-/**
- * Check if a user created a specific fine
- */
 export const isFineCreator: OwnershipChecker = async (
     ctx: AppContext,
     fineId: string,
@@ -89,9 +62,6 @@ export const isFineCreator: OwnershipChecker = async (
     return fine?.createdByUserId === userId;
 };
 
-/**
- * Check if a user received a specific fine
- */
 export const isFineRecipient = async (
     ctx: AppContext,
     fineId: string,

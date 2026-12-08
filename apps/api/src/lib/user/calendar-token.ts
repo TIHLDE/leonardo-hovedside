@@ -3,20 +3,14 @@ import { env } from "@leonardo/core/env";
 import { schema } from "@leonardo/db";
 import type { AppContext } from "~/lib/ctx";
 
-/** 32 tilfeldige byte i base64url — 43 tegn, umulig å gjette. */
 function generateToken(): string {
     return randomBytes(32).toString("base64url");
 }
 
-/** Full URL kalenderklienter abonnerer på. */
 export function calendarFeedUrl(token: string): string {
     return `${env.ROOT_URL}/api/event/calendar/${token}/events.ics`;
 }
 
-/**
- * Henter brukerens kalendernøkkel, og lager den første gang den etterspørres.
- * Nøkkelen finnes altså ikke før brukeren faktisk ber om abonnements-URL-en.
- */
 export async function getOrCreateCalendarToken(
     userId: string,
     ctx: AppContext,
@@ -32,8 +26,6 @@ export async function getOrCreateCalendarToken(
 
     const token = generateToken();
 
-    // To parallelle kall kan begge bomme på lookupen over; da vinner den
-    // første og den andre får tilbake nøkkelen som allerede ble lagret.
     const [row] = await db
         .insert(schema.userCalendarToken)
         .values({ userId, token })
@@ -50,10 +42,6 @@ export async function getOrCreateCalendarToken(
     return stored?.token ?? token;
 }
 
-/**
- * Bytter nøkkelen. Gamle abonnement slutter å virke umiddelbart, som er
- * hele poenget: det er slik man trekker tilbake en URL man har delt.
- */
 export async function regenerateCalendarToken(
     userId: string,
     ctx: AppContext,

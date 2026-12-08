@@ -35,7 +35,6 @@ export const deleteFineRoute = route().delete(
             });
         }
 
-        // Check if the fine exists
         const fine = await db
             .select()
             .from(schema.fine)
@@ -55,7 +54,6 @@ export const deleteFineRoute = route().delete(
             });
         }
 
-        // Deleting is settling: the botsjef, the group's leader, or root.
         const group = await requireFinesGroup(ctx, groupSlug);
 
         if (!(await canUpdateFines(ctx, user.id, group))) {
@@ -64,7 +62,6 @@ export const deleteFineRoute = route().delete(
             });
         }
 
-        // Delete the fine
         await db.delete(schema.fine).where(eq(schema.fine.id, fineId));
 
         await releaseAssetUrls(ctx, [fine.image]);

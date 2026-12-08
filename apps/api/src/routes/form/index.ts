@@ -14,19 +14,14 @@ import { listOwnSubmissionsRoute } from "./submission/mine";
 import { updateRoute } from "./update";
 
 export const formRoutes = route()
-    // Form CRUD
     .route("/", createRoute)
     .route("/", listRoute)
     .route("/", getRoute)
     .route("/", updateRoute)
     .route("/", deleteRoute)
 
-    // Form statistics
     .route("/", statisticsRoute)
 
-    // Submissions. `/submissions/download` og `/submissions/me` må stå før
-    // `/submissions/:id`, ellers matcher id-ruten først og ordet brukes som
-    // innsendings-id.
     .route("/", createSubmissionRoute)
     .route("/", listSubmissionsRoute)
     .route("/", downloadSubmissionsRoute)

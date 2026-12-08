@@ -2,30 +2,6 @@ import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 
-/**
- * Seed RBAC-related tables (role, userRole, userPermission)
- *
- * Roles are NOT how TIHLDE hands out powers any more. What a group's members
- * may do lives on the group row (`memberPermissions` /
- * `memberGlobalPermissions`), and what an individual may do comes from a verv.
- * The `admin`, `hs` and `idkom` roles used to be auto-assigned through
- * `group.roleId`, which made "everyone in Index is an administrator" a fact
- * you could only discover in the database; they were migrated onto their
- * groups and deleted.
- *
- * Three roles remain, and none of them is administered from the UI:
- * - root:   every permission. Held in practice via the Teknologiminister
- *           title in HS, and seeded here so the roles API stays usable as an
- *           emergency way back in if that title ever loses its holder.
- * - member: baseline for ACTIVE students, synced by the Feide hook
- *           (syncBaselineRoles). Can participate: view + register for events,
- *           view content. Not a grant anyone administers — it is the floor.
- * - alumni: baseline for former members without active study affiliation.
- *           View-only: keeps access to content and their own history, but
- *           cannot register for events.
- */
-
-/** The permission set each managed role is supposed to hold. */
 async function managedRolePermissions(): Promise<Record<string, string[]>> {
     const { PERMISSIONS } = await import("@leonardo/auth/rbac");
 
@@ -34,14 +10,6 @@ async function managedRolePermissions(): Promise<Record<string, string[]>> {
     };
 }
 
-/**
- * Additively sync the managed roles' permissions.
- *
- * Runs on EVERY boot, not just the first — the role inserts below are
- * onConflictDoNothing, so an environment seeded before a permission existed
- * would otherwise never pick it up. Only ever adds; never removes something
- * granted by hand.
- */
 export async function backfillRolePermissions({ db }: AppContext) {
     for (const [roleName, expected] of Object.entries(
         await managedRolePermissions(),
@@ -63,8 +31,6 @@ export async function backfillRolePermissions({ db }: AppContext) {
 }
 
 export default async ({ db }: AppContext) => {
-    // Positions are Discord-style: higher number = higher in the hierarchy.
-    // Only used by the roles API's "you cannot touch someone above you" guard.
     const { PERMISSIONS } = await import("@leonardo/auth/rbac");
 
     await db
@@ -77,8 +43,6 @@ export default async ({ db }: AppContext) => {
         })
         .onConflictDoNothing();
 
-    // Member role - baseline for active students.
-    // Assigned/revoked automatically by the Feide sync (syncBaselineRoles).
     await db
         .insert(schema.role)
         .values({
@@ -97,8 +61,6 @@ export default async ({ db }: AppContext) => {
         })
         .onConflictDoNothing();
 
-    // Alumni role - baseline for former members.
-    // View-only: no event registration ("events:registrations:create").
     await db
         .insert(schema.role)
         .values({

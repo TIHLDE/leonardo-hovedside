@@ -10,7 +10,6 @@ import { inArray } from "drizzle-orm";
 import type { AppContext } from "../ctx";
 import { env } from "../env";
 
-/** Expo's push endpoint. Takes up to 100 messages per request. */
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const EXPO_PUSH_CHUNK_SIZE = 100;
 
@@ -18,13 +17,7 @@ export type PushJobData = {
     userId: string;
     title: string;
     body: string;
-    /** Website-relative link, forwarded to the app so a tap can deep-link. */
     link?: string | null;
-    /**
-     * The stored notification this push belongs to, so a tap in the app can
-     * mark exactly that one as read. Null when the caller skipped the website
-     * channel and no row was written.
-     */
     notificationId?: string | null;
 };
 
@@ -44,14 +37,6 @@ type ExpoPushTicket = {
     details?: { error?: string };
 };
 
-/**
- * Queue a push notification for every device the user has registered.
- *
- * Enqueued rather than sent inline: `sendNotification` runs inside request
- * handlers, and some of them (fines, waitlist resolution) notify a whole list
- * of users in a loop. A round trip to Expo per user would show up directly in
- * the response time.
- */
 export async function enqueuePushNotification(
     data: PushJobData,
     ctx: AppContext,
@@ -61,12 +46,6 @@ export async function enqueuePushNotification(
         .add("send-push", data);
 }
 
-/**
- * Queue a whole batch of pushes in one round trip.
- *
- * For the caller that notifies everyone in a resolved sign-up wave at once —
- * one `add` per member is one round trip per member.
- */
 export async function enqueuePushNotifications(
     entries: PushJobData[],
     ctx: AppContext,
@@ -81,12 +60,6 @@ export async function enqueuePushNotifications(
     );
 }
 
-/**
- * Deliver one queued notification to the user's devices.
- *
- * Exported for the worker and for tests; callers that just want to notify
- * somebody should use `sendNotification`.
- */
 export async function deliverPushNotification(
     data: PushJobData,
     ctx: AppContext,
@@ -107,8 +80,6 @@ export async function deliverPushNotification(
             notificationId: data.notificationId ?? null,
         },
         sound: "default",
-        // Android ignores sound unless the message names a channel; the app
-        // creates "default" on startup.
         channelId: "default",
     }));
 
@@ -121,8 +92,6 @@ export async function deliverPushNotification(
             if (ticket?.status !== "error") return;
 
             const token = batch[index]?.to;
-            // The device uninstalled the app or wiped the token. Expo will
-            // keep rejecting it forever, so drop it instead of retrying.
             if (token && ticket.details?.error === "DeviceNotRegistered") {
                 staleTokens.push(token);
                 return;

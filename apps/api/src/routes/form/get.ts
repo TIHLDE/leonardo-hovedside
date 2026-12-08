@@ -51,9 +51,6 @@ export const getRoute = route().get(
             ? await userHasSubmitted(db, form.id, user.id)
             : false;
 
-        // A form is either standalone, attached to an event, or owned by a
-        // group. The client needs to know which, plus the owner's submission
-        // rules, to decide how to present and gate the form.
         const eventForm = await db.query.formEventForm.findFirst({
             where: { formId: form.id },
             with: { event: true },
@@ -96,10 +93,6 @@ export const getRoute = route().get(
                   }
                 : null,
             can_submit_multiple: groupForm?.canSubmitMultiple ?? null,
-            // Svarsiden spør «kan jeg svare nå?», så et skjema som er planlagt
-            // fram i tid rapporteres som stengt til tidspunktet har passert,
-            // og et skjema med en utgått svarfrist som stengt igjen.
-            // `opens_at` og `closes_at` lar siden si når det åpner og stengte.
             is_open_for_submissions: groupForm
                 ? isGroupFormOpen(groupForm) && !groupForm.group.archivedAt
                 : null,

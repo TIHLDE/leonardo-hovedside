@@ -185,7 +185,6 @@ describe("event image cleanup", () => {
                 uploadedById: user.id,
             });
 
-            // Avvises inne i transaksjonen: kategorien finnes ikke.
             const rejected = await client.api.event[":id"].$put({
                 param: { id: eventId },
                 json: {

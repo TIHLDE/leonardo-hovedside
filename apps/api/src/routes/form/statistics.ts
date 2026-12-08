@@ -35,7 +35,6 @@ export const statisticsRoute = route().get(
             });
         }
 
-        // Check if form exists
         const form = await db.query.form.findFirst({
             where: { id: formId },
         });
@@ -46,7 +45,6 @@ export const statisticsRoute = route().get(
             });
         }
 
-        // Check permissions
         const canManage = await canManageForm({ db, ...ctx }, formId, user.id);
 
         if (!canManage) {
@@ -56,7 +54,6 @@ export const statisticsRoute = route().get(
             });
         }
 
-        // Calculate statistics
         const stats = await calculateFormStatistics(db, formId);
 
         return c.json({

@@ -1,16 +1,3 @@
-/**
- * Access control for a single event, scoped to its organiser group.
- *
- * An event belongs to the group that arranges it, so the permission to touch
- * it should be answerable per group: "FadderKom's leader runs FadderKom's
- * arrangementer" is the arrangement people actually have. Checking only the
- * global permission — which is what these routes did — left one lever, and it
- * opened every group's events at once.
- *
- * A global grant still matches any scope (see `matchesPermission`), so nobody
- * who could act before loses access here; the check only widens.
- */
-
 import type { AuthSession, AuthUser } from "@leonardo/auth";
 import { hasPermission, hasScopedPermission } from "@leonardo/auth/rbac";
 import { schema } from "@leonardo/db";
@@ -27,43 +14,17 @@ type Variables = {
     isResourceOwner?: boolean;
 };
 
-/**
- * The statuses that count as "successfully registered". This is the default
- * and must not change: it is what `registeredCount` on the event itself counts,
- * and the two numbers have to agree.
- */
 export const DEFAULT_STATUSES = ["registered", "attended", "no_show"] as const;
 
-/**
- * Permissions that make you the arrangør of a group's events.
- *
- * Whoever may edit a group's arrangementer runs them, and running an
- * arrangement includes the prikker it produces: the no-shows belong to the
- * event the same way the påmeldte do. Requiring a separate `events:strikes:*`
- * on top meant the person who put the arrangement up could not deal with its
- * prikker — every group's leader list carried the event permissions and none
- * of them carried the strike ones, so the answer was always no.
- *
- * Held scoped to a group, this reaches that group's own events and nothing
- * else, so it cannot become a way into another group's prikker.
- */
 export const EVENT_ARRANGER_PERMISSIONS = [
     "events:update",
     "events:manage",
 ] as const;
 
-/**
- * Everything that lets you view, give or remove prikker on an event: the
- * strike permission itself, or simply arranging the event.
- */
 export function strikePermissions(action: "view" | "create" | "delete") {
     return [`events:strikes:${action}`, ...EVENT_ARRANGER_PERMISSIONS];
 }
 
-/**
- * The slug of the group arranging `eventId`, or null when the event has no
- * organiser group (older events migrated from Lepton) or does not exist.
- */
 export async function getEventOrganizerGroup(
     ctx: AppContext,
     eventId: string,
@@ -77,13 +38,6 @@ export async function getEventOrganizerGroup(
     return event?.organizerGroupSlug ?? null;
 }
 
-/**
- * Whether `userId` holds `permission` for this event: globally, or scoped to
- * the group arranging it.
- *
- * Events without an organiser group fall back to the global check — there is
- * no group to scope to, so the only honest answer is the old one.
- */
 export async function canActOnEvent(
     ctx: AppContext,
     userId: string,
@@ -97,10 +51,6 @@ export async function canActOnEvent(
         : hasPermission(ctx, userId, permission);
 }
 
-/**
- * Whether `userId` may arrange events for `groupSlug` — the same question as
- * {@link canActOnEvent}, for an event that does not exist yet.
- */
 export async function canActOnEventsForGroup(
     ctx: AppContext,
     userId: string,
@@ -111,24 +61,11 @@ export async function canActOnEventsForGroup(
 }
 
 type RequireEventAccessOptions = {
-    /** Permission(s) required — any one of them suffices. */
     permission: string | string[];
-    /** Route param holding the event id. Defaults to "eventId". */
     param?: string;
-    /**
-     * Optional ownership check, mirroring `requireAccess`: an owner passes
-     * without holding the permission, and `isResourceOwner` is set for the
-     * handler.
-     */
     ownership?: OwnershipChecker;
 };
 
-/**
- * `requireAccess`, but scoped to the event's organiser group.
- *
- * A missing event is left to the handler: it falls through to the global
- * check so the route can answer 404 rather than a misleading 403.
- */
 export const requireEventAccess = (options: RequireEventAccessOptions) =>
     createMiddleware<{ Variables: Variables }>(async (c, next) => {
         const user = c.get("user");

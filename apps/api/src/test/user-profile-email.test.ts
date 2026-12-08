@@ -1,11 +1,6 @@
 import { expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * E-posten på en profil er ikke medlemsinnhold: den vises for deg selv, og for
- * en admin med `users:view` — de samme som ser den i brukerlista. Et vanlig
- * medlem som ser på en annens profil skal ikke få den.
- */
 integrationTest(
     "shows a profile e-mail to the user themselves and to users:view, not to other members",
     async ({ ctx }) => {

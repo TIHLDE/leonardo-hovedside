@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== RESPONSE SCHEMAS =====
-
 export const uploadResponseSchema = Schema(
     "UploadResponse",
     z.object({

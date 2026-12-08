@@ -47,7 +47,6 @@ describe("registration opening reminders", () => {
             );
             expect(notifications[0]?.link).toBe(`/arrangementer/${event.slug}`);
 
-            // The user who never favourited the event hears nothing.
             expect(notifications.some((n) => n.userId === bystander.id)).toBe(
                 false,
             );
@@ -63,7 +62,6 @@ describe("registration opening reminders", () => {
             expect(content.html).toContain("Bedpres med Bekk");
             expect(content.html).toContain("Påmeldingen åpner snart");
 
-            // A second sweep must not send the reminder again.
             await sendUpcomingRegistrationReminders(ctx);
             expect(
                 await ctx.db.select().from(schema.notification),
@@ -100,7 +98,6 @@ describe("registration opening reminders", () => {
                 await ctx.db.select().from(schema.notification),
             ).toHaveLength(0);
 
-            // The far-off event stays unclaimed so a later sweep can pick it up.
             const [stillPending] = await ctx.db
                 .select()
                 .from(schema.event)

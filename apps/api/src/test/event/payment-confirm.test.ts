@@ -4,9 +4,6 @@ import * as vipps from "~/lib/vipps";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-// The confirmation asks Vipps what happened; stub the whole module. Every
-// export the app imports must be present here — this factory *replaces* the
-// module.
 vi.mock("~/lib/vipps", () => ({
     buildPaymentDescription: vi.fn(() => "Test - Arrangement"),
     cancelPayment: vi.fn().mockResolvedValue(undefined),
@@ -25,7 +22,6 @@ const NO_AMOUNTS = {
     cancelledAmount: { currency: "NOK", value: 0 },
 };
 
-/** Make the provider report the checkout in a given state. */
 function mockVippsState(
     state: "CREATED" | "ABORTED" | "AUTHORIZED" | "EXPIRED",
     amounts: Partial<typeof NO_AMOUNTS> = {},
@@ -36,10 +32,6 @@ function mockVippsState(
     } as unknown as Awaited<ReturnType<typeof vipps.getPaymentDetails>>);
 }
 
-/**
- * A member who is registered for a paid event and has been sent to Vipps —
- * the state they are in the moment Vipps sends them back to us.
- */
 async function seedCheckout(
     ctx: IntegrationTestContext,
     payment: Partial<{
@@ -95,8 +87,6 @@ describe("Confirming a payment on the way back from Vipps", () => {
             expect(res.status).toBe(200);
             expect(await res.json()).toEqual({ status: "paid" });
 
-            // AUTHORIZED only reserves the money, so confirming must capture it
-            // — otherwise "paid" would mean a reservation that quietly expires.
             expect(vi.mocked(vipps.capturePayment)).toHaveBeenCalledWith({
                 reference: "vipps-ref-returning",
                 amount: 10000,
@@ -109,12 +99,10 @@ describe("Confirming a payment on the way back from Vipps", () => {
             expect(rows[0]?.status).toBe("paid");
             expect(rows[0]?.receivedPaymentAt).not.toBeNull();
 
-            // And the event now tells the member they have their spot.
             const eventRes = await client.api.event[":eventId"].$get({
                 param: { eventId: event.id },
             });
             const body = await eventRes.json();
-            // 404-svaret er en streng, så smalne typen inn før feltet leses.
             if (typeof body === "string") throw new Error(body);
             expect(body.registration?.hasPaid).toBe(true);
         },

@@ -29,10 +29,6 @@ export const onboardRoute = route().post(
         const body = c.req.valid("json");
         const ctx = c.get("ctx");
 
-        // Only a completed onboarding blocks a new one. A settings row on its
-        // own does not: accepting the event rules creates a placeholder row
-        // with `isOnboarded` false, and that must not lock the user out of
-        // ever answering the real questions.
         const existing = await ctx.db.query.userSettings.findFirst({
             where: { userId },
             columns: { isOnboarded: true },
@@ -44,7 +40,6 @@ export const onboardRoute = route().post(
             });
         }
 
-        // Create settings with onboarded = true
         const settings = await createUserSettings(userId, body, ctx);
 
         return c.json(settings, 201);

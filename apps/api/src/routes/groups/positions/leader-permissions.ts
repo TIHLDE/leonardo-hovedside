@@ -1,29 +1,3 @@
-/**
- * The group leader's permission set.
- *
- * Leadership is a membership role rather than a verv, so it had no editable
- * permissions of its own — the only way to let a leader run their group's
- * events was a global grant, which opened every group's. These permissions are
- * held by whoever leads the group right now, scoped to that group, and are
- * edited from the same verv table as the group's positions.
- *
- * The whole set is stored per group and editable. There used to be a hardcoded
- * baseline every leader held regardless of configuration; it was migrated into
- * each group's `leaderPermissions` and removed, so what the admin UI shows is
- * now the whole truth.
- *
- * Writing requires "Tilganger" for the group, which the leader themselves does
- * not hold by virtue of leading it: their own access is set for them, not by
- * them. Reading is open to anyone who may manage the group's verv, so a leader
- * can still see what they hold. On top of that sits the usual escalation
- * guard — you cannot hand out what you do not hold — with the group list
- * checked for this group and the org-wide one globally.
- *
- * The group's name for the role travels with the permissions here: a group
- * that calls its leader "President" should not have to keep a second, manually
- * assigned verv by that name pointing at the same person.
- */
-
 import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
@@ -139,17 +113,12 @@ export const updateLeaderPermissionsRoute = route().patch(
             });
         }
 
-        // Not canManagePositions: the group's own leader may manage its verv
-        // and its member permissions, but not the row describing their own
-        // access. See canManageLeaderPermissions.
         if (!(await canManageLeaderPermissions(ctx, user.id, groupSlug))) {
             throw new HTTPException(403, {
                 message: "Not authorized to change this group's leader access",
             });
         }
 
-        // Escalation guard, unchanged: you cannot hand out what you do not
-        // already hold for this group.
         if (
             !(await canGrantPositionPermissions(
                 ctx,
@@ -165,9 +134,6 @@ export const updateLeaderPermissionsRoute = route().patch(
             });
         }
 
-        // The org-wide list is checked globally, so holding a permission for
-        // this group is not enough to hand it out for every other one. A group
-        // leader holds nothing globally and is stopped here.
         if (
             body.globalPermissions !== undefined &&
             !(await canGrantPositionPermissions(
@@ -188,9 +154,6 @@ export const updateLeaderPermissionsRoute = route().patch(
             .update(schema.group)
             .set({
                 leaderPermissions: body.permissions,
-                // Both optional fields mean "leave alone" when omitted, so a
-                // client that knows nothing about them cannot wipe them. For
-                // the title, only an explicit null clears it back to «Leder».
                 ...(body.globalPermissions === undefined
                     ? {}
                     : { leaderGlobalPermissions: body.globalPermissions }),

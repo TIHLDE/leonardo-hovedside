@@ -63,19 +63,12 @@ export const listFormerMembersRoute = route().get(
             },
         });
 
-        /**
-         * Someone who rejoined is a current member, not a former one, and the
-         * backfilled Lepton history also holds role-change rows for people who
-         * never left. Both are dropped by excluding the current roster.
-         */
         const current = await db
             .select({ userId: schema.groupMembership.userId })
             .from(schema.groupMembership)
             .where(eq(schema.groupMembership.groupSlug, groupSlug));
         const currentIds = new Set(current.map((m) => m.userId));
 
-        // Entries come back newest-first, so the first one seen per user is
-        // their most recent stint — earlier stints are folded away.
         const seen = new Set<string>();
         const formerMembers = entries.filter((entry) => {
             if (currentIds.has(entry.userId) || seen.has(entry.userId)) {

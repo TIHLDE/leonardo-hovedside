@@ -3,23 +3,13 @@ import { type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import type { AppContext } from "~/lib/ctx";
 
-// Referansen avgjør, framfor en tredje visibility-verdi: Drizzle-snapshotet har
-// utestående DROP TABLE-er etter #732, så enhver skjemaendring drar dem med seg
-// inn i migrasjonen.
 const answers = new Map<string, boolean>();
 
-// Suffiks-sammenligning framfor LIKE, fordi nøklene inneholder `_`.
 function pointsAtKey(column: PgColumn, key: string): SQL {
     const url = `/api/assets/${key}`;
     return sql`right(${column}, ${url.length}) = ${url}`;
 }
 
-/**
- * Whether a private asset is one every signed-in member may read — a
- * galleribilde, en albumforside eller et profilbilde. Kontraktsignaturer,
- * søknadsvedlegg og bøtebilder er ikke det: de serveres bare av en rute som
- * autoriserer den enkelte kalleren.
- */
 export async function isMemberReadableAsset(
     ctx: AppContext,
     key: string,
@@ -38,8 +28,6 @@ export async function isMemberReadableAsset(
             .from(schema.galleryAlbum)
             .where(pointsAtKey(schema.galleryAlbum.imageUrl, key))
             .limit(1),
-        // Opplastet avatar ligger i user_settings, mens auth_user.image er
-        // den fra Feide — og fra Lepton-importen, som skrev dit.
         ctx.db
             .select({ found: schema.userSettings.userId })
             .from(schema.userSettings)
@@ -54,7 +42,6 @@ export async function isMemberReadableAsset(
 
     for (const source of sources) {
         if ((await source).length > 0) {
-            // Hvilken rad en nøkkel hører til endrer seg aldri.
             answers.set(key, true);
             return true;
         }

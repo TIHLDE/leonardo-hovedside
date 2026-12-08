@@ -34,8 +34,6 @@ export const deleteRoute = route().delete(
         .notFound({ description: "Feedback not found" })
         .build(),
     requireAuth,
-    // Before `requireAccess`: its ownership check looks the row up by this id,
-    // so an unparseable one would reach the database there rather than here.
     validator("param", feedbackIdParamSchema),
     requireAccess({
         permission: ["feedback:delete", "feedback:manage"],
@@ -54,8 +52,6 @@ export const deleteRoute = route().delete(
             throw new HTTPException(404, { message: "Feedback not found" });
         }
 
-        // Deleting would take Index's replies and everyone's votes with it, so
-        // the author is held to the same lock as editing; Index is not.
         if (c.get("isResourceOwner")) {
             const mayDelete = await hasPermission(c.get("ctx"), userId, [
                 "feedback:delete",

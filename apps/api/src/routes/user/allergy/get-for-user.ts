@@ -7,13 +7,6 @@ import { requireAccess } from "~/middleware/access";
 import { requireAuth } from "~/middleware/auth";
 import { userAllergiesResponseSchema } from "../schema";
 
-/**
- * One member's allergies, for the admin who is about to correct them.
- *
- * `GET /api/user/:id` deliberately leaves allergies out — they are not part of
- * a profile other members may read. This is the narrow exception, behind
- * `users:manage`.
- */
 export const getUserAllergiesRoute = route().get(
     "/:id/allergies",
     describeRoute({

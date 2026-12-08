@@ -66,8 +66,6 @@ export const unregisterDeviceRoute = route().delete(
         const userId = c.get("user").id;
         const { token } = c.req.valid("json");
 
-        // Scoped to the caller so one user cannot silence another user's phone
-        // by guessing its token.
         await db
             .delete(schema.notificationDevice)
             .where(

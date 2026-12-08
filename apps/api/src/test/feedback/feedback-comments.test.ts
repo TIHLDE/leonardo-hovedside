@@ -234,7 +234,6 @@ describe("Feedback anonymity, comments and rejection", () => {
                 })
             ).json();
 
-            // The author may edit their text, but not reject on Index's behalf.
             const authorAttempt = await authorClient.api.feedback[":id"].$patch(
                 {
                     param: { id: feedback.id },
@@ -351,7 +350,6 @@ describe("Feedback anonymity, comments and rejection", () => {
             });
             expect(indexReveal.status).toBe(403);
 
-            // The author's own vote is not someone else's reaction.
             await authorClient.api.feedback[":id"].vote.$put({
                 param: { id: feedback.id },
                 json: { value: "up" },
@@ -513,7 +511,6 @@ describe("Feedback anonymity, comments and rejection", () => {
             );
             expect(indexDelete.status).toBe(200);
 
-            // Holding the permission lifts the lock on your own, too.
             const indexOwn = await create(indexAuthorClient, "Fra Index");
             await voterClient.api.feedback[":id"].vote.$put({
                 param: { id: indexOwn.id },

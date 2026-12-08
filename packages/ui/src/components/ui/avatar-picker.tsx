@@ -7,30 +7,19 @@ import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { cn } from "#/lib/utils";
 
 export interface AvatarPickerProps {
-    /**
-     * Gir tilgang til {@link AvatarPickerHandle}. Heter ikke `ref`, fordi
-     * JSX-transformen appen bygges med plukker `ref` ut av props før
-     * komponenten ser den.
-     */
     controlRef?: React.Ref<AvatarPickerHandle>;
-    /** Bildet som vises nå. `null` gir fallbacken. */
     src?: string | null;
     alt?: string;
-    /** Vises når det ikke er noe bilde — typisk initialer. */
     fallback?: React.ReactNode;
     onSelect: (file: File | undefined) => void;
     disabled?: boolean;
     labels?: Partial<AvatarPickerLabels>;
-    /** Kun størrelse, f.eks. `size-24`. */
     className?: string;
 }
 
 export type AvatarPickerLabels = {
-    /** Tilgjengelig navn når det allerede finnes et bilde. */
     change: string;
-    /** Tilgjengelig navn når det ikke gjør det. */
     upload: string;
-    /** Teksten i hover-overlegget. */
     overlay: string;
 };
 
@@ -41,18 +30,9 @@ const defaultLabels: AvatarPickerLabels = {
 };
 
 export type AvatarPickerHandle = {
-    /** Åpner filvelgeren, slik at en knapp ved siden av kan gjøre det samme. */
     open: () => void;
 };
 
-/**
- * Rundt bildevelger: selve avataren er knappen.
- *
- * Bildet vises i samme sirkel som det havner i, så velgeren og resultatet er
- * den samme flaten — og fila kan både klikkes fram og slippes rett på bildet.
- * Velgeren beskjærer ikke; den leverer fila videre, typisk til
- * `AvatarCropper`.
- */
 export function AvatarPicker({
     controlRef,
     src,
@@ -104,9 +84,6 @@ export function AvatarPicker({
                         {fallback}
                     </AvatarFallback>
                 </Avatar>
-                {/* Overlegget ligger over hele sirkelen, men bare synlig ved
-                    hover eller tastaturfokus — ellers ville det dekket bildet
-                    det er ment å vise fram. */}
                 <span
                     aria-hidden
                     className={cn(
@@ -123,15 +100,11 @@ export function AvatarPicker({
             <input
                 ref={inputRef}
                 type="file"
-                // iPhone-bilder er HEIC, og filvelgeren skjuler alt som ikke
-                // står her: «image/*» dekker dem ikke i alle nettlesere.
                 accept="image/*,.heic,.heif"
                 className="sr-only"
                 disabled={disabled}
                 onChange={(event) => {
                     onSelect(event.target.files?.[0]);
-                    // Nullstilles slik at samme fil kan velges på nytt etter
-                    // en avbrutt beskjæring.
                     event.target.value = "";
                 }}
             />

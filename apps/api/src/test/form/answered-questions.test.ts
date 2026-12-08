@@ -2,12 +2,6 @@ import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Et gruppeskjema med svar er ikke frosset. Det som stoppes er endringene som
- * ville tatt svar med seg — å fjerne et besvart spørsmål eller alternativ, og
- * å bytte type på et besvart spørsmål. Resten, inkludert å stenge skjemaet,
- * skal gå gjennom med svarene i behold.
- */
 describe("Editing a group form that has answers", () => {
     integrationTest(
         "Closing the form and renaming questions keeps the submissions",
@@ -81,8 +75,6 @@ describe("Editing a group form that has answers", () => {
             });
             expect(submitResponse.status).toBe(201);
 
-            // Å stenge skjemaet er ikke en endring av spørsmålene, og går
-            // gjennom selv om spørsmålene sendes med uendret.
             const closeResponse = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
                 json: {
@@ -122,8 +114,6 @@ describe("Editing a group form that has answers", () => {
                 false,
             );
 
-            // Skrivefeil kan rettes, rekkefølgen endres, og nye spørsmål og
-            // alternativer legges til.
             const editResponse = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
                 json: {
@@ -172,8 +162,6 @@ describe("Editing a group form that has answers", () => {
                 "Kommentar",
             ]);
 
-            // Svaret står igjen, med teksten og alternativet det ble sendt inn
-            // med — spørsmålene beholdt id-ene sine.
             const submissionsResponse = await leaderClient.api.forms[
                 ":formId"
             ].submissions.$get({ param: { formId: form.id! } });
@@ -275,14 +263,12 @@ describe("Editing a group form that has answers", () => {
                 ],
             };
 
-            // Spørsmålet noen har svart på er fjernet.
             const removeField = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
                 json: { fields: [] },
             });
             expect(removeField.status).toBe(409);
 
-            // Alternativet noen har valgt er fjernet.
             const removeOption = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
                 json: {
@@ -302,7 +288,6 @@ describe("Editing a group form that has answers", () => {
             });
             expect(removeOption.status).toBe(409);
 
-            // Typen på et besvart spørsmål er byttet.
             const changeType = await leaderClient.api.forms[":id"].$patch({
                 param: { id: form.id! },
                 json: {
@@ -319,14 +304,11 @@ describe("Editing a group form that has answers", () => {
             });
             expect(changeType.status).toBe(409);
 
-            // Ingen av avvisningene skrev noe: spørsmålene og svaret står som
-            // før.
             const detail = await leaderClient.api.forms[":id"].$get({
                 param: { id: form.id! },
             });
             expect((await detail.json()).fields).toHaveLength(2);
 
-            // Et spørsmål ingen har svart på kan fortsatt fjernes.
             const removeUnanswered = await leaderClient.api.forms[":id"].$patch(
                 {
                     param: { id: form.id! },

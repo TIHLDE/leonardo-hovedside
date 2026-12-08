@@ -4,31 +4,13 @@ import { eq } from "drizzle-orm";
 import type { AppContext } from "../ctx";
 import { ValidationError } from "../errors";
 
-// ============================================================================
-// Permission Registry - Type-safe permission handling for API keys
-// ============================================================================
-
-/**
- * Canonical, hardcoded permission registry for API keys grouped by scope.
- * Keys are scopes (e.g. "events", "users"), values are action names.
- * Permissions follow the format: "scope:action" (e.g. "events:create")
- */
 export const API_KEY_PERMISSION_REGISTRY = {
-    // System permissions
-    // "create" lets a trusted service register members through
-    // `POST /user/register` — Fadderuka's own sign-up form.
     users: ["view", "create"],
-    // Email permissions
     email: ["send"],
 } as const;
 
-/**
- * Extra singleton permissions that don't follow the scope:action pattern.
- * Examples: "root" for full system access
- */
 export const API_KEY_EXTRA_PERMISSIONS = ["root"] as const;
 
-// Type utilities for type-safe permission handling
 type Registry = typeof API_KEY_PERMISSION_REGISTRY;
 
 type Join<K extends string, V extends readonly string[]> = `${K}:${V[number]}`;
@@ -39,16 +21,8 @@ type PermissionFromRegistry = {
 
 type ExtraPermission = (typeof API_KEY_EXTRA_PERMISSIONS)[number];
 
-/**
- * Union type of all valid API key permission names in the system.
- * Examples: "events:create", "users:view", "root", "email:send"
- */
 export type ApiKeyPermission = PermissionFromRegistry | ExtraPermission;
 
-/**
- * Flattens the permission registry into an array of permission strings.
- * Converts { events: ["create", "delete"] } into ["events:create", "events:delete"]
- */
 function flattenPermissionRegistry(registry: Registry): string[] {
     const names: string[] = [];
     for (const scope of Object.keys(registry)) {
@@ -60,32 +34,19 @@ function flattenPermissionRegistry(registry: Registry): string[] {
     return names;
 }
 
-/**
- * Array of all valid API key permissions in the system.
- */
 export const API_KEY_PERMISSIONS: readonly ApiKeyPermission[] = Object.freeze([
     ...flattenPermissionRegistry(API_KEY_PERMISSION_REGISTRY),
     ...API_KEY_EXTRA_PERMISSIONS,
 ] as ApiKeyPermission[]);
 
-/**
- * Set of all valid API key permission names for O(1) lookup.
- */
 export const API_KEY_PERMISSIONS_SET = new Set<string>(
     API_KEY_PERMISSIONS as readonly string[],
 );
 
-/**
- * Type guard to check if a string is a valid API key permission.
- */
 export function isApiKeyPermission(name: string): name is ApiKeyPermission {
     return API_KEY_PERMISSIONS_SET.has(name);
 }
 
-/**
- * Validates an array of permission strings and returns only valid ones.
- * Throws a ValidationError if any invalid permissions are found.
- */
 export function validateApiKeyPermissions(
     permissions: string[],
 ): ApiKeyPermission[] {
@@ -101,18 +62,10 @@ export function validateApiKeyPermissions(
     return permissions as ApiKeyPermission[];
 }
 
-// ============================================================================
-// Crypto Utilities - Key generation, hashing, and prefix extraction
-// ============================================================================
-
 const API_KEY_PREFIX = "leonardo_";
-const API_KEY_LENGTH = 32; // bytes (will be 43 chars in base64url)
+const API_KEY_LENGTH = 32;
 const PREFIX_DISPLAY_LENGTH = 14;
 
-/**
- * Generates a new API key with the format: photon_<random_base64url>
- * @returns Full API key string (e.g., "photon_Xe7FGH...")
- */
 function generateApiKey(): string {
     const randomBytesBuffer = randomBytes(API_KEY_LENGTH);
     const base64url = randomBytesBuffer
@@ -123,27 +76,13 @@ function generateApiKey(): string {
     return `${API_KEY_PREFIX}${base64url}`;
 }
 
-/**
- * Hashes an API key using SHA-256.
- * @param key - The full API key to hash
- * @returns Hex-encoded hash
- */
 function hashApiKey(key: string): string {
     return createHash("sha256").update(key).digest("hex");
 }
 
-/**
- * Extracts the display prefix from an API key.
- * @param key - The full API key
- * @returns First N characters for display (e.g., "photon_abc12")
- */
 function extractPrefix(key: string): string {
     return key.slice(0, PREFIX_DISPLAY_LENGTH);
 }
-
-// ============================================================================
-// Service Types
-// ============================================================================
 
 export interface ApiKey {
     id: string;
@@ -167,7 +106,7 @@ export interface CreateApiKeyParams {
 }
 
 export interface CreateApiKeyResult extends ApiKey {
-    key: string; // Full key - only returned on creation
+    key: string;
 }
 
 export interface UpdateApiKeyParams {
@@ -192,13 +131,6 @@ export interface ApiKeyService {
     validate(key: string): Promise<ValidateApiKeyResult>;
 }
 
-// ============================================================================
-// Service Implementation
-// ============================================================================
-
-/**
- * Parses stored permissions from JSON string to array.
- */
 function parsePermissions(permissionsJson: string): ApiKeyPermission[] {
     try {
         const parsed = JSON.parse(permissionsJson);
@@ -213,9 +145,6 @@ function parsePermissions(permissionsJson: string): ApiKeyPermission[] {
     }
 }
 
-/**
- * Parses stored metadata from JSON string to object.
- */
 function parseMetadata(
     metadataJson: string | null,
 ): Record<string, unknown> | null {
@@ -229,9 +158,6 @@ function parseMetadata(
     }
 }
 
-/**
- * Maps database row to ApiKey domain object.
- */
 function mapToApiKey(row: typeof apiKeyTable.$inferSelect): ApiKey {
     return {
         id: row.id,
@@ -247,29 +173,19 @@ function mapToApiKey(row: typeof apiKeyTable.$inferSelect): ApiKey {
     };
 }
 
-/**
- * Creates an API key service instance.
- */
 export function createApiKeyService(ctx: AppContext): ApiKeyService {
     const { db } = ctx;
 
     return {
-        /**
-         * Creates a new API key.
-         * Returns the full key ONCE - it cannot be retrieved again.
-         */
         async create(params: CreateApiKeyParams): Promise<CreateApiKeyResult> {
-            // Validate permissions
             const validatedPermissions = validateApiKeyPermissions(
                 params.permissions,
             );
 
-            // Generate key and hash
             const key = generateApiKey();
             const keyHash = hashApiKey(key);
             const keyPrefix = extractPrefix(key);
 
-            // Insert into database
             const [inserted] = await db
                 .insert(apiKeyTable)
                 .values({
@@ -291,21 +207,15 @@ export function createApiKeyService(ctx: AppContext): ApiKeyService {
 
             return {
                 ...mapToApiKey(inserted),
-                key, // Full key - only returned here
+                key,
             };
         },
 
-        /**
-         * Lists all API keys (without the full key).
-         */
         async list(): Promise<ApiKey[]> {
             const rows = await db.select().from(apiKeyTable);
             return rows.map(mapToApiKey);
         },
 
-        /**
-         * Gets a single API key by ID (without the full key).
-         */
         async getById(id: string): Promise<ApiKey | null> {
             const [row] = await db
                 .select()
@@ -317,10 +227,6 @@ export function createApiKeyService(ctx: AppContext): ApiKeyService {
             return mapToApiKey(row);
         },
 
-        /**
-         * Updates an API key's metadata.
-         * Cannot update the key itself (use regenerate for that).
-         */
         async update(id: string, params: UpdateApiKeyParams): Promise<ApiKey> {
             const updates: Partial<typeof apiKeyTable.$inferInsert> = {};
 
@@ -352,17 +258,11 @@ export function createApiKeyService(ctx: AppContext): ApiKeyService {
             return mapToApiKey(updated);
         },
 
-        /**
-         * Regenerates an API key's key value.
-         * Returns the new full key ONCE - it cannot be retrieved again.
-         */
         async regenerate(id: string): Promise<CreateApiKeyResult> {
-            // Generate new key and hash
             const key = generateApiKey();
             const keyHash = hashApiKey(key);
             const keyPrefix = extractPrefix(key);
 
-            // Update in database
             const [updated] = await db
                 .update(apiKeyTable)
                 .set({ keyHash, keyPrefix })
@@ -375,27 +275,17 @@ export function createApiKeyService(ctx: AppContext): ApiKeyService {
 
             return {
                 ...mapToApiKey(updated),
-                key, // Full key - only returned here
+                key,
             };
         },
 
-        /**
-         * Deletes an API key.
-         */
         async delete(id: string): Promise<void> {
             await db.delete(apiKeyTable).where(eq(apiKeyTable.id, id));
         },
 
-        /**
-         * Validates an API key.
-         * If valid, updates the lastUsedAt timestamp and returns the API key with permissions.
-         * If invalid, returns { valid: false }.
-         */
         async validate(key: string): Promise<ValidateApiKeyResult> {
-            // Hash the provided key
             const keyHash = hashApiKey(key);
 
-            // Look up by hash
             const [row] = await db
                 .select()
                 .from(apiKeyTable)
@@ -406,7 +296,6 @@ export function createApiKeyService(ctx: AppContext): ApiKeyService {
                 return { valid: false };
             }
 
-            // Update lastUsedAt
             const [updated] = await db
                 .update(apiKeyTable)
                 .set({ lastUsedAt: new Date() })

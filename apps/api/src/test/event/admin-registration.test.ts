@@ -7,12 +7,6 @@ import type { IntegrationTestContext } from "~/test/config/integration";
 
 const HOUR = 60 * 60 * 1000;
 
-/**
- * The admin add-registration route exists so an organizer can force-add
- * people — themselves or a co-organizer — to an event whose registration
- * window has not opened yet. It skips the checks that gate a member's own
- * sign-up and adds the participant to the priority-user list when capacity remains.
- */
 async function organizer(ctx: IntegrationTestContext) {
     const user = await ctx.utils.createTestUser();
     await ctx.utils.giveUserPermissions(user, ["events:update"]);

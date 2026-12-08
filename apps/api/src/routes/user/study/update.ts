@@ -8,31 +8,6 @@ import { requireAccess } from "~/middleware/access";
 import { requireAuth } from "~/middleware/auth";
 import { updateStudyInputSchema, updateStudyResponseSchema } from "../schema";
 
-/**
- * Correct which study programme a member is registered on.
- *
- * The companion to the cohort correction next door. STUDY groups are derived
- * from Feide, so the three group-membership routes refuse to touch them — and
- * that leaves no way at all to fix the members Feide never speaks for: the
- * 1667 carried over from Lepton with whatever programme the old database held,
- * and anyone registered by hand during fadderuka on the wrong programme. The
- * programme decides what the profile says and which priority pools they fall
- * into, so getting it wrong is not cosmetic.
- *
- * Replaces rather than adds: the old STUDY group goes, because a member is on
- * one programme and two would leave every read picking whichever it happened
- * to see first. That is the one place this differs from the Feide sync, which
- * is additive on purpose — this route exists precisely to say "that programme
- * is wrong", not "they have since started another one".
- *
- * `studyProgramMembership` is deliberately left alone. That table is Feide's
- * record of enrolment — it carries the confirmed campus that keeps a member's
- * access alive, and rows accumulate per programme for a reason. Rewriting it
- * from an admin panel would throw away evidence we cannot recreate, and no
- * read of a member's programme goes through it anyway; see `lib/user/study.ts`.
- * A later Feide login can therefore re-add the programme NTNU reports, which
- * is the correct outcome when NTNU and the admin disagree about a real student.
- */
 export const updateStudyRoute = route().patch(
     "/:id/study",
     describeRoute({
@@ -71,13 +46,6 @@ export const updateStudyRoute = route().patch(
             });
         }
 
-        /**
-         * Resolved before anything is deleted, so a typo cannot leave a member
-         * with no programme at all. Study groups are curated — names,
-         * descriptions and images no code should invent — so an unknown slug
-         * is an error rather than something to create on the fly, unlike the
-         * cohort groups.
-         */
         let target: { slug: string; name: string } | null = null;
 
         if (studyProgramSlug !== null) {
@@ -86,8 +54,6 @@ export const updateStudyRoute = route().patch(
                 columns: { slug: true, name: true, type: true },
             });
 
-            // Type is a varchar holding upper-case values from Lepton, not the
-            // `groupType` enum; compare case-insensitively.
             if (!group || group.type.toLowerCase() !== "study") {
                 throw new HTTPException(400, {
                     message: `No study programme with slug "${studyProgramSlug}"`,

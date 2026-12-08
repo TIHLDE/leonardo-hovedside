@@ -50,12 +50,6 @@ export const getRoute = route().get(
         const userId = c.get("user")?.id;
         await assertGroupVisible(ctx, group, userId);
 
-        /**
-         * Answered here rather than left to the client: the botsjef keeps
-         * access whatever the roster says, and in a study group an ordinary
-         * member only counts while Feide still reports them enrolled. Neither
-         * rule is derivable from the fields above.
-         */
         const viewerCanUseFines = Boolean(
             group.finesActivated &&
             userId &&
@@ -63,13 +57,6 @@ export const getRoute = route().get(
                 (await isFinesEligibleMember(ctx, userId, group))),
         );
 
-        /**
-         * The read-only half of the same question, for someone who has left:
-         * they no longer take part in the group's bøter, but the ones already
-         * in their name — given and received — stay theirs to look up. Without
-         * this the client has nothing to hang that view on, since every other
-         * field here says "not a member".
-         */
         const viewerCanSeeOwnFines = Boolean(
             group.finesActivated &&
             userId &&

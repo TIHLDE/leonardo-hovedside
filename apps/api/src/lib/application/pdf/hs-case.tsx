@@ -10,11 +10,9 @@ export type HsCasePdfProps = {
     background: string;
     assessment: string;
     recommendation?: string | null;
-    /** Attachments as `data:` URIs. */
     images: string[];
 };
 
-/** Sak til HS. Ported from Utlegg/app/template/hs-case-pdf.tsx. */
 export function HsCasePdf({
     contactName,
     contactEmail,

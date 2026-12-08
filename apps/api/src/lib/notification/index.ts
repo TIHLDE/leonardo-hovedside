@@ -7,12 +7,6 @@ import type { AppContext } from "../ctx";
 import { env } from "../env";
 import { enqueuePushNotification } from "./push";
 
-/**
- * Notification links are stored relative so the website can route internally,
- * but an email client has no origin to resolve them against — a relative href
- * makes the "Se mer" button dead. Absolutise before handing the link to the
- * email template; already-absolute links are passed through untouched.
- */
 function toAbsoluteLink(link: string | undefined) {
     if (!link) return link;
     if (/^[a-z][a-z0-9+.-]*:/i.test(link)) return link;
@@ -40,24 +34,6 @@ export type SendNotificationOptions = {
     replyTo?: string;
 };
 
-/**
- * Send a notification to a user
- *
- * This function can:
- * 1. Create a notification record in the database (if sendTo.website is true)
- * 2. Send an email notification (if sendTo.email is true)
- * 3. Push to the user's mobile devices (if sendTo.push is true)
- *
- * @param options Notification options
- * @param options.userId User ID to send notification to
- * @param options.title Notification title
- * @param options.description Notification description
- * @param options.link Optional link URL
- * @param options.sendTo Where to send the notification (default: all channels)
- * @param options.emailTemplate Optional custom email template (if not provided, uses NotificationMail)
- * @param ctx Application context
- * @returns The created notification record (if website notification was created), or null
- */
 export async function sendNotification(
     options: SendNotificationOptions,
     ctx: AppContext,
@@ -72,12 +48,10 @@ export async function sendNotification(
         replyTo,
     } = options;
 
-    // Default all channels to true if not specified
     const shouldSendToWebsite = sendTo.website ?? true;
     const shouldSendToEmail = sendTo.email ?? true;
     const shouldSendToPush = sendTo.push ?? true;
 
-    // Validate: if email is true, we need either a custom template or valid notification data
     if (shouldSendToEmail && !emailTemplate && (!title || !description)) {
         throw new Error(
             "Either emailTemplate or both title and description must be provided for email notifications",
@@ -86,7 +60,6 @@ export async function sendNotification(
 
     let notificationRecord = null;
 
-    // Create notification in database if website notification is enabled
     if (shouldSendToWebsite) {
         const [notification] = await ctx.db
             .insert(schema.notification)
@@ -111,9 +84,7 @@ export async function sendNotification(
         };
     }
 
-    // Send email notification if enabled
     if (shouldSendToEmail) {
-        // Get user email
         const user = await ctx.db.query.user.findFirst({
             where: { id: userId },
         });
@@ -145,13 +116,6 @@ export async function sendNotification(
         );
     }
 
-    // Push to the user's mobile devices if enabled. The link stays relative:
-    // the app maps it to its own routes, and an absolute website URL would
-    // send the tap to the browser instead.
-    //
-    // The notification id rides along so a tap in the app marks that exact
-    // row as read. It is absent when the website channel was skipped — then
-    // there is no row to mark, and the push is the whole notification.
     if (shouldSendToPush) {
         await enqueuePushNotification(
             {

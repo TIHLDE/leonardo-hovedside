@@ -39,12 +39,6 @@ export type SerializedFeedbackComment = {
     createdAt: string;
 };
 
-/**
- * Vote counts are aggregated in the query rather than by loading every vote
- * row: the page shows a running tally per item and nothing else, and a popular
- * idea can collect hundreds of votes that would then be serialized only to be
- * counted and thrown away.
- */
 export function selectFeedbackItems(db: AppContext["db"], userId: string) {
     return db
         .select({
@@ -92,11 +86,6 @@ type FeedbackItemRow = Awaited<
     ReturnType<ReturnType<typeof selectFeedbackItems>["execute"]>
 >[number];
 
-/**
- * The author is always included, also on anonymous feedback: hiding the name
- * from members is left to the frontend, which shows it only to Index.
- */
-/** Moderators follow up on anonymous reports, so they still see who filed them. */
 export async function canSeeAnonymousAuthors(
     ctx: AppContext,
     userId: string,
@@ -164,11 +153,6 @@ export async function getFeedbackItem(
         : null;
 }
 
-/**
- * The person who filed the feedback keeps the anonymity they chose when they
- * reply in the thread, even if they also moderate feedback — otherwise one
- * reply would reveal who wrote an anonymous report.
- */
 export async function listFeedbackComments(
     db: AppContext["db"],
     feedback: { id: string; authorId: string | null; isAnonymous: boolean },

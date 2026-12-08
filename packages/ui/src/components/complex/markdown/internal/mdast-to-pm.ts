@@ -23,15 +23,6 @@ import type { DirectiveRegistry } from "../directive";
 
 type Mark = { type: string; attrs?: Record<string, unknown> };
 
-/**
- * Convert an mdast tree (parsed via remark with gfm + directive) to a TipTap
- * JSON document. Standard mdast nodes have a fixed mapping; directive nodes
- * present in the registry become `directive-${name}` nodes whose attributes
- * are the raw string-valued attributes from mdast.
- *
- * Directives not present in the registry degrade to a paragraph containing
- * a placeholder so content is preserved (and round-tripping is best-effort).
- */
 export function mdastToTiptap(
     tree: Root,
     registry: DirectiveRegistry,
@@ -209,7 +200,6 @@ function convertDirective(
         if (node.type === "leafDirective") {
             return { type: directiveType, attrs };
         }
-        // textDirective is inline
         const inline = convertInline(node.children as PhrasingContent[], []);
         return contextKind === "inline"
             ? { type: directiveType, attrs, content: inline }
@@ -218,7 +208,6 @@ function convertDirective(
                   content: [{ type: directiveType, attrs, content: inline }],
               };
     }
-    // Unknown directive — preserve label/text content as a fallback.
     const fallbackText = `:${node.name}`;
     if (contextKind === "inline") {
         return { type: "text", text: fallbackText };
@@ -264,7 +253,7 @@ function convertInlineNode(
         case "image":
             return convertImage(node);
         case "textDirective":
-            return null; // handled by block path; inline directives go through convertDirective
+            return null;
         default:
             return null;
     }

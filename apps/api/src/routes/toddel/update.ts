@@ -50,7 +50,6 @@ export const updateRoute = route().patch(
             throw HTTPAppException.NotFound("TÖDDEL issue");
         }
 
-        // `imageKey: null` clears the cover; omitting it leaves it alone.
         const imageUrl =
             body.imageKey === undefined
                 ? undefined

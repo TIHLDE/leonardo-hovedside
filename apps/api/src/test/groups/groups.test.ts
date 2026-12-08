@@ -4,11 +4,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Consolidated tests for group CRUD operations.
- * Combines: create.test.ts, delete.test.ts, get.test.ts, list.test.ts, update.test.ts
- */
-
 describe("groups", () => {
     describe("create group", () => {
         integrationTest(
@@ -156,10 +151,8 @@ describe("groups", () => {
 
                 await ctx.utils.giveUserPermissions(user, ["groups:create"]);
 
-                // Create first group
                 await ctx.utils.createTestGroup({ slug: "duplicate-slug" });
 
-                // Try to create another with same slug
                 const response = await client.api.groups.$post({
                     json: {
                         slug: "duplicate-slug",
@@ -185,7 +178,7 @@ describe("groups", () => {
 
                 const response = await client.api.groups.$post({
                     json: {
-                        slug: "Invalid_Slug!", // Contains uppercase and special chars
+                        slug: "Invalid_Slug!",
                         name: "Invalid Slug Group",
                         type: "committee",
                         finesInfo: "",
@@ -271,7 +264,6 @@ describe("groups", () => {
 
                 expect(response.status).toBe(204);
 
-                // Verify group is deleted
                 const getResponse = await client.api.groups[":slug"].$get({
                     param: { slug: group.slug },
                 });
@@ -431,12 +423,6 @@ describe("groups", () => {
         );
     });
 
-    /**
-     * A `private` group is the members' own — the digital
-     * transformasjon-faddergruppa is the standing example. Its name still
-     * appears wherever memberships are listed, so the page and the roster are
-     * what actually have to be closed.
-     */
     describe("private groups", () => {
         integrationTest(
             "a member may open a private group and see its roster",
@@ -618,7 +604,6 @@ describe("groups", () => {
                 ].members.$get({ param: { groupSlug: group.slug } });
                 expect(outsiderMembers.status).toBe(200);
 
-                // Seeing an archived group is not the same as reopening it.
                 const restoreRefused = await outsiderClient.api.groups[
                     ":slug"
                 ].unarchive.$post({ param: { slug: group.slug } });
@@ -682,8 +667,6 @@ describe("groups", () => {
                     group.slug,
                 );
 
-                // A groups:manage grant scoped to this group opens the page,
-                // so the list must offer it too.
                 const scopedAdmin = await ctx.utils.createTestUser();
                 await ctx.db.insert(schema.userPermission).values({
                     userId: scopedAdmin.id,
@@ -762,13 +745,11 @@ describe("groups", () => {
                     ].sort(([a], [b]) => String(a).localeCompare(String(b))),
                 );
 
-                // The botsjef is an appointment, not a membership: it goes too.
                 const after = await ctx.db.query.group.findFirst({
                     where: { slug: group.slug },
                 });
                 expect(after?.finesAdminId).toBeNull();
 
-                // The verv stays, its holder does not.
                 expect(
                     await ctx.db.query.groupPosition.findFirst({
                         where: { id: position!.id },
@@ -780,7 +761,6 @@ describe("groups", () => {
                     }),
                 ).toEqual([]);
 
-                // The history stays readable to everyone.
                 const outsider = await ctx.utils.createTestUser();
                 const outsiderClient = await ctx.utils.clientForUser(outsider);
                 const formerMembers = await outsiderClient.api.groups[
@@ -825,8 +805,6 @@ describe("groups", () => {
                 });
                 expect(addMember.status).toBe(409);
 
-                // The leader's id repeats the slug's position at the end of
-                // the path; only "DELETE /:slug" itself may pass the guard.
                 const removeMember = await client.api.groups[
                     ":groupSlug"
                 ].members[":userId"].$delete({
@@ -839,8 +817,6 @@ describe("groups", () => {
                 ].archive.$post({ param: { slug: group.slug } });
                 expect(archiveAgain.status).toBe(409);
 
-                // Archiving took the leader out of the group, so only
-                // groups:manage can bring it back.
                 const leaderRestore = await client.api.groups[
                     ":slug"
                 ].unarchive.$post({ param: { slug: group.slug } });
@@ -955,7 +931,6 @@ describe("groups", () => {
                     param: { slug: group.slug },
                 });
 
-                // The former leader is no longer in the group.
                 const byFormerLeader = await client.api.groups[":slug"].$delete(
                     {
                         param: { slug: group.slug },
@@ -1026,7 +1001,6 @@ describe("groups", () => {
                 const user = await ctx.utils.createTestUser();
                 const client = await ctx.utils.clientForUser(user);
 
-                // Create some test groups
                 await ctx.utils.createTestGroup({
                     slug: "group-1",
                     name: "Group 1",
@@ -1048,7 +1022,6 @@ describe("groups", () => {
                 expect(Array.isArray(json)).toBe(true);
                 expect(json.length).toBeGreaterThanOrEqual(3);
 
-                // Check that our test groups are in the list
                 const slugs = json.map((g) => g.slug);
                 expect(slugs).toContain("group-1");
                 expect(slugs).toContain("group-2");
@@ -1196,22 +1169,18 @@ describe("groups", () => {
                     });
                     expect(response.status).toBe(403);
 
-                    // Nothing in the request was written, the name included.
                     const after = await ctx.db.query.group.findFirst({
                         where: { slug: group.slug },
                     });
                     expect(after?.type).toBe("committee");
                     expect(after?.name).not.toBe("Sneaky");
 
-                    // The rest of the form still works for the leader, and
-                    // re-sending the current type (in any case) is no change.
                     const rename = await client.api.groups[":slug"].$patch({
                         param: { slug: group.slug },
                         json: { type: "COMMITTEE", name: "Renamed" },
                     });
                     expect(rename.status).toBe(200);
 
-                    // …and the matching type is not written back.
                     const renamed = await ctx.db.query.group.findFirst({
                         where: { slug: group.slug },
                     });
@@ -1249,14 +1218,12 @@ describe("groups", () => {
                         userId: user.id,
                     });
 
-                    // The scoped grant does open the route…
                     const rename = await client.api.groups[":slug"].$patch({
                         param: { slug: group.slug },
                         json: { name: "Renamed" },
                     });
                     expect(rename.status).toBe(200);
 
-                    // …but not the type.
                     const response = await client.api.groups[":slug"].$patch({
                         param: { slug: group.slug },
                         json: { type: "subgroup" },
@@ -1308,7 +1275,6 @@ describe("groups", () => {
                         role: "leader",
                     });
 
-                    // The leader sets the subtype without touching the type.
                     const set = await client.api.groups[":slug"].$patch({
                         param: { slug: group.slug },
                         json: { subtype: "IDRETTSGRUPPE" },
@@ -1322,8 +1288,6 @@ describe("groups", () => {
                         )?.subtype,
                     ).toBe("IDRETTSGRUPPE");
 
-                    // An administrator makes it a committee; a form opened
-                    // before that still sends the subtype, which is dropped.
                     await ctx.db
                         .update(schema.group)
                         .set({ type: "committee", subtype: null })

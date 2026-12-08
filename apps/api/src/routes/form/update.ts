@@ -48,7 +48,6 @@ export const updateRoute = route().patch(
             });
         }
 
-        // Check if form exists
         const form = await db.query.form.findFirst({
             where: { id: formId },
         });
@@ -59,7 +58,6 @@ export const updateRoute = route().patch(
             });
         }
 
-        // Check permissions
         const canManage = await canManageForm({ db, ...ctx }, formId, user.id);
 
         if (!canManage) {
@@ -68,17 +66,10 @@ export const updateRoute = route().patch(
             });
         }
 
-        // The submission rules live on the group_form row, so they can only be
-        // written when the form actually belongs to a group.
         const groupForm = await db.query.formGroupForm.findFirst({
             where: { formId },
         });
 
-        // Spørsmålene kan endres selv om skjemaet har svar — det er bare det å
-        // fjerne noe noen har svart på som stoppes. Det gjelder også
-        // arrangement-skjemaer: å justere et påmeldingsskjema mens påmeldingen
-        // løper er greit, men et besvart spørsmål kan ikke ryddes vekk med
-        // svarene sine.
         if (body.fields) {
             const problems = await findDestructiveFieldChanges(
                 db,
@@ -90,9 +81,6 @@ export const updateRoute = route().patch(
             }
         }
 
-        // Both updates are skipped when the body carries nothing for them:
-        // Drizzle rejects a `set` where every value is undefined, so a patch
-        // that only flips «åpent for svar» must not touch the form row.
         const formValues = {
             title: body.title,
             description: body.description,
@@ -106,7 +94,6 @@ export const updateRoute = route().patch(
                 .where(eq(schema.form.id, formId));
         }
 
-        // `null` fjerner planleggingen; utelatt lar den stå.
         const openState = resolveScheduledOpenState(
             {
                 isOpenForSubmissions: body.is_open_for_submissions,
@@ -126,8 +113,6 @@ export const updateRoute = route().patch(
             groupForm ?? undefined,
         );
 
-        // En PATCH kan sette det ene tidspunktet og la det andre stå, så
-        // rekkefølgen sjekkes mot tilstanden slik den blir etter lagring.
         const schedule = effectiveSchedule(openState, groupForm ?? undefined);
         if (
             groupForm &&
@@ -157,12 +142,10 @@ export const updateRoute = route().patch(
                 .where(eq(schema.formGroupForm.formId, formId));
         }
 
-        // Update fields if provided
         if (body.fields) {
             await updateFieldsAndOptions(db, formId, body.fields);
         }
 
-        // Fetch updated form
         const updatedForm = await db.query.form.findFirst({
             where: { id: formId },
             with: {

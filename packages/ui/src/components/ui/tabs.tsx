@@ -26,10 +26,6 @@ const tabsListVariants = cva(
     {
         variants: {
             variant: {
-                /* I dark mode har --muted samme verdi som --input, så en
-                   muted-liste ville fått nøyaktig samme farge som den aktive
-                   indikatoren. Legg listen ett trinn ned i navy-skalaen
-                   (--popover) så den aktive fanen skiller seg ut. */
                 default: "bg-muted dark:bg-popover",
                 line: "gap-1 bg-transparent",
             },

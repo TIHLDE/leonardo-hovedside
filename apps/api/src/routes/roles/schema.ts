@@ -2,8 +2,6 @@ import { PERMISSIONS_SET } from "@leonardo/auth/rbac";
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== INPUT SCHEMAS =====
-
 const rolePermissionListSchema = z
     .array(
         z
@@ -44,8 +42,6 @@ export const assignRoleSchema = Schema(
         userId: z.string().max(255).meta({ description: "User to assign" }),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const roleUserSchema = Schema(
     "RoleUser",

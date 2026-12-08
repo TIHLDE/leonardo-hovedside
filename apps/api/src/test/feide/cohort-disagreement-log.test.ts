@@ -10,16 +10,6 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * A cohort from Feide that contradicts the member must leave a trace.
- *
- * The year freezes on arrival, so a wrong one is invisible from then on: the
- * member keeps their old cohort group, the profile quietly shows no class
- * level, and the priority pools skip them. The only symptom anyone ever
- * reports is a lost place on an event weeks later. These tests pin the two
- * lines that make it greppable instead.
- */
-
 const kull = (code: string, year: string) => ({
     id: `fc:fs:fs:kull:ntnu.no:${code}:${year}`,
     type: "fc:fs:kull",
@@ -142,9 +132,6 @@ describe("logging a cohort Feide disagrees with", () => {
             await seedProgrammes(ctx.db);
             const user = await ctx.utils.createTestUser();
 
-            // The production shape: admitted in 2024, but Feide carries an
-            // older kull. On a three-year bachelor 2023 computes to a fourth
-            // year that does not exist, so the class level lands on null.
             await joinCohortGroup(ctx.db, user.id, "2024");
 
             await signInWithFeide(ctx.db, user.id, [
@@ -174,8 +161,6 @@ describe("logging a cohort Feide disagrees with", () => {
                 ...trondheimCourses.map(emne),
             ]);
 
-            // The correction outranks Feide and stands, so the next login is
-            // the only place the real Feide value can still be read.
             await ctx.db
                 .update(schema.studyProgramMembership)
                 .set({ startYear: 2024, startYearSource: "manual" })
@@ -214,8 +199,6 @@ describe("logging a cohort Feide disagrees with", () => {
             const user = await ctx.utils.createTestUser();
             await joinCohortGroup(ctx.db, user.id, "2024");
 
-            // ITBAITBEDR gets no kull from Feide, so the first login works the
-            // year out from the cohort group and stores it as `derived`.
             await ctx.db.insert(schema.studyProgramMembership).values({
                 userId: user.id,
                 studyProgramId: (
@@ -234,8 +217,6 @@ describe("logging a cohort Feide disagrees with", () => {
                 ...trondheimCourses.map(emne),
             ]);
 
-            // `derived` loses to `feide`, so 2023 is what now decides the
-            // class level — the line must say that, not that 2024 stood.
             const lines = linesMentioning(user.id);
             expect(lines).toHaveLength(1);
             expect(lines[0]).not.toContain("keeps cohort");

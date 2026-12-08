@@ -5,16 +5,6 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Campus decides who gets into a study programme, not who stays in it.
- *
- * The campus reading is re-derived at every login from whichever courses are
- * active right then, so a Trondheim member on exchange — or one taking a
- * semester at another campus — can read as "Gjøvik" halfway through their
- * degree. That must never cost them a membership they already have: "én gang
- * TIHLDE-medlem, alltid TIHLDE-medlem". Losing active studies makes you
- * alumni, which syncBaselineRoles handles.
- */
 describe("campus rejection is not applied to existing members", () => {
     const seedProgram = async (
         db: NodePgDatabase<DbRelations>,
@@ -61,9 +51,6 @@ describe("campus rejection is not applied to existing members", () => {
     integrationTest(
         "does not keep a membership that was never confirmed in Trondheim",
         async ({ ctx }) => {
-            // The row a Gjøvik student gets if they log in before their FS
-            // course registrations land: a membership, but no confirmed
-            // campus. A bare membership must not earn permanent access.
             const user = await ctx.utils.createTestUser();
             const program = await seedProgram(ctx.db, "BIDATA", "dataingenir");
 
@@ -165,10 +152,6 @@ describe("campus rejection is not applied to existing members", () => {
     );
 });
 
-/**
- * The confirmation itself: filled in the first time Feide gives a clear
- * reading, and never rewritten after that.
- */
 describe("confirmCampus", () => {
     const seedMembership = async (
         db: NodePgDatabase<DbRelations>,

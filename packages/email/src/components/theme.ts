@@ -1,10 +1,4 @@
-/**
- * Colours for the email templates. Kept in step with the light theme in
- * `packages/ui/src/styles.css` — email clients cannot read CSS variables, so
- * the values are spelled out here.
- */
 export const colors = {
-    /** TIHLDE logo blue, `--logo` / `--primary` on the website. */
     brand: "#1c458a",
     canvas: "#f3f4f6",
     surface: "#ffffff",

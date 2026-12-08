@@ -125,8 +125,6 @@ export const requestToJoinRoute = route().post(
                 "Du har allerede bedt om å bli med i gruppen",
             );
         }
-        // Ble man lagt til mens forespørselen ble opprettet, ryddet ikke
-        // addUserToGroup den bort — gjør det her i stedet.
         if (await findMembership(ctx, group.slug, userId)) {
             await ctx.db
                 .delete(schema.groupJoinRequest)

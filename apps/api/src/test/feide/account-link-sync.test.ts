@@ -3,20 +3,6 @@ import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * The endpoint that finishes an account link.
- *
- * Better Auth's `/oauth2/callback` has two branches. Signing in mints a
- * session; linking writes the account row and redirects without one, because
- * the member was already signed in. `syncFeideHook` keys on that new session to
- * learn who to sync, so a link syncs nobody — and the member ends up with a
- * working Feide login and no study programme, campus or cohort.
- *
- * Five members reached exactly that state in production on 2026-07-30. This
- * endpoint is what the post-link page calls to close the gap, using the session
- * the callback never had.
- */
-
 const dataportenGroups = [
     {
         id: "fc:fs:fs:kull:ntnu.no:BIDATA:2026H",
@@ -32,11 +18,6 @@ const dataportenGroups = [
     },
 ];
 
-/**
- * Stand in for Dataporten. The sync reaches the network through a bare
- * `fetch`, so this is the seam — and stubbing it also keeps the suite from
- * depending on Feide being up.
- */
 const stubDataporten = (groups: unknown = dataportenGroups) => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
         const url = String(input instanceof Request ? input.url : input);
@@ -69,8 +50,6 @@ describe("POST /api/account-link/sync", () => {
 
             const res = await client.api["account-link"].sync.$post();
 
-            // Distinct from a Feide outage on purpose: nothing is wrong, they
-            // simply have no Feide account for us to read.
             expect(res.status).toBe(409);
         },
     );
@@ -100,8 +79,6 @@ describe("POST /api/account-link/sync", () => {
                 .values([{ name: "member" }, { name: "alumni" }])
                 .onConflictDoNothing();
 
-            // What linking leaves behind: an account row with a token, and
-            // nothing else.
             await ctx.db.insert(schema.account).values({
                 id: "acc-feide-test",
                 userId: user.id,
@@ -133,7 +110,6 @@ describe("POST /api/account-link/sync", () => {
                 .from(schema.groupMembership)
                 .where(eq(schema.groupMembership.userId, user.id));
 
-            // Both groups event priority selects on.
             expect(groups.map((g) => g.slug).sort()).toEqual([
                 "2026",
                 "dataingenior",
@@ -178,9 +154,6 @@ describe("POST /api/account-link/sync", () => {
 
             const client = await ctx.utils.clientForUser(user);
 
-            // A reload of the post-link page, or a member pressing back, must
-            // cost nothing — this is the repair tool for the five already in
-            // the broken state, so it will be run more than once on purpose.
             expect((await client.api["account-link"].sync.$post()).status).toBe(
                 200,
             );
@@ -219,8 +192,6 @@ describe("POST /api/account-link/sync", () => {
             const client = await ctx.utils.clientForUser(user);
             const res = await client.api["account-link"].sync.$post();
 
-            // Separated from the 409 so the page can say "we'll get it next
-            // login" rather than "you have not linked Feide".
             expect(res.status).toBe(502);
         },
     );

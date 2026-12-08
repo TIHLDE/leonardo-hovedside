@@ -9,16 +9,6 @@ type AssetContext = {
     bucket: StorageService;
 };
 
-/**
- * Slett assets ingen rad peker på lenger.
- *
- * Må kalles *etter* at raden er lagret eller slettet: referansesjekken leser
- * databasen, og en URL som fortsatt står i en annen rad skal overleve.
- *
- * Feiler aldri utad. Opprydningen er en bieffekt av et kall som allerede har
- * gjort jobben sin, og en filsletting som ikke gikk gjennom skal ikke gi
- * brukeren en feil på en endring som er lagret.
- */
 export async function releaseAssetUrls(
     ctx: AssetContext,
     urls: (string | null | undefined)[],
@@ -29,14 +19,6 @@ export async function releaseAssetUrls(
     );
 }
 
-/**
- * Som {@link releaseAssetUrls}, for kolonner som lagrer nøkkelen rå.
- *
- * Begge formene finnes: et bilde lagres som vår egen URL, mens en signert
- * kontrakt lagres som `contracts/…` rett fra opplastingen. Sistnevnte gir
- * ingenting gjennom `assetKeyFromUrl`, så en ordning som bare tar URL-er ville
- * stilltiende latt dem ligge.
- */
 export async function releaseAssetKeys(
     ctx: AssetContext,
     rawKeys: (string | null | undefined)[],
@@ -61,12 +43,6 @@ export async function releaseAssetKeys(
     }
 }
 
-/**
- * Slett bildene en oppdatering erstatter.
- *
- * Hvert par er `[URL-en raden hadde, det kallet setter]`. `undefined` betyr at
- * kallet lar feltet stå, og da skal filen bli liggende.
- */
 export async function releaseReplacedAssetUrls(
     ctx: AssetContext,
     pairs: [string | null, string | null | undefined][],

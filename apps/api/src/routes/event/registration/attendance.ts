@@ -10,11 +10,6 @@ import { Schema, describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { requireAuth } from "~/middleware/auth";
 
-/**
- * Only these statuses hold an actual spot on the event. Anyone else — the
- * waitlist, a cancelled spot, an unresolved registration — cannot be checked
- * in: they do not have access to the event.
- */
 const CHECK_IN_STATUSES: readonly RegistrationStatus[] = [
     "registered",
     "attended",
@@ -36,8 +31,6 @@ const attendanceResponseSchema = Schema(
     zod.object({
         userId: zod.string(),
         eventId: zod.string(),
-        // Returned so a check-in scanner can name the person it just checked
-        // in without looking them up in the (paginated) participant list.
         name: zod.string(),
         status: zod.string().meta({ description: "New registration status" }),
         attendedAt: zod.string().nullable(),
@@ -88,8 +81,6 @@ export const setAttendanceRoute = route().patch(
             });
         }
 
-        // Separate from the 404 on purpose: «not registered» and «on the
-        // waitlist» are different answers for whoever is scanning at the door.
         if (!CHECK_IN_STATUSES.includes(registration.status)) {
             throw new HTTPException(409, {
                 message:

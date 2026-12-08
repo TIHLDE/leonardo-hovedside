@@ -3,19 +3,6 @@ import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * The username a Feide-created account never gets.
- *
- * Better Auth builds a new OAuth user from name, email and image only, so a
- * member who signs up through Feide lands with `username` null. That is the
- * one field username sign-in matches on, and the login page's password form
- * asks for nothing else — so without this the member has no way to use a
- * password even after setting one.
- *
- * Filled in from the sync rather than at creation, which also repairs the
- * accounts already created without one.
- */
-
 const USERID_SEC = "https://n.feide.no/claims/userid_sec";
 
 const userinfoFor = (username: string) => ({
@@ -25,11 +12,6 @@ const userinfoFor = (username: string) => ({
     [USERID_SEC]: [`feide:${username}@ntnu.no`],
 });
 
-/**
- * Stand in for Dataporten. The sync reaches the network through a bare
- * `fetch`, so this is the seam — and the userinfo endpoint is the one the
- * backfill reads, on top of the groups endpoint the study sync already used.
- */
 const stubDataporten = (userinfo: unknown) => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
         const url = String(input instanceof Request ? input.url : input);
@@ -88,8 +70,6 @@ describe("Feide username backfill", () => {
         async ({ ctx }) => {
             stubDataporten(userinfoFor("taken"));
 
-            // A migrated member already holding that name — the collision
-            // `resolveMigratedEmail` guards. Two different people, one name.
             const other = await ctx.utils.createTestUser("other@gmail.com");
             await ctx.db
                 .update(schema.user)
@@ -110,8 +90,6 @@ describe("Feide username backfill", () => {
             const client = await ctx.utils.clientForUser(user);
             const res = await client.api["account-link"].sync.$post();
 
-            // Never at the cost of the login: the sync still succeeds, the
-            // member simply keeps an empty username.
             expect(res.status).toBe(200);
 
             const [row] = await ctx.db
@@ -152,8 +130,6 @@ describe("Feide username backfill", () => {
                 .from(schema.user)
                 .where(eq(schema.user.id, user.id));
 
-            // The stored name is what their history hangs off; Feide's is not
-            // more correct just because it is newer.
             expect(row?.username).toBe("oldname");
         },
     );

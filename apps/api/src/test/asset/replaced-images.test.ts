@@ -4,15 +4,6 @@ import {
     integrationTest,
 } from "~/test/config/integration";
 
-/**
- * Replacing a picture has to release the one it replaced.
- *
- * Events, news, job postings and group deletion are covered by
- * `orphan-cleanup.test.ts` and `event/image-cleanup.test.ts`; this is the rest
- * of the surface — the album cover, the profile picture, and a group update
- * that swaps the picture while leaving the logo alone.
- */
-
 const PIXEL = Buffer.from("bilde");
 
 let counter = 0;
@@ -56,8 +47,6 @@ describe("replacing a picture releases the old one", () => {
             });
             expect(first.status).toBe(200);
 
-            // Only the picture is replaced; the logo is not in the body at all
-            // and must survive untouched.
             const second = await client.api.groups[":slug"].$patch({
                 param: { slug: group.slug },
                 json: { imageUrl: newImage.url },

@@ -1,17 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearStaleHostOnlySessionCookies } from "~/lib/auth-cookies";
 
-/**
- * A member who signed in before session cookies moved to the shared parent
- * domain carries two cookies with the same name: the live `.tihlde.org` one and
- * a host-only leftover for `photon.tihlde.org` that nothing ever overwrites.
- * The browser sends both, and Better Auth reads whichever comes first — so a
- * long-dead cookie logs them out while a valid session sits right behind it.
- *
- * Reproduced in production on 2026-08-21: the host-only cookie matched no row
- * in `auth_session`, the domain-wide one did.
- */
-
 const SECURE_TOKEN = "__Secure-tihlde.session_token";
 const SECURE_DATA = "__Secure-tihlde.session_data";
 
@@ -42,12 +31,9 @@ describe("clearStaleHostOnlySessionCookies", () => {
         expect(clearing).toBeDefined();
         expect(clearing).toContain(`${SECURE_TOKEN}=;`);
         expect(clearing).toContain("Max-Age=0");
-        // A `__Secure-` name is rejected without this, and the stale cookie
-        // would survive.
         expect(clearing).toContain("Secure");
         expect(clearing).toContain("HttpOnly");
 
-        // The real cookie is untouched.
         expect(cookies).toContain(
             `${SECURE_TOKEN}=abc123; Path=/; Domain=.tihlde.org; HttpOnly; Secure; SameSite=Lax`,
         );
@@ -80,14 +66,10 @@ describe("clearStaleHostOnlySessionCookies", () => {
             ]),
         );
 
-        // Signing out has to take the twin with it, or the next page load
-        // authenticates as whoever the stale cookie points at.
         expect(cookiesFrom(response)).toHaveLength(2);
     });
 
     it("leaves a host-only setup alone", () => {
-        // localhost dev: frontend and API share a hostname, so cookies are
-        // host-only by design and there is no twin.
         const setCookie = "tihlde.session_token=abc; Path=/; HttpOnly";
         const response = clearStaleHostOnlySessionCookies(
             responseWith([setCookie]),

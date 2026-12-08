@@ -2,13 +2,6 @@ import { schema } from "@leonardo/db";
 import { and, desc, eq, gte, isNull } from "drizzle-orm";
 import type { AppContext } from "../ctx";
 
-/**
- * How long after an event ends its evaluation keeps blocking registrations.
- *
- * Lepton's window, kept to the day: an evaluation nobody chased within a month
- * is not going to produce a useful answer, and holding the member hostage over
- * it forever only costs them the next bedpres.
- */
 export const EVALUATION_BLOCK_DAYS = 30;
 
 export type UnansweredEvaluation = {
@@ -19,22 +12,6 @@ export type UnansweredEvaluation = {
     eventEndTime: string;
 };
 
-/**
- * Evaluations the member attended an event for but never answered.
- *
- * Ported from Lepton, where an unanswered evaluation blocked registration for
- * anything new — the reason arrangører get answers at all. Only `attended`
- * counts: someone who signed up and stayed home has nothing to evaluate, and
- * `POST /api/forms/:id/submissions` refuses their answer anyway.
- *
- * Only the last {@link EVALUATION_BLOCK_DAYS} days count. The first port of
- * this dropped Lepton's window, and every evaluation ever migrated from Lepton
- * — back to 2021 — then blocked its member permanently: 299 people locked out
- * of every registration over 407 evaluations, none of them newer than six
- * months, none of which the block could still extract an answer from.
- *
- * Newest first, so the reminder names the event they remember best.
- */
 export async function getUnansweredEvaluations(
     ctx: Pick<AppContext, "db">,
     userId: string,

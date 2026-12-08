@@ -1,10 +1,3 @@
-/**
- * Role CRUD operations.
- *
- * This module provides functions to create, delete, and reorder roles,
- * including automatic position management and hierarchy validation.
- */
-
 import { and, eq, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { DbRelations, DbTransaction } from "@leonardo/db";
@@ -14,14 +7,6 @@ type DbCtx = { db: NodePgDatabase<DbRelations> };
 import { getUserHighestRolePosition } from "./hierarchy";
 import { getRoleById } from "./queries";
 
-// =============================================================================
-// Position Shifting Helpers (Internal)
-// =============================================================================
-
-/**
- * Shift all roles at or above a position up by 1.
- * Used when inserting a new role.
- */
 async function shiftRolesUp(
     fromPosition: number,
     tx: DbTransaction,
@@ -40,9 +25,6 @@ async function shiftRolesUp(
     }
 }
 
-/**
- * Shift all roles strictly above a deleted position down by 1.
- */
 async function shiftRolesDown(
     deletedPosition: number,
     tx: DbTransaction,
@@ -61,10 +43,6 @@ async function shiftRolesDown(
     }
 }
 
-/**
- * Shift roles in a range down by 1.
- * Used when moving a role up in hierarchy.
- */
 async function shiftRolesDownInRange(
     fromPosition: number,
     toPosition: number,
@@ -89,10 +67,6 @@ async function shiftRolesDownInRange(
     }
 }
 
-/**
- * Shift roles in a range up by 1.
- * Used when moving a role down in hierarchy.
- */
 async function shiftRolesUpInRange(
     fromPosition: number,
     toPosition: number,
@@ -117,27 +91,6 @@ async function shiftRolesUpInRange(
     }
 }
 
-// =============================================================================
-// Role CRUD
-// =============================================================================
-
-/**
- * Create a new role with automatic positioning.
- * The role is created at the creator's current position, and the creator is pushed up.
- *
- * Discord-like behavior:
- * - New role gets the creator's current position
- * - Creator and all roles >= creator's position get shifted up by 1
- *
- * @example
- * // Before: member(1), moderator(2), admin(4)
- * // Admin creates "event-manager"
- * const newRole = await createRole(adminId, {
- *     name: 'event-manager',
- *     permissions: ['events:view', 'events:create'],
- * });
- * // After: member(1), moderator(2), event-manager(4), admin(5)
- */
 export async function createRole(
     ctx: DbCtx,
     creatorUserId: string,
@@ -182,9 +135,6 @@ export async function createRole(
     return result;
 }
 
-/**
- * Create a role for testing purposes (bypasses hierarchy checks).
- */
 export async function createTestingRole(
     ctx: DbCtx,
     roleData: {
@@ -212,10 +162,6 @@ export async function createTestingRole(
     return newRole;
 }
 
-/**
- * Delete a role.
- * User must be able to manage the role (have higher position number).
- */
 export async function deleteRole(
     ctx: DbCtx,
     userId: string,
@@ -245,15 +191,6 @@ export async function deleteRole(
     });
 }
 
-/**
- * Reorder a role to a new position.
- * Validates hierarchy and automatically shifts other roles.
- *
- * Discord-like behavior:
- * - Can only move roles you can manage (position < your position)
- * - Cannot move your own highest role
- * - Can only move them to positions < your highest role
- */
 export async function reorderRole(
     ctx: DbCtx,
     userId: string,

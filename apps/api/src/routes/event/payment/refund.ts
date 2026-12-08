@@ -46,8 +46,6 @@ export const refundEventPaymentRoute = route().post(
         .build(),
     requireAuth,
     validator("param", paramSchema),
-    // Deliberately no ownership bypass: moving money requires an explicit
-    // grant, not merely having created the event.
     requireEventAccess({ permission: ["events:payments:refund"] }),
     async (c) => {
         const ctx = c.get("ctx");
@@ -59,8 +57,6 @@ export const refundEventPaymentRoute = route().post(
             where: { id: paymentId },
         });
 
-        // Treat a payment belonging to another event as absent, so the nested
-        // path is meaningful and ids cannot be probed across events.
         if (!payment || payment.eventId !== eventId) {
             throw new HTTPException(404, { message: "Payment not found" });
         }
@@ -83,9 +79,6 @@ export const refundEventPaymentRoute = route().post(
             });
         }
 
-        // Claim the payment before calling the provider: a conditional update
-        // means two admins clicking refund at the same time cannot both get
-        // past this point and issue two refunds.
         const [claimed] = await db
             .update(schema.eventPayment)
             .set({ status: "refunded" })
@@ -121,8 +114,6 @@ export const refundEventPaymentRoute = route().post(
                     : undefined,
             });
         } catch (error) {
-            // Release the claim so the refund can be retried once the
-            // underlying provider problem is resolved.
             await db
                 .update(schema.eventPayment)
                 .set({ status: "paid" })

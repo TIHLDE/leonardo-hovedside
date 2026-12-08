@@ -1,13 +1,6 @@
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Better Auth's view of our cache, exactly as it receives it.
- *
- * The rate limiter only runs in production, so nothing else in the suite
- * touches `increment` — which is how a version calling it as a bare function
- * (no `this`) would otherwise have reached production unnoticed.
- */
 describe("Better Auth secondary storage", () => {
     integrationTest(
         "works when its methods are called detached from the object",
@@ -16,7 +9,6 @@ describe("Better Auth secondary storage", () => {
             if (!storage)
                 throw new Error("secondary storage is not configured");
 
-            // The 1.7 rate limiter reads the method into a variable first.
             const { increment, getAndDelete, set } = storage;
 
             expect(await increment("detached:counter", 10)).toBe(1);
@@ -62,7 +54,6 @@ describe("Better Auth secondary storage", () => {
         "starts a new count over a rate-limit entry left by 1.6",
         async ({ ctx }) => {
             const storage = ctx.auth.options.secondaryStorage!;
-            // 1.6 stored the whole window as JSON under the same key.
             await storage.set(
                 "legacy:count",
                 JSON.stringify({

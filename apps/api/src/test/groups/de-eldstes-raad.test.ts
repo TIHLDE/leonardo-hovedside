@@ -8,16 +8,6 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * De Eldstes Raad admits those who have carried a position of trust: anyone in
- * Hovedstyret, sitting or former, and whoever leads Forvaltningsgruppen (the
- * fondsforvalter). Ridderne are added by hand — TIHLDE records knighthoods
- * nowhere — so the tests that matter for them are the ones proving nothing in
- * here ever removes anybody.
- *
- * Neither claim asks what the member studies, or whether they still do.
- */
-
 const HS = "hs";
 const FORVALTNING = "forvaltningsgruppen";
 
@@ -62,7 +52,6 @@ const join = async (
         .onConflictDoNothing();
 };
 
-/** An ended stint, i.e. what a former officeholder leaves behind. */
 const endStint = async (
     db: NodePgDatabase<DbRelations>,
     userId: string,
@@ -171,10 +160,6 @@ describe("De Eldstes Raad", () => {
         },
     );
 
-    /**
-     * «Med en gang» — the seat is granted where the position is granted, not
-     * at the member's next sign-in.
-     */
     integrationTest(
         "enrols the moment someone is added to HS",
         async ({ ctx }) => {
@@ -240,10 +225,6 @@ describe("De Eldstes Raad", () => {
         },
     );
 
-    /**
-     * The rule that makes the knights workable: nothing in the sync removes
-     * anyone, and a hand-made removal is never undone.
-     */
     integrationTest(
         "stays out once removed by hand, however often they log in",
         async ({ ctx }) => {
@@ -254,7 +235,6 @@ describe("De Eldstes Raad", () => {
             await syncDeEldstesRaad(ctx.db, user.id);
             expect(await membershipOf(ctx.db, user.id)).not.toBeNull();
 
-            // What removeUserFromGroup does: delete the row, record the stint.
             await ctx.db
                 .delete(schema.groupMembership)
                 .where(

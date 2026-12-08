@@ -2,10 +2,6 @@ import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * `formerGroups` on GET /api/user/:id — the ended memberships shown under
- * "Tidligere medlemskap" on a profile.
- */
 describe("GET /api/user/:id — former group memberships", () => {
     integrationTest(
         "lists a group the user has left",
@@ -55,8 +51,6 @@ describe("GET /api/user/:id — former group memberships", () => {
                 type: "SUBGROUP",
             });
 
-            // Left once, then back again — plus the role-change rows the
-            // Lepton backfill leaves behind for people who never left.
             await ctx.db.insert(schema.groupMembershipHistory).values({
                 userId: target.id,
                 groupSlug: group.slug,
@@ -113,7 +107,6 @@ describe("GET /api/user/:id — former group memberships", () => {
 
             const json = await res.json();
             expect(json.formerGroups).toHaveLength(1);
-            // Nyeste periode vinner, og den var som leder.
             expect(json.formerGroups[0]?.role).toBe("leader");
         },
         500_000,

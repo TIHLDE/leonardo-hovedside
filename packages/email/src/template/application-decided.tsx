@@ -8,22 +8,14 @@ import {
 } from "../components/layout";
 
 export interface ApplicationDecidedEmailProps {
-    /** "Utlegg", "Søknad om støtte", … */
     typeLabel: string;
-    /** "Godkjent" or "Avslått". */
     statusLabel: string;
     approved: boolean;
-    /** Optional message from the handler, when they chose to share one. */
     message?: string;
-    /** Link to "Mine søknader". */
     applicationsUrl: string;
     logoUrl: string;
 }
 
-/**
- * Sent when a søknad is approved or rejected. Deliberately not sent for
- * "under behandling" — that would be noise.
- */
 export const ApplicationDecidedEmail = ({
     typeLabel,
     statusLabel,

@@ -92,8 +92,6 @@ export const createPositionRoute = route().post(
             });
         }
 
-        // Duplicate names are allowed on purpose: a position has one holder,
-        // so a second "Økonomiansvarlig" is simply a second position.
         const [position] = await db
             .insert(schema.groupPosition)
             .values({

@@ -164,8 +164,6 @@ export const createCommentRoute = route().post(
                   description: `«${feedback.title}»: ${excerpt(body)}`,
               };
 
-        // The comment is already saved; a failed mail or push must not turn
-        // that into an error for the person who wrote it.
         for (const recipient of recipients) {
             try {
                 await sendNotification(

@@ -26,18 +26,10 @@ export function MarkdownView({
         () => ({
             remarkPlugins: [
                 remarkGfm,
-                // Samme regel som i editoren: ett linjeskift vises som ett
-                // linjeskift, slik forfatteren skrev det.
                 remarkBreaks,
                 remarkDirective,
-                // Rå HTML blir til bilder, linjeskift og lenker — aldri
-                // synlig kildekode. Samme regel som i editorens parser. Må
-                // kjøre før direktiv-plugin-et under, for flere bilder i
-                // samme HTML-blokk blir et galleridirektiv.
                 buildRemarkRawHtmlPlugin(registry),
                 buildRemarkDirectivePlugin(registry),
-                // Tomme avsnitt blir et lite mellomrom i stedet for et
-                // helt avsnitt. Samme regel som i editorens parser.
                 remarkSpacerParagraphs,
             ],
             components: buildComponentsMap(registry),

@@ -52,7 +52,6 @@ describe("buildICalendar", () => {
         for (const line of ics.split("\r\n")) {
             expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
         }
-        // Foldingen skal kunne reverseres til den opprinnelige teksten.
         expect(ics.replace(/\r\n /g, "")).toContain(
             `SUMMARY:${"æ".repeat(120)}`,
         );

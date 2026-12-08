@@ -1,33 +1,3 @@
-/**
- * Unified access control middleware.
- *
- * Replaces the scattered permission/ownership middlewares with a single,
- * composable middleware that handles all access control patterns:
- * - Global permissions
- * - Scoped permissions
- * - Resource ownership
- *
- * @example
- * // Simple permission check
- * requireAccess({ permission: 'events:view' })
- *
- * // Any of multiple permissions
- * requireAccess({ permission: ['events:update', 'events:manage'] })
- *
- * // Scoped permission (global OR scoped)
- * requireAccess({
- *   permission: 'groups:update',
- *   scope: (c) => `group:${c.req.param('slug')}`
- * })
- *
- * // Owner OR permission
- * requireAccess({
- *   permission: ['jobs:update', 'jobs:manage'],
- *   scope: (c) => `job-${c.req.param('id')}`,
- *   ownership: { param: 'id', check: isJobCreator }
- * })
- */
-
 import type { AuthSession, AuthUser } from "@leonardo/auth";
 import {
     hasPermission,
@@ -46,63 +16,25 @@ type Variables = {
     isResourceOwner?: boolean;
 };
 
-/**
- * Function that checks if a user owns/created a resource.
- */
 export type OwnershipChecker = (
     ctx: AppContext,
     resourceId: string,
     userId: string,
 ) => Promise<boolean>;
 
-/**
- * Options for the requireAccess middleware.
- */
 export type RequireAccessOptions = {
-    /**
-     * Permission(s) required. If array, user needs ANY of them.
-     */
     permission: string | string[];
 
-    /**
-     * Optional scope resolver. If provided, checks both global and scoped permissions.
-     * If not provided, only checks global permissions.
-     */
     scope?: (c: Context<{ Variables: Variables }>) => string;
 
-    /**
-     * Also accept the permission held for ANY single group, not just globally.
-     * For resources that carry no group of their own, where a verv in a group
-     * is still the intended way to hand the job out (a job posting belongs to
-     * TIHLDE, but "NOK publishes the job postings" is a real arrangement).
-     *
-     * Combines with `scope`: the resource's own scope is checked first, so a
-     * grant handed out for one specific resource still only opens that one.
-     */
     anyGroupScope?: boolean;
 
-    /**
-     * Optional ownership check. If provided, owner bypasses permission check.
-     */
     ownership?: {
-        /** Route parameter name for the resource ID */
         param: string;
-        /** Function to check if user owns the resource */
         check: OwnershipChecker;
     };
 };
 
-/**
- * Unified access control middleware.
- *
- * Logic flow:
- * 1. If ownership is configured and user is owner → Allow
- * 2. If scope is configured → Check global OR scoped permission
- * 3. If anyGroupScope is set → also accept the permission held for any group
- * 4. Otherwise → Check global permission only
- *
- * For multiple permissions, user needs ANY of them (not all).
- */
 export const requireAccess = (options: RequireAccessOptions) =>
     createMiddleware<{ Variables: Variables }>(async (c, next) => {
         const user = c.get("user");
@@ -115,7 +47,6 @@ export const requireAccess = (options: RequireAccessOptions) =>
 
         const ctx = c.get("ctx");
 
-        // 1. Check ownership first (if configured)
         if (options.ownership) {
             const resourceId = c.req.param(options.ownership.param);
             if (!resourceId) {
@@ -136,11 +67,9 @@ export const requireAccess = (options: RequireAccessOptions) =>
             }
         }
 
-        // 2. Check permissions (functions accept string | string[])
         let hasAccess = false;
 
         if (options.scope) {
-            // Scoped permission check (global OR scoped)
             const scope = options.scope(c);
             hasAccess = await hasScopedPermission(
                 ctx,
@@ -149,13 +78,10 @@ export const requireAccess = (options: RequireAccessOptions) =>
                 scope,
             );
         } else if (!options.anyGroupScope) {
-            // Global permission check only
             hasAccess = await hasPermission(ctx, user.id, options.permission);
         }
 
         if (!hasAccess && options.anyGroupScope) {
-            // The resource belongs to no group, so a grant for any single
-            // group counts. Subsumes the global check.
             hasAccess = await hasPermissionInAnyGroupScope(
                 ctx,
                 user.id,

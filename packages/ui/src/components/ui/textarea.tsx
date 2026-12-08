@@ -10,11 +10,6 @@ function Textarea({
     return (
         <textarea
             data-slot="textarea"
-            // Be Grammarly holde seg unna. Utvidelsen overtar felt den kobler
-            // seg på og slår av nettleserens egen stavekontroll, men retter
-            // bare engelsk — på et norsk felt blir resultatet ingen rød strek
-            // i det hele tatt. Uten Grammarly gjør attributtene ingenting, og
-            // spreaden under lar den som trenger det overstyre.
             data-gramm="false"
             data-gramm_editor="false"
             data-enable-grammarly="false"

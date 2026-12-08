@@ -49,8 +49,6 @@ export const updateRoute = route().patch(
             throw new HTTPException(404, { message: "Fant ikke galleriet" });
         }
 
-        // The cover is staged until a row claims it; without this the cleanup
-        // cron deletes the file after two days.
         await claimPrivateAssetUrls(ctx.bucket, [body.imageUrl]);
 
         const [album] = await ctx.db

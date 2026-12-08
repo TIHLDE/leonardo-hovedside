@@ -58,8 +58,6 @@ describe("kalender-abonnement", () => {
             const token = url.split("/calendar/")[1]?.split("/")[0] as string;
             expect(token).toBeTruthy();
 
-            // Kalenderklienter har ingen sesjon — strømmen må virke uten
-            // innlogging, kun med nøkkelen i URL-en.
             const anonymous = ctx.utils.client();
             const feed = await anonymous.api.event.calendar[":token"][
                 "events.ics"
@@ -95,7 +93,6 @@ describe("kalender-abonnement", () => {
                 .split("/calendar/")[1]
                 ?.split("/")[0] as string;
 
-            // Samme URL så lenge man ikke ber om en ny.
             const again = await client.api.user.me.calendar.$get();
             expect((await again.json()).url).toBe(firstUrl);
 

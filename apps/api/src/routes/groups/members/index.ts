@@ -16,8 +16,6 @@ import {
 import { updateMemberRoleRoute } from "./update";
 
 export const membersRoutes = route()
-    // Registered ahead of the roster routes so "history" is never mistaken
-    // for a :userId segment.
     .route("/", listFormerMembersRoute)
     .route("/", listMembersRoute)
     .route("/", addMemberRoute)

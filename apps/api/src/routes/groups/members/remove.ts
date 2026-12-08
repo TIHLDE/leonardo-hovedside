@@ -24,9 +24,6 @@ export const removeMemberRoute = route().delete(
         .notFound({ description: "Group, user, or membership not found" })
         .build(),
     requireAuth,
-    // A group's leader manages their own roster; "groups:manage" scoped to the
-    // group does the same for anyone else. Derived (Feide) groups are refused
-    // further down regardless of who asks.
     requireAccess({
         permission: "groups:manage",
         scope: (c) => `group:${c.req.param("groupSlug")}`,
@@ -38,7 +35,6 @@ export const removeMemberRoute = route().delete(
         const ctx = c.get("ctx");
         const { db } = ctx;
 
-        // Validate group exists
         const group = await db
             .select()
             .from(schema.group)
@@ -58,7 +54,6 @@ export const removeMemberRoute = route().delete(
             });
         }
 
-        // Check if membership exists
         const membership = await db
             .select()
             .from(schema.groupMembership)
@@ -77,8 +72,6 @@ export const removeMemberRoute = route().delete(
             });
         }
 
-        // Remove membership. Goes through the helper so the group's associated
-        // RBAC role (group.roleId) is revoked along with it.
         await removeUserFromGroup(ctx, userId, groupSlug);
 
         return c.body(null, 204);

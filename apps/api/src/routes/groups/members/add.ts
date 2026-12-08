@@ -29,9 +29,6 @@ export const addMemberRoute = route().post(
         .notFound({ description: "Group not found" })
         .build(),
     requireAuth,
-    // A group's leader manages their own roster; "groups:manage" scoped to the
-    // group does the same for anyone else. Derived (Feide) groups are refused
-    // further down regardless of who asks.
     requireAccess({
         permission: "groups:manage",
         scope: (c) => `group:${c.req.param("groupSlug")}`,
@@ -44,7 +41,6 @@ export const addMemberRoute = route().post(
         const ctx = c.get("ctx");
         const { db } = ctx;
 
-        // Validate group exists
         const group = await db
             .select()
             .from(schema.group)
@@ -64,7 +60,6 @@ export const addMemberRoute = route().post(
             });
         }
 
-        // Validate user exists
         const user = await db
             .select()
             .from(schema.user)
@@ -78,7 +73,6 @@ export const addMemberRoute = route().post(
             });
         }
 
-        // Check if already a member
         const existingMembership = await db
             .select()
             .from(schema.groupMembership)
@@ -96,11 +90,6 @@ export const addMemberRoute = route().post(
             });
         }
 
-        // "Legg til medlem" legger til medlemmer. En leder som vil gi fra seg
-        // vervet gjør det gjennom PATCH members/:userId, som er stedet
-        // reglene for overføring bor (bare til andre, og bare utenfor egen
-        // medlemsliste i HS). Å dele ut lederrollen herfra krever fortsatt
-        // "groups:manage".
         if (body.role === "leader" && c.get("isResourceOwner")) {
             throw new HTTPException(403, {
                 message:
@@ -122,8 +111,6 @@ export const addMemberRoute = route().post(
             });
         }
 
-        // Add membership. Goes through the helper so the group's associated RBAC
-        // role (group.roleId) is auto-assigned along with it.
         const membership = await addUserToGroup(
             ctx,
             body.userId,

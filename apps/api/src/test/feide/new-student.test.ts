@@ -10,20 +10,6 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * A student who has never had a TIHLDE account.
- *
- * Every Feide login verified in production so far belonged to a member
- * migrated from Lepton, so the path a first-year takes during fadderuka — no
- * user row, no groups, no roles, nothing to bridge to — had never been
- * exercised. These tests pin down what such a login actually produces, in
- * particular whether the member lands in the groups that event priority reads.
- *
- * Priority is decided purely by group slug (see `lib/event/priority.ts`), and
- * of the pools inherited from Lepton 172 select on a cohort group and 107 on a
- * study group. So "did the right rows appear" is the whole question.
- */
-
 const kull = (code: string, year: string) => ({
     id: `fc:fs:fs:kull:ntnu.no:${code}:${year}`,
     type: "fc:fs:kull",
@@ -45,17 +31,10 @@ const emne = (code: string) => ({
     membership: { active: true },
 });
 
-/** The courses a first-semester Dataingeniør student in Trondheim has. */
 const firstSemester = ["INGT1002", "IMAT1002", "IDATT1003", "IDATT1004"];
 
 type FeideGroups = Parameters<typeof parseValidStudyPrograms>[0];
 
-/**
- * Seed the two rows a programme needs to exist at all: the study programme
- * itself and the group it projects onto. `syncDerivedStudyGroups` deliberately
- * refuses to invent study groups — they carry curated names and images — so
- * without this seed a real login would log a warning and write nothing.
- */
 const seedProgramme = async (db: NodePgDatabase<DbRelations>) => {
     await db
         .insert(schema.group)
@@ -84,17 +63,6 @@ const seedProgramme = async (db: NodePgDatabase<DbRelations>) => {
         .onConflictDoNothing();
 };
 
-/**
- * A Feide callback, driven directly so the payload can be chosen.
- *
- * Only the network- and session-bound parts are stripped; everything that
- * touches the database is the production function itself. This used to be a
- * hand-written copy of that sequence, which stopped matching the moment the
- * sync changed — the copy kept passing while production did something else.
- *
- * `now` is injectable because the cohort a member is assumed into depends on
- * which side of August the login falls on.
- */
 const signInWithFeide = async (
     db: NodePgDatabase<DbRelations>,
     userId: string,
@@ -144,7 +112,6 @@ describe("a student with no prior TIHLDE account", () => {
             await seedProgramme(ctx.db);
             const user = await ctx.utils.createTestUser();
 
-            // Nothing carried over: this is the fadderuka case.
             expect(await groupSlugsOf(ctx.db, user.id)).toEqual([]);
             expect(await rolesOf(ctx.db, user.id)).toEqual([]);
 
@@ -205,18 +172,6 @@ describe("a student with no prior TIHLDE account", () => {
             await seedProgramme(ctx.db);
             const user = await ctx.utils.createTestUser();
 
-            /**
-             * NTNU does not hand this service a cohort for every programme.
-             * ITBAITBEDR never gets one — confirmed across every such login in
-             * production, including one from a student with no prior studies
-             * at all — so without a guess the member would land in no cohort,
-             * and the 172 pools that select on one could never match them.
-             *
-             * The guess is the current intake, which is right for the autumn
-             * admission and for anyone transferring in. Someone further along
-             * who registers late is wrong, notices (they lose priority on their
-             * own graduation ball) and gets corrected by hand.
-             */
             await signInWithFeide(
                 ctx.db,
                 user.id,
@@ -239,8 +194,6 @@ describe("a student with no prior TIHLDE account", () => {
                 .where(eq(schema.studyProgramMembership.userId, user.id));
 
             expect(membership?.startYear).toBe(2026);
-            // Recorded as derived, the lowest rank, so a real year from Feide
-            // can replace it later and a manual correction outranks both.
             expect(membership?.source).toBe("derived");
         },
     );
@@ -251,12 +204,6 @@ describe("a student with no prior TIHLDE account", () => {
             await seedProgramme(ctx.db);
             const user = await ctx.utils.createTestUser();
 
-            /**
-             * An alumnus whose programme group is still in the response but no
-             * longer active. Guessing here would stamp someone who finished
-             * years ago as a fresh first-year and hand them priority on the
-             * intake's events.
-             */
             await signInWithFeide(
                 ctx.db,
                 user.id,
@@ -283,7 +230,6 @@ describe("a student with no prior TIHLDE account", () => {
             expect(membership?.startYear).toBeNull();
             expect(membership?.source).toBeNull();
 
-            // Nothing may conjure a STUDYYEAR group out of a missing year.
             const invented = await ctx.db
                 .select({ slug: schema.group.slug })
                 .from(schema.group)
@@ -305,8 +251,6 @@ describe("a student with no prior TIHLDE account", () => {
                 emne("IDATG1003"),
             ]);
 
-            // A Gjøvik student gets no programme, no groups and no role — but
-            // the account itself still exists, so support can act on it.
             expect(await groupSlugsOf(ctx.db, user.id)).toEqual([]);
             expect(await rolesOf(ctx.db, user.id)).toEqual([]);
 
@@ -324,12 +268,6 @@ describe("a student with no prior TIHLDE account", () => {
             await seedProgramme(ctx.db);
             const user = await ctx.utils.createTestUser();
 
-            /**
-             * Someone outside TIHLDE's programmes entirely. They must end up
-             * with neither role: "alumni" would claim a history they never had,
-             * and the guard in syncBaselineRoles keys on a study-programme row
-             * precisely to avoid that.
-             */
             await signInWithFeide(ctx.db, user.id, [
                 prg("MTDT"),
                 emne("TDT4100"),
@@ -353,14 +291,6 @@ describe("a student with no prior TIHLDE account", () => {
                 new Date("2023-10-01T09:00:00Z"),
             );
 
-            /**
-             * Three years on, and said with the clock rather than only in a
-             * comment. An inactive reading is only evidence of graduation once
-             * the member is past the length of the degree and outside the
-             * semester registration window — before this test passed on the
-             * same reading taken from a first-year, which is the demotion that
-             * hit real students in August 2026.
-             */
             await signInWithFeide(
                 ctx.db,
                 user.id,
@@ -374,8 +304,6 @@ describe("a student with no prior TIHLDE account", () => {
                 new Date("2026-10-01T09:00:00Z"),
             );
 
-            // "Én gang TIHLDE-medlem, alltid TIHLDE-medlem": the groups stay,
-            // only the baseline role moves.
             expect(await groupSlugsOf(ctx.db, user.id)).toEqual([
                 "2023",
                 "dataingenior",
@@ -397,7 +325,6 @@ describe("the groups a new student's priority depends on", () => {
                 ...firstSemester.map(emne),
             ]);
 
-            // The shape 172 of the inherited pools have: study + studyyear.
             const pool = ["dataingenior", "2026"];
             const held = await ctx.db
                 .select({ slug: schema.groupMembership.groupSlug })

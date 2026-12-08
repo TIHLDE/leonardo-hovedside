@@ -19,7 +19,6 @@ vi.mock("~/lib/vipps", () => ({
     verifyVippsWebhookRequest: vi.fn(),
 }));
 
-/** A Vipps checkout the member opened but never touched. */
 const UNTOUCHED_CHECKOUT = {
     state: "CREATED",
     aggregate: {
@@ -30,7 +29,6 @@ const UNTOUCHED_CHECKOUT = {
     },
 };
 
-/** A checkout where Vipps has already reserved the money. */
 const RESERVED_CHECKOUT = {
     state: "AUTHORIZED",
     aggregate: {
@@ -57,7 +55,6 @@ describe("Duplicate payment obligations", () => {
             await ctx.utils.createPendingRegistration(event.id, user.id);
             await resolveRegistrationsForEvent(event.id, ctx);
 
-            // The obligation they actually paid: a checkout Vipps confirmed.
             const paid = await ctx.db.query.eventPayment.findFirst({
                 where: { eventId: event.id, userId: user.id },
             });
@@ -71,8 +68,6 @@ describe("Duplicate payment obligations", () => {
                 })
                 .where(eq(schema.eventPayment.id, paid?.id ?? ""));
 
-            // The spare row a re-registration left behind, with no checkout of
-            // its own — this is the one whose timer fires.
             const [stray] = await ctx.db
                 .insert(schema.eventPayment)
                 .values({
@@ -121,8 +116,6 @@ describe("Duplicate payment obligations", () => {
                 where: { eventId: event.id, userId: user.id },
             });
 
-            // They opened a checkout, then signed up again while it was in the
-            // air — the same call that handed out the spare row in production.
             await ctx.db
                 .update(schema.eventPayment)
                 .set({ provider: "vipps", providerPaymentId: "vipps-ref-123" })
@@ -219,7 +212,6 @@ describe("Duplicate payment obligations", () => {
 
             expect(res.status).toBe(400);
 
-            // The spot is still theirs — the money is on its way to it.
             const registration = await ctx.db.query.eventRegistration.findFirst(
                 {
                     where: { eventId: event.id, userId: user.id },

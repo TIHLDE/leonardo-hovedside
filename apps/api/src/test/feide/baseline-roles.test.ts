@@ -5,16 +5,6 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * An empty Feide result is not evidence that someone graduated.
- *
- * Every member migrated from Lepton carries group memberships, so treating
- * those as "has a TIHLDE tie" demoted all of them the moment Feide returned no
- * cohort — which is exactly what happened in production on 2026-07-29 to a
- * third-year ITBAITBEDR student who had never stopped studying. Only a
- * study-programme membership, written by an earlier login that did see them
- * enrolled, is proof enough to take "member" away.
- */
 describe("syncBaselineRoles", () => {
     const OUTSIDE_WINDOW = new Date("2026-10-01T09:00:00Z");
     const INSIDE_WINDOW = new Date("2026-08-20T09:00:00Z");
@@ -59,7 +49,6 @@ describe("syncBaselineRoles", () => {
                 .values({ userId: user.id, roleId: roles.member })
                 .onConflictDoNothing();
 
-            // A migrated member: group memberships, but no study programme.
             await ctx.db
                 .insert(schema.group)
                 .values({
@@ -110,13 +99,6 @@ describe("syncBaselineRoles", () => {
                 .returning();
             if (!program) throw new Error("Could not seed study programme");
 
-            /**
-             * `feideActive` is what makes the row proof. It is written on every
-             * login that saw the programme — `false` included, since a lapsed
-             * membership still comes back with `showAll=true`. A row without it
-             * is either older than the column or written by something that
-             * never asked Feide; see the fadderuka case below.
-             */
             await ctx.db.insert(schema.studyProgramMembership).values({
                 userId: user.id,
                 studyProgramId: program.id,
@@ -125,10 +107,6 @@ describe("syncBaselineRoles", () => {
                 feideActive: false,
             });
 
-            // Outside the semester registration window, where "inactive" is
-            // allowed to mean something. Fixed rather than `new Date()`: run
-            // in the first half of September this same case is deliberately
-            // no verdict at all, and the test would flip with the calendar.
             await ctx.db.transaction((tx) =>
                 syncBaselineRoles(tx, user.id, false, [], OUTSIDE_WINDOW),
             );
@@ -137,18 +115,6 @@ describe("syncBaselineRoles", () => {
         },
     );
 
-    /**
-     * The fadderuka registration writes a programme row of its own, holding
-     * the intake it guessed. That row is not evidence of anything Feide said —
-     * nobody has logged in yet — so an empty Feide result must still leave the
-     * member alone. Otherwise the guess turns the very first login that comes
-     * back empty into a demotion, and it is a brand new student it hits.
-     *
-     * `feideActive` tells the two kinds of row apart: only
-     * `applyFeideStudyPrograms` writes it, and it writes it every time. A
-     * manual cohort correction (`PATCH /user/:id/study-year`) creates the same
-     * shape of row and is likewise no proof.
-     */
     integrationTest(
         "keeps member when the only programme row is a registration guess",
         async ({ ctx }) => {
@@ -205,19 +171,6 @@ describe("syncBaselineRoles", () => {
         },
     );
 
-    /**
-     * The August reading, which is the one that broke people.
-     *
-     * NTNU turns `membership.active` off for anyone who has not registered for
-     * the term, so through July and August it is off for every returning
-     * student. Believing it demoted a second-year in three committees, and a
-     * first-year who had not started yet, to `alumni` — and `alumni` is
-     * precisely the role that cannot register for events.
-     *
-     * The verdict here does not depend on the window: even in October, an
-     * inactive reading on someone two years into a three-year bachelor is not
-     * evidence they graduated.
-     */
     integrationTest(
         "keeps member when an inactive programme is still inside its length",
         async ({ ctx }) => {
@@ -249,12 +202,6 @@ describe("syncBaselineRoles", () => {
         },
     );
 
-    /**
-     * The first-year case. Feide names the programme but has not flagged the
-     * membership active yet, which for a brand new student is the normal state
-     * for weeks. They are a member from their first login, not an alumnus and
-     * not roleless.
-     */
     integrationTest(
         "makes a first-year a member on an inactive first reading",
         async ({ ctx }) => {
@@ -312,11 +259,6 @@ describe("syncBaselineRoles", () => {
         },
     );
 
-    /**
-     * A finished bachelor alongside a running master is a student, not a
-     * graduate. `every`, not `some` — reading it the other way takes the role
-     * off everyone who continued.
-     */
     integrationTest(
         "keeps member while one of several programmes is still running",
         async ({ ctx }) => {
@@ -384,11 +326,6 @@ describe("syncBaselineRoles", () => {
         },
     );
 
-    /**
-     * The same guard on the branch that reads stored rows instead of a fresh
-     * Feide answer. An empty answer about someone two years into a bachelor is
-     * no more evidence than an inactive one.
-     */
     integrationTest(
         "keeps member when an empty answer meets an unfinished programme",
         async ({ ctx }) => {
@@ -427,15 +364,6 @@ describe("syncBaselineRoles", () => {
         },
     );
 
-    /**
-     * The reading that exposed the first version of this guard.
-     *
-     * `deriveStartYear` hands back null for an inactive membership with no
-     * kull group, so "no year" is what this branch normally sees. Reading that
-     * as "not finished, therefore a member" gives a real graduate the
-     * påmelding right back on every login — the mirror image of the bug being
-     * fixed, and just as permanent.
-     */
     integrationTest(
         "gives nothing back on an inactive reading it cannot place",
         async ({ ctx }) => {
@@ -467,10 +395,6 @@ describe("syncBaselineRoles", () => {
         },
     );
 
-    /**
-     * A finished bachelor next to a master we cannot place is not a verdict
-     * either: the master may well be running.
-     */
     integrationTest(
         "withholds the verdict when one programme cannot be placed",
         async ({ ctx }) => {
@@ -507,10 +431,6 @@ describe("syncBaselineRoles", () => {
         },
     );
 
-    /**
-     * The window takes nothing away, and gives nothing back either. An
-     * alumnus who signs in on 20 August must not come out a member.
-     */
     integrationTest(
         "hands nothing back inside the semester registration window",
         async ({ ctx }) => {

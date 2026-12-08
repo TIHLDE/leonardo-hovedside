@@ -6,12 +6,6 @@ import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-/**
- * Prisen var det eneste feltet der «ikke nevnt» betød «nullstill». En delvis
- * oppdatering — et skript som bare hevet kapasiteten, for eksempel — gjorde
- * dermed et betalt arrangement gratis for alle som meldte seg på etterpå, helt
- * uten varsel. Kvark sender hele skjemaet og slapp unna; API-et gjorde ikke.
- */
 async function priceOf(ctx: IntegrationTestContext, eventId: string) {
     const row = await ctx.db.query.event.findFirst({
         where: { id: eventId },
@@ -74,14 +68,12 @@ describe("update keeps the price it was not asked to change", () => {
                 priceMinor: 51000,
             });
 
-            // Kroner inn, øre lagret.
             await client.api.event[":id"].$put({
                 param: { id: event.id },
                 json: { price: 250 },
             });
             expect((await priceOf(ctx, event.id))?.priceMinor).toBe(25000);
 
-            // Å skru av betaling fjerner prisen, selv uten at den nevnes.
             await client.api.event[":id"].$put({
                 param: { id: event.id },
                 json: { isPaidEvent: false },
@@ -124,7 +116,6 @@ describe("update keeps the price it was not asked to change", () => {
                 await delay(10);
             }
 
-            // Nøyaktig kallet et skript ville gjort: bare kapasiteten.
             const response = await client.api.event[":id"].$put({
                 param: { id: event.id },
                 json: { capacity: 2 },
@@ -141,7 +132,6 @@ describe("update keeps the price it was not asked to change", () => {
                     ),
                 );
 
-            // Plassen kom med et krav — ikke gratis.
             expect(payments).toHaveLength(1);
             expect(payments[0]?.amountMinor).toBe(51000);
         },

@@ -21,10 +21,6 @@ async function leadersOf(
     return rows.map((row) => row.userId).sort();
 }
 
-/**
- * En gruppe har én leder — bortsett fra interessegrupper, som gjerne startes
- * av flere sammen og derfor kan ha flere ledere samtidig (issue #646).
- */
 describe("flere ledere i interessegrupper", () => {
     integrationTest(
         "en interessegruppe beholder den sittende lederen når en ny legges til",

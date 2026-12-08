@@ -34,8 +34,6 @@ export const deleteEventReactionRoute = route().delete(
         const { db } = c.get("ctx");
         const { eventId } = c.req.valid("param");
 
-        // A reaction can only exist on an existing event, so one delete answers
-        // both "no such event" and "no reaction" with the same 404.
         const [deleted] = await db
             .delete(schema.eventReaction)
             .where(

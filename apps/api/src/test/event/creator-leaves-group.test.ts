@@ -3,15 +3,6 @@ import { and, eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Å ha opprettet et arrangement er ikke en varig rettighet.
- *
- * `created_by_user_id` står for alltid, så den som satte opp arrangementet
- * kom inn på eierskap alene — også lenge etter at hen var ferdig i gruppen som
- * arrangerer det. Nå følger eierskapet medlemskapet: er du ute av
- * arrangørgruppen, må du ha tilgangen som alle andre.
- */
-
 const eventBody = (organizerGroupSlug: string) => ({
     title: "Kurs",
     description: "Et arrangement gruppen eier",
@@ -44,8 +35,6 @@ describe("The creator of a group's event", () => {
         async ({ ctx }) => {
             const creator = await ctx.utils.createTestUser();
 
-            // Bare «opprette», aldri «endre»: da er eierskapet det eneste som
-            // kan slippe hen gjennom på PATCH, og testen måler nettopp det.
             await ctx.utils.giveUserPermissions(creator, ["events:create"]);
             await ctx.utils.setupGroups();
             await ctx.utils.setupEventCategories();

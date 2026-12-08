@@ -34,17 +34,10 @@ describe("feideUsernameOf", () => {
     });
 });
 
-/**
- * Most migrated members registered in Lepton with a personal address, so
- * Better Auth's email-based OAuth matching would miss them and mint a second,
- * empty account. These cover the username bridge that prevents that.
- */
 describe("resolveMigratedEmail", () => {
     integrationTest(
         "returns the stored email for a migrated user without a Feide link",
         async ({ ctx }) => {
-            // A migrated member: Lepton had a gmail address, and the import
-            // stored the Lepton user_id as username.
             const user = await ctx.utils.createTestUser(
                 "personal-address@gmail.com",
             );
@@ -81,9 +74,6 @@ describe("resolveMigratedEmail", () => {
                 updatedAt: new Date(),
             });
 
-            // From the second login on, the provider/sub pair identifies the
-            // user — and the guard is what keeps a hand-picked Lepton username
-            // from capturing someone else's NTNU username.
             const email = await resolveMigratedEmail(
                 ctx.db,
                 profileFor("linked"),

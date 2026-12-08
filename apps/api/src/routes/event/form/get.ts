@@ -37,7 +37,6 @@ export const getEventFormRoute = route().get(
             });
         }
 
-        // Get event form
         const eventFormData = await getEventFormWithDetails(
             db,
             eventId,
@@ -50,13 +49,6 @@ export const getEventFormRoute = route().get(
             });
         }
 
-        // For evaluation forms, check if user attended or is organizer.
-        //
-        // Asked for the arranging group, not org-wide: a group that holds
-        // "Arrangementer" for itself arranges the event, and could otherwise
-        // not open the evaluation of its own arrangement. A global grant still
-        // satisfies the scoped check, and an event with no organiser group
-        // falls back to it.
         if (formType === "evaluation") {
             const mayManageEvent = await canActOnEvent(
                 { db, ...ctx },

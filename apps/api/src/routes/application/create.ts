@@ -29,10 +29,6 @@ import {
     createSupportApplicationSchema,
 } from "./schema";
 
-/**
- * Resolve a group slug, rejecting unknown or non-budget-holding ones before
- * anything is written.
- */
 async function requireGroup(ctx: AppContext, slug: string) {
     const group = await ctx.db.query.group.findFirst({
         where: { slug },
@@ -50,14 +46,6 @@ async function requireGroup(ctx: AppContext, slug: string) {
     return group;
 }
 
-/**
- * The shared tail of every submission: claim the uploads, write the
- * attachment rows, render the PDF, and send the two emails.
- *
- * PDF failure is deliberately non-fatal. Losing a submitted utlegg because
- * one receipt was a malformed JPEG would be far worse than a missing PDF that
- * an admin can regenerate.
- */
 async function finalizeApplication(
     ctx: AppContext,
     logger: LoggerType,
@@ -69,8 +57,6 @@ async function finalizeApplication(
     if (attachmentKeys.length > 0) {
         const claim = await claimAttachments(ctx, attachmentKeys, userId);
         if (!claim.ok) {
-            // Roll the submission back — it has no attachments yet, and
-            // cascading deletes take the detail row with it.
             await ctx.db
                 .delete(schema.application)
                 .where(eq(schema.application.id, applicationId));
@@ -111,7 +97,6 @@ async function finalizeApplication(
     return { pdfGenerated };
 }
 
-/** Insert the shared base row and return its id. */
 async function insertBase(
     ctx: AppContext,
     type: ApplicationType,
@@ -167,9 +152,6 @@ export const createExpenseRoute = route().post(
 
         const group = await requireGroup(ctx, body.groupSlug);
 
-        // The CC is an allowlist, not free text: the old portal put whatever
-        // the client sent straight onto an outbound mail. Only a real group's
-        // conventional økonomiansvarlig address is accepted.
         if (body.ccEmail) {
             const ccGroup = await ctx.db.query.group.findFirst({
                 where: {
@@ -224,10 +206,6 @@ export const createExpenseRoute = route().post(
     },
 );
 
-/**
- * Støttesøknader. `support` and `sports_support` share every field — they
- * differ only in who handles them — so one factory builds both routes.
- */
 function createSupportRouteFor(
     type: Extract<ApplicationType, "support" | "sports_support">,
     config: {

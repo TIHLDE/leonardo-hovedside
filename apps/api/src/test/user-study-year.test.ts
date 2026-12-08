@@ -4,16 +4,6 @@ import { describe, expect } from "vitest";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * PATCH /api/user/:id/study-year — correcting a member's cohort by hand.
- *
- * The escape hatch for the assumption the Feide sync makes when NTNU gives a
- * programme no `fc:fs:kull`. The three membership routes refuse to touch
- * STUDYYEAR groups directly, so this is the only sanctioned way in, and it has
- * to leave the cohort group and the study-programme row agreeing with each
- * other.
- */
-
 const cohortGroupsOf = async (
     db: IntegrationTestContext["db"],
     userId: string,
@@ -86,15 +76,8 @@ describe("PATCH /api/user/:id/study-year", () => {
             });
             expect(res.status).toBe(200);
 
-            // The guessed intake is gone, not merely joined by a second one:
-            // every read takes Math.max() over the cohort groups.
             expect(await cohortGroupsOf(ctx.db, target.id)).toEqual(["2024"]);
 
-            /**
-             * The 1699-of-1707 case: no study-programme row existed, so the
-             * correction had nowhere to live. Without creating one, a later
-             * Feide login that does bring a year would quietly win.
-             */
             const [membership] = await ctx.db
                 .select({
                     startYear: schema.studyProgramMembership.startYear,
@@ -168,10 +151,6 @@ describe("PATCH /api/user/:id/study-year", () => {
 
             const target = await ctx.utils.createTestUser();
 
-            // Same bounds parseValidStudyPrograms enforces on Feide's own data, so
-            // a correction cannot express an intake the sync would have refused.
-            // The bounds live in Zod, not the type, so this compiles and is
-            // rejected at runtime — which is exactly what is being asserted.
             const res = await client.api.user[":id"]["study-year"].$patch({
                 param: { id: target.id },
                 json: { startYear: 1899 },
@@ -201,13 +180,6 @@ describe("PATCH /api/user/:id/study-year", () => {
             await ctx.utils.giveUserPermissions(admin, ["users:manage"]);
             const client = await ctx.utils.clientForUser(admin);
 
-            /**
-             * The case the whole per-programme model exists for: a bachelor
-             * from 2023 who started the master in 2026. Writing the year onto
-             * every row — what this route used to do — collapses those two
-             * intakes into one, which is precisely what made a first-year
-             * master indistinguishable from a third-year bachelor.
-             */
             await ctx.utils.createTestGroup({
                 slug: "dataingenior",
                 name: "Dataingeniør",
@@ -296,7 +268,6 @@ describe("PATCH /api/user/:id/study-year", () => {
                 )
                 .where(eq(schema.studyProgramMembership.userId, target.id));
 
-            // The master is the current programme, so it is what was corrected.
             expect(
                 rows.find((r) => r.programme === "digital-samhandling"),
             ).toEqual({
@@ -305,18 +276,12 @@ describe("PATCH /api/user/:id/study-year", () => {
                 source: "manual",
             });
 
-            // The bachelor's own intake is untouched.
             expect(rows.find((r) => r.programme === "dataingenior")).toEqual({
                 programme: "dataingenior",
                 startYear: 2023,
                 source: "derived",
             });
 
-            /**
-             * And no group moved. A master owns no cohort group, so the only
-             * group carrying a year here belongs to the bachelor — moving it
-             * would take the member's real intake with it.
-             */
             expect(await cohortGroupsOf(ctx.db, target.id)).toEqual(["2023"]);
         },
     );
@@ -418,13 +383,11 @@ describe("PATCH /api/user/:id/study-year", () => {
             expect(
                 rows.find((r) => r.programme === "dataingenior")?.startYear,
             ).toBe(2022);
-            // The master, which was current, is left alone.
             expect(
                 rows.find((r) => r.programme === "digital-samhandling")
                     ?.startYear,
             ).toBe(2026);
 
-            // The bachelor's cohort group followed its own correction.
             expect(await cohortGroupsOf(ctx.db, target.id)).toEqual(["2022"]);
         },
     );

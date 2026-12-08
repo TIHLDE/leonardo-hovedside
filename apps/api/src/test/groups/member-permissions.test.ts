@@ -4,16 +4,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * What every member of a group holds.
- *
- * This replaced `group.roleId`, which auto-assigned an RBAC role on join and
- * made "everyone in Index administers TIHLDE" a fact you could only find in
- * the database. The two lists are kept apart on purpose: the scoped one is the
- * everyday case, and the global one is the big hammer that only someone who
- * already holds the permission org-wide may swing.
- */
-
 describe("group member permissions", () => {
     describe("granting", () => {
         integrationTest(
@@ -33,8 +23,6 @@ describe("group member permissions", () => {
 
                 const asMember = await getUserPermissions(ctx, member.id);
                 expect(asMember).toContain(`events:create@group:${group.slug}`);
-                // Scoped, never global — that is what keeps NoK out of
-                // Sosialens arrangementer.
                 expect(asMember).not.toContain("events:create");
 
                 await ctx.db
@@ -171,9 +159,6 @@ describe("group member permissions", () => {
         integrationTest(
             "a group-scoped holder cannot promote it to the whole of TIHLDE",
             async ({ ctx }) => {
-                // The escalation this guards against: a leader who may run
-                // their own group's events handing every member of it the
-                // right to run everyone's.
                 const leader = await ctx.utils.createTestUser();
                 const client = await ctx.utils.clientForUser(leader);
                 const group = await ctx.utils.createTestGroup();

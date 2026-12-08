@@ -7,8 +7,6 @@ export const sendCustomEmailInputSchema = Schema(
     sendCustomEmailSchema,
 );
 
-// ===== RESPONSE SCHEMAS =====
-
 export const sendEmailResponseSchema = Schema(
     "SendEmailResponse",
     z.object({

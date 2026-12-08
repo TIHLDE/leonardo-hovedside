@@ -4,25 +4,6 @@ import { route } from "~/lib/route";
 import { requireAuthOrApiKey } from "~/middleware/auth-or-api-key";
 import { metadataResponseSchema } from "./schema";
 
-/**
- * Claim an upload so the cleanup cron stops counting the days on it.
- *
- * Routes inside Photon promote through {@link promoteAssetUrls} when they store
- * a URL, and the cron's reference check rescues the ones that forget. Neither
- * helps an app with its own database: kontres stores the URL in its own
- * `FAQ.imageUrl`, which nothing here can see, so the picture would be deleted
- * two days after it was uploaded with no warning anywhere.
- *
- * Only the uploader may promote, which is all an external client needs — it
- * uploaded the file moments earlier with the same token. That also keeps this
- * from becoming a way to pin down someone else's staged upload.
- */
-/**
- * The key is a path (`uploads/2026/08/uuid_name.webp`), so it has to be the
- * last segment: a `:key{.+}` followed by a literal `/promote` never matches,
- * because the greedy parameter swallows the suffix and the router does not
- * backtrack. `GET /metadata/:key` solved it the same way.
- */
 export const promoteRoute = route().post(
     "/promote/:key{.+}",
     describeRoute({
@@ -71,8 +52,6 @@ Only the account that uploaded the asset may promote it. Promoting an already-pr
             );
         }
 
-        // Already "ready" is the normal outcome of a client retrying, so it is
-        // not an error — but there is also nothing to write.
         const promoted =
             asset.status === "ready" ? asset : await bucket.promoteAsset(key);
 

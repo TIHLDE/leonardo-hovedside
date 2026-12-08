@@ -18,12 +18,6 @@ vi.mock("~/lib/vipps", () => ({
     verifyVippsWebhookRequest: vi.fn(),
 }));
 
-/**
- * What a resolved sign-up wave leaves behind for the members in it: a row in
- * the bell, an email on its way, and a push. The flush hands all of them over
- * in one batch now, so this is the test that the batch still carries every
- * channel — and that a push still points at its own notification row.
- */
 async function queuedJobs(ctx: IntegrationTestContext, name: "email" | "push") {
     const queue = ctx.queue.getQueue(
         name === "email" ? EMAIL_QUEUE_NAME : PUSH_QUEUE_NAME,
@@ -47,9 +41,6 @@ describe("Notifications from a resolved batch", () => {
                 const user = await ctx.utils.createTestUser();
                 await ctx.utils.createPendingRegistration(event.id, user.id);
                 members.push(user);
-                // Keep the sign-up order deterministic: the resolver is FIFO on
-                // `createdAt`, and three rows written in the same millisecond
-                // would leave who gets the last spot to chance.
                 await delay(5);
             }
 
@@ -70,8 +61,6 @@ describe("Notifications from a resolved batch", () => {
             const rows = await ctx.db.query.notification.findMany({});
             expect(rows).toHaveLength(3);
 
-            // The two who got a spot, and the one who did not, are each told
-            // the thing that happened to them.
             const titles = rows.map((row) => row.title).sort();
             expect(
                 titles.filter((t) => t.startsWith("Du er påmeldt")),
@@ -80,7 +69,6 @@ describe("Notifications from a resolved batch", () => {
                 titles.filter((t) => t.startsWith("Du er på venteliste")),
             ).toHaveLength(1);
 
-            // One notification per member, nobody left out and nobody doubled.
             expect(new Set(rows.map((row) => row.userId)).size).toBe(3);
 
             const emails = await queuedJobs(ctx, "email");
@@ -91,8 +79,6 @@ describe("Notifications from a resolved batch", () => {
             }>;
             expect(pushes).toHaveLength(3);
 
-            // A tap in the app marks the row it came from as read, so the id
-            // has to be the one that was actually written.
             const rowIds = new Set(rows.map((row) => row.id));
             for (const push of pushes) {
                 expect(push.data.notificationId).not.toBeNull();

@@ -29,7 +29,6 @@ export const deleteReactionRoute = route().delete(
         const { db } = c.get("ctx");
         const { id: newsId } = c.req.valid("param");
 
-        // Check if news exists
         const newsArticle = await db.query.news.findFirst({
             where: { id: newsId },
         });
@@ -40,7 +39,6 @@ export const deleteReactionRoute = route().delete(
             });
         }
 
-        // Check if reaction exists
         const reaction = await db.query.newsReaction.findFirst({
             where: { userId, newsId },
         });
@@ -51,7 +49,6 @@ export const deleteReactionRoute = route().delete(
             });
         }
 
-        // Delete the reaction
         await db
             .delete(schema.newsReaction)
             .where(

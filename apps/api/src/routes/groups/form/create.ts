@@ -45,7 +45,6 @@ export const createGroupFormRoute = route().post(
             });
         }
 
-        // Check if group exists
         const group = await db.query.group.findFirst({
             where: { slug: groupSlug },
         });
@@ -56,10 +55,6 @@ export const createGroupFormRoute = route().post(
             });
         }
 
-        // The form belongs to THIS group, so a grant scoped to it is enough —
-        // that is what "Spørreskjema" ticked on a group's member permissions
-        // hands out, and it must not reach any other group's forms. A global
-        // grant still satisfies the scoped check.
         const hasFormsCreate = await hasScopedPermission(
             { db, ...ctx },
             user.id,
@@ -77,9 +72,6 @@ export const createGroupFormRoute = route().post(
             });
         }
 
-        // Åpningen avgjøres før skjemaet skrives: en frist som ligger før
-        // åpningen skal avvises, og gjør den det etter at form-raden er satt
-        // inn, blir raden liggende igjen uten et gruppeskjema.
         const openState = resolveScheduledOpenState({
             isOpenForSubmissions: body.is_open_for_submissions,
             opensAt: body.opens_at ? new Date(body.opens_at) : null,
@@ -95,7 +87,6 @@ export const createGroupFormRoute = route().post(
             throw new FormScheduleOutOfOrderException();
         }
 
-        // Create form
         const [form] = await db
             .insert(schema.form)
             .values({
@@ -122,12 +113,10 @@ export const createGroupFormRoute = route().post(
             onlyForGroupMembers: body.only_for_group_members,
         });
 
-        // Create fields and options
         if (body.fields && body.fields.length > 0) {
             await createFieldsAndOptions(db, form.id, body.fields);
         }
 
-        // Fetch complete form
         const createdForm = await db.query.form.findFirst({
             where: { id: form.id },
             with: {

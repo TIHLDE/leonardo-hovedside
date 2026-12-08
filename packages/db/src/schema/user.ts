@@ -13,15 +13,11 @@ import { user } from "./auth";
 
 const pgTable = pgTableCreator((name) => `user_${name}`);
 
-// ===== ENUMS =====
-
 export const genderVariants = ["male", "female", "other"] as const;
 
 export const gender = pgEnum("user_gender", genderVariants);
 
 export type Gender = (typeof genderVariants)[number];
-
-// ===== TABLES =====
 
 export const userSettings = pgTable("settings", {
     userId: text("user_id")
@@ -41,33 +37,9 @@ export const userSettings = pgTable("settings", {
     receiveMailCommunication: boolean("receive_mail_communication").notNull(),
     isOnboarded: boolean("is_onboarded").default(false).notNull(),
     ...timestamps,
-    /**
-     * Allergier medlemmet har skrevet inn selv, i tillegg til avhukingene i
-     * `user_allergy`. De ligger her og ikke i katalogen fordi Lepton-importen
-     * la hvert eneste fritekstsvar inn som sin egen katalograd — det ga oss
-     * ~200 nesten like rader, og katalogen ville blitt ubrukelig som liste å
-     * velge fra hvis alle nye fritekstsvar havnet der også.
-     */
     customAllergies: text("custom_allergies").array().default([]).notNull(),
-    /**
-     * Når medlemmet sist svarte på allergispørsmålet — også når svaret var
-     * «ingen». NULL betyr «har aldri svart», og det er hele poenget: uten
-     * dette kan ikke en arrangør skille de allergifrie fra de som bare ikke
-     * har sett spørsmålet, og kjøkkenet ender med å gjette.
-     *
-     * Settes kun når medlemmet lagrer selv. En admin som fyller inn på vegne
-     * av noen er ikke en bekreftelse fra medlemmet.
-     */
     allergiesConfirmedAt: timestamp("allergies_confirmed_at"),
 });
-/**
- * Hemmelig nøkkel som gir tilgang til brukerens egen kalenderstrøm
- * (`/api/event/calendar/:token/events.ics`). Kalenderklienter kan ikke logge
- * inn, så URL-en må bære autentiseringen selv. Nøkkelen ligger i sin egen
- * tabell — ikke på `user_settings` — fordi den skal kunne rulleres uten å
- * røre innstillingene, og fordi brukere uten fullført onboarding ikke har
- * en settings-rad.
- */
 export const userCalendarToken = pgTable("calendar_token", {
     userId: text("user_id")
         .primaryKey()
@@ -82,12 +54,6 @@ export const allergy = pgTable("allergy", {
     slug: varchar("slug", { length: 64 }).primaryKey(),
     label: varchar("label", { length: 128 }).notNull(),
     description: text("description"),
-    /**
-     * Om raden er en av de kuraterte vi selv har seedet, og dermed noe vi vil
-     * tilby i nedtrekkslista. Radene Lepton-importen laget står som `false`:
-     * de vises fortsatt der de allerede er koblet til et medlem, men de skal
-     * ikke fylle opp lista for alle andre.
-     */
     curated: boolean("curated").default(false).notNull(),
 });
 export const userAllergy = pgTable(

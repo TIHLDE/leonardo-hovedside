@@ -10,9 +10,6 @@
 
 :root {
     color-scheme: light;
-    /* TIHLDE brand blue — the logo colour in light mode, and the CTA colour it
-       drives via --primary / --sidebar-primary / --ring. Dark mode overrides
-       all of these with lighter steps of the same hue. */
     --logo: #1c458a;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
@@ -22,14 +19,10 @@
     --popover-foreground: oklch(0.145 0 0);
     --primary: var(--logo);
     --primary-foreground: oklch(0.985 0 0);
-    /* Tekstlenker følger --primary i lys modus — den mørke logoblåen har rikelig
-       kontrast mot hvitt (9.27:1) og leses fint som tynn tekst. Egen token
-       likevel, fordi mørk modus må avvike; se overstyringen i `.dark`. */
     --link: var(--primary);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    /* 5.04:1 mot --muted og 5.49:1 mot --background. */
     --muted-foreground: oklch(0.52 0 0);
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
@@ -38,9 +31,7 @@
     --warning: oklch(0.63 0.14 78);
     --info: oklch(0.55 0.13 245);
     --border: oklch(0.922 0 0);
-    /* Dempet skillelinje for seksjoner som ikke skal trekke blikket (footer o.l.) */
     --border-subtle: oklch(0.97 0 0);
-    /* Omrisset rundt card-flater */
     --card-border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: var(--logo);
@@ -58,43 +49,23 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: var(--logo);
-    /* Flaten et autofylt felt males med; se autofyll-regelen nederst i fila. */
     --input-autofill: var(--card);
 }
 
 .dark {
     color-scheme: dark;
-    /* Mørk palett bygget fra logoblåen #1c458a (OKLCH-hue 260). Alle trinn holder
-       samme hue, så flater, tekst og knapper hører til samme familie.
-
-       Flatene er nesten nøytrale (chroma 0.03-0.05): fargen ligger i fyllene og
-       lenkene, ikke i hele grensesnittet. Lysheten øker jevnt oppover i høyde:
-       --background 0.175, --sidebar 0.20, --card 0.225, --popover 0.26,
-       --muted 0.285, --accent 0.32, --border 0.33, --input 0.365.
-
-       Kontrast under er målt (WCAG 2) for de faktiske parene. Mål på nytt ved
-       endringer. */
     --background: #09101e;
     --foreground: #f1f4f8;
     --card: #111c2d;
     --card-foreground: #f1f4f8;
     --popover: #182437;
     --popover-foreground: #f1f4f8;
-    /* Logoblåen selv blir for mørk som fyll her (2.05:1 mot --background), så
-       fyllet er samme hue med høyere lyshet og lavere chroma enn gamle #1b61e4,
-       som virket neon mot mørk bakgrunn. Hvit tekst 5.57:1, fyllkant 3.41:1
-       mot --background og 3.07:1 mot --card. */
     --primary: #3767b5;
     --primary-foreground: #ffffff;
-    /* Egen token fordi --primary er for mørk som tynn tekst. 10.16:1 mot
-       --background, 9.14:1 mot --card og 8.33:1 mot --popover. */
     --link: #9abffb;
     --secondary: #1e2a3f;
     --secondary-foreground: #f1f4f8;
     --muted: #1e2a3f;
-    /* Nesten nøytral: blå brødtekst på blå flate er det som gjorde mørk modus
-       slitsom å lese. 9.81:1 mot --background, 8.83:1 mot --card
-       og 7.43:1 mot --muted. */
     --muted-foreground: #b0bbcd;
     --accent: #25334a;
     --accent-foreground: #f1f4f8;
@@ -103,9 +74,7 @@
     --warning: oklch(0.83 0.15 85);
     --info: oklch(0.75 0.13 245);
     --border: #28364c;
-    /* Så vidt synlig mot både --background og --card. */
     --border-subtle: #172234;
-    /* Omrisset rundt card-flater, ett trinn over --muted. */
     --card-border: #202d42;
     --input: #2f3f58;
     --ring: #7099dc;
@@ -122,9 +91,7 @@
     --sidebar-accent-foreground: #f1f4f8;
     --sidebar-border: #202d42;
     --sidebar-ring: #7099dc;
-    /* On the dark navy background the logo stays light for contrast */
     --logo: var(--foreground);
-    /* Speiler `dark:bg-input/30` lagt over --card. */
     --input-autofill: color-mix(in oklab, var(--input) 30%, var(--card));
 }
 
@@ -178,20 +145,6 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ── Motion system ────────────────────────────────────────────────────────
-   One set of easing + timing tokens so every transition and enter/exit
-   animation across @leonardo/ui reads as a single intentional system rather
-   than a grab-bag of per-component curves. Standardised on the expo-out
-   `cubic-bezier(0.22, 1, 0.36, 1)` that a few components (navigation-menu,
-   tabs) already used — it starts fast for instant feedback and decelerates
-   into a long, calm tail (essentially Emil Kowalski's strong ease-out). */
-/* Easing tokens are the published contract of the motion system, so emit them
-   with `static` — always present in `:root` even when no component currently
-   references a given curve. Without `static`, Tailwind tree-shakes unused theme
-   tokens: `--ease-in-out` had no live consumer (sheet moved to `--ease-drawer`)
-   and silently resolved to an empty string, so a future `ease-in-out` utility
-   would have gotten no curve. Tailwind's built-in easings are intentionally
-   weak; these strengthen them. `--ease-drawer` is the Ionic drawer curve. */
 @theme static {
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -199,17 +152,8 @@
 }
 
 @theme {
-    /* Every bare `transition-*` utility (button, select trigger, table row,
-       switch, badge, …) now decelerates with the same curve instead of the
-       flat default. Components that pin an explicit `ease-*` still win. */
     --default-transition-timing-function: var(--ease-out);
 
-    /* tw-animate-css resolves enter/exit easing via `var(--tw-ease, …)`.
-       Redefine its shorthands so dialogs, popovers, dropdowns, selects,
-       tooltips and menus that don't set an explicit `ease-*` class default to
-       our ease-out (was the flat browser `ease`). Duration fallback unchanged
-       (150ms — snappy, well under the 300ms UI ceiling); components that set
-       their own `duration-*` still win. */
     --animate-in: enter var(--tw-animation-duration, var(--tw-duration, 0.15s))
         var(--tw-ease, var(--ease-out)) var(--tw-animation-delay, 0s)
         var(--tw-animation-iteration-count, 1)
@@ -222,24 +166,6 @@
         var(--tw-animation-fill-mode, none);
 }
 
-/* ── Entrance motion ──────────────────────────────────────────────────────
-   Content that mounts — a page section, a grid of cards — fades up instead of
-   snapping in. `<Reveal>` and `<Stagger>` (components/ui/motion.tsx) are the
-   only entry points; the timing lives here so it sits next to the easing
-   tokens above rather than drifting per component.
-
-   Three deliberate choices:
-
-   1. The keyframe declares only `from`. The implicit `to` is the element's own
-      computed style, so this composes with any layout without restating it —
-      the same trick tw-animate-css uses for its `enter` keyframe.
-   2. `backwards`, not `both`. A `both` animation keeps filling after it
-      finishes, which leaves `transform` permanently applied — and a
-      transformed element is a containing block for `position: fixed`
-      descendants forever. `backwards` covers the stagger delay and then
-      releases the element completely.
-   3. Movement is 0.5rem. Entrances are seen on every navigation, so this is
-      deliberately small: enough to read as motion, not enough to feel slow. */
 @keyframes reveal-in {
     from {
         opacity: 0;
@@ -251,16 +177,6 @@
     animation: reveal-in var(--reveal-duration, 0.26s) var(--ease-out) backwards;
 }
 
-/* Stagger: children enter 40ms apart, capped at 5 steps (200ms). The cap does
-   double duty. Without it a 24-card grid would still be animating a second
-   after it rendered; and because the rule also covers children appended
-   later, the cap is exactly how long a "last inn mer" batch stays invisible
-   before it fades in — 200ms after a network round-trip is unnoticeable,
-   500ms would read as the button not working.
-
-   Every direct child gets an explicit index, including the first, because
-   `--reveal-index` inherits: leaving `:nth-child(1)` to the default would let
-   a nested <Stagger> pick up its parent's offset. */
 [data-slot="stagger"] > * {
     animation: reveal-in var(--reveal-duration, 0.26s) var(--ease-out)
         calc(var(--reveal-step, 0.04s) * var(--reveal-index, 0)) backwards;
@@ -284,21 +200,6 @@
     --reveal-index: 5;
 }
 
-/* ── Interactive surfaces ─────────────────────────────────────────────────
-   A card that navigates should answer the pointer. Keyed off `data-slot`
-   rather than a class so every current and future link-card (news, gallery,
-   …) gets the same treatment without opting in — apps/kvark is not allowed to
-   add visual classes of its own, so the default has to be right here.
-
-   The lift and the shadow carry this on their own — the cover image is
-   deliberately left alone. Zooming artwork on hover fights the content: it
-   crops the poster the designer framed, and on a wall of cards the movement
-   competes with the card that is actually being pointed at.
-
-   `@media (hover: hover)` is mandatory on hand-written rules. Tailwind wraps
-   its own `hover:` utilities in this guard, but plain CSS gets no such help,
-   and on a touch device an unguarded `:hover` sticks after a tap until the
-   user taps somewhere else. */
 :is(a, button)[data-slot="card"] {
     transition:
         translate 0.2s var(--ease-out),
@@ -306,18 +207,12 @@
 }
 
 @media (hover: hover) {
-    /* Both surfaces carry `ring-1`, so their `box-shadow` is already Tailwind's
-       stack of `var(--tw-*)` slots. Feeding the elevation through `--tw-shadow`
-       layers it *under* that ring; setting `box-shadow` here would drop the
-       ring instead. */
     :is(a, button)[data-slot="card"]:hover {
         translate: 0 -2px;
         --tw-shadow: 0 10px 24px -14px oklch(0 0 0 / 0.45);
     }
 }
 
-/* Press settles the card back down, faster than it rose — the system
-   responding should always outpace the user deciding. */
 :is(a, button)[data-slot="card"]:active {
     translate: 0 0;
     transition-duration: 0.1s;
@@ -327,14 +222,6 @@
     * {
         @apply border-border outline-ring/50;
     }
-    /* Musepekeren skal si at noe er klikkbart. Tailwind v4 fjernet nettleserens
-     * gamle `cursor: pointer` på knapper, så uten denne står markøren som en
-     * pil over knapper, brytere, avkryssingsbokser, menyvalg og faner — og
-     * hvert komponent måtte hatt sin egen `cursor-pointer`-klasse.
-     *
-     * Ligger i base-laget, så en `cursor-*`-verktøyklasse i en komponent
-     * (`cursor-text` i input-group, `cursor-w-resize` i sidebar) overstyrer den
-     * som før. Avslått tilstand kommer sist og vinner over resten. */
     button,
     summary,
     label[for],
@@ -358,35 +245,16 @@
         background-color: var(--background);
         color: var(--foreground);
         @apply bg-background text-foreground;
-        /* Brukerskrevet innhold inneholder ubrytelige ord: e-postadresser,
-         * URL-er, lange norske sammensetninger. Uten dette setter ett slikt
-         * ord min-content-bredden til en flex-boks, og hele sida blir
-         * bredere enn skjermen på mobil. `anywhere` (ikke `break-word`)
-         * fordi bare den påvirker intrinsic sizing — som er akkurat det
-         * flex- og grid-barn måles etter. Den slår først inn når ordet
-         * ellers ville flytt utenfor, så vanlig tekst er upåvirket. */
         overflow-wrap: anywhere;
     }
     html {
         @apply font-sans antialiased;
-        /* Reserve space for the vertical scrollbar so centered layouts
-         * don't shift horizontally when content height changes (e.g.
-         * switching between short and tall tabs). */
         scrollbar-gutter: stable;
-        /* Siste skanse mot sidescroll på mobil. `clip`, ikke `hidden`:
-         * `hidden` gjør elementet til en scroll-container, og da bytter
-         * `position: sticky` scrollport — det ville brutt den klebrige
-         * headeren og sidebaren på detaljsidene. Dette skjuler ikke reelle
-         * feil for oss; overflow-sveipen måler geometrien direkte. */
         overflow-x: clip;
         overflow-y: visible;
     }
 }
 
-/* Map @tailwindcss/typography to the project's theme tokens so prose
- * follows light/dark via the same `--foreground` etc. variables that
- * everything else uses. Kept unlayered so it overrides the plugin's
- * own `.prose` defaults (which live in Tailwind's components layer). */
 .prose {
     --tw-prose-body: var(--foreground);
     --tw-prose-headings: var(--foreground);
@@ -407,35 +275,11 @@
     --tw-prose-kbd: var(--foreground);
 }
 
-/* ── Hero waves ───────────────────────────────────────────────────────────
-   Backing animation for <HeroSectionBackground>. Every moving part here is a
-   `transform` on its own layer, and nothing that moves is ever re-painted:
-   the whole thing is handed to the compositor once and then only translated.
-
-   That constraint is the entire point. The first version drove this with SMIL
-   inside the SVG — an `animateTransform` on the line groups plus one on a
-   gradient that fed a `<mask>`, with an `feGaussianBlur` on top. None of those
-   can be composited: an animated mask has to be regenerated and re-applied
-   every frame, over a full-viewport element, on the main thread. On a phone
-   that is a continuous full-screen repaint behind a `backdrop-blur` header,
-   which is why the sweep stuttered and why opening the menu on the front page
-   felt stuck — the animation was starving everything else.
-
-   The sweep is the interesting bit. A highlight window has to travel while the
-   lines it lights up stay put, so the band carries a *static* mask and moves,
-   and its child moves back by exactly the same amount. Net motion of the lines
-   is zero, both transforms are compositor-only, and the mask never changes.
-   The two keyframes below are inverses of each other and share a duration —
-   they must be edited as a pair or the highlighted lines will drift out of
-   register with the ones underneath. */
 @keyframes hero-waves-drift {
     from {
         transform: translate3d(0, 0, 0);
     }
     to {
-        /* One full wavelength of the pattern, so the loop is seamless. The
-           distance is geometry, so it comes from the component that draws the
-           waves rather than being restated here. */
         transform: translate3d(calc(-1 * var(--hero-waves-loop, 40%)), 0, 0);
     }
 }
@@ -445,8 +289,6 @@
         transform: translate3d(160%, 0, 0);
         animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
     }
-    /* Crosses in the first 57% of the cycle, then waits off-screen — the rest
-       is what makes it read as an occasional pass rather than a conveyor. */
     57%,
     100% {
         transform: translate3d(-100%, 0, 0);
@@ -481,26 +323,11 @@
     will-change: transform;
 }
 
-/* Freeze the whole thing while the mobile menu is open. That drawer lays a
-   full-viewport `backdrop-filter` scrim over the page, and a backdrop filter
-   has to be re-sampled on every frame its backdrop moves — so the waves were
-   buying a full-screen blur recomputation per frame to animate something the
-   user cannot see through the blur anyway.
-
-   Keyed off the drawer's own `data-state` rather than <body>'s
-   `data-scroll-locked`: closing the menu by tapping a link navigates away
-   mid-close and vaul never removes that attribute, which would leave the hero
-   frozen for the rest of the session. This selector is correct on both close
-   paths, and if it ever stops matching the animation simply keeps running. */
 body:has([data-slot="drawer-content"][data-state="open"])
     [data-slot^="hero-waves"] {
     animation-play-state: paused;
 }
 
-/* Fades the lines out towards the edges and holds them well back behind the
-   hero copy. Painted once as a static mask; the layers underneath animate
-   inside it. `intersect` multiplies the two, so the centre keeps the 8% the
-   second gradient leaves and the outer falloff still applies on top. */
 [data-slot="hero-waves"] {
     mask-image:
         radial-gradient(
@@ -518,11 +345,6 @@ body:has([data-slot="drawer-content"][data-state="open"])
     mask-composite: intersect;
 }
 
-/* Honour a user's reduced-motion preference globally: collapse movement-based
-   transitions and animations (slides, zooms, the spinner, the caret blink) to
-   effectively instant, while leaving final visual state intact — opacity and
-   colour still settle, just without travel. tw-animate-css ships no such guard,
-   so without this every overlay slide/zoom and infinite loop plays regardless. */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -531,34 +353,11 @@ body:has([data-slot="drawer-content"][data-state="open"])
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
-        /* Delays must go too, not just durations. A staggered entrance fills
-           `backwards` — opacity 0 — for the whole delay, so an untouched
-           320ms delay would leave the last cards in a grid blank for a third
-           of a second before snapping in. That reads as a loading bug, which
-           is the opposite of what reduced motion is asking for. */
         animation-delay: 0ms !important;
         transition-delay: 0ms !important;
     }
 }
 
-/* Autofyll: Chrome maler sin egen bakgrunn på utfylte felt, og i mørk modus er
-   den en lys blåtone som ikke ligner noe annet i grensesnittet. Den eneste
-   måten å overstyre den på er en `inset box-shadow` som dekker hele feltet.
-
-   Regelen må ligge her, utenfor `@layer`, og ikke som en `autofill:`-utility på
-   selve inputen: fokusringen er også en box-shadow, og med lik spesifisitet
-   vant `focus-visible:ring-3` over autofyll-skyggen — så feltet ble blått i det
-   øyeblikket det fikk fokus (issue #669). Ulagd CSS slår alle lag, og vi tar
-   med ring-variablene selv så ringen fortsatt tegnes.
-
-   Fargen etterligner et vanlig felt: gjennomsiktig over --card i lys modus,
-   `bg-input/30` over --card i mørk.
-
-   De to blokkene under er med vilje like. `:autofill` er den standardiserte
-   formen og `:-webkit-autofill` den gamle, og en nettleser som ikke kjenner
-   selektoren forkaster HELE regelen den står i — ikke bare den ene
-   selektoren. Slår vi dem sammen til én liste, mister vi altså regelen i den
-   nettleseren som bare kjenner den andre. */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -571,8 +370,6 @@ select:-webkit-autofill {
         0 0 0 1000px var(--input-autofill) inset;
     -webkit-text-fill-color: var(--foreground);
     caret-color: var(--foreground);
-    /* Chrome animerer bakgrunnen tilbake til sin egen etter autofyll; en
-       absurd lang transition parkerer den på vår. */
     transition: background-color 99999s ease-in-out 0s;
 }
 

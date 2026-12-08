@@ -51,8 +51,6 @@ export const listRoute = route().get(
             }
         }
 
-        // `include` is the only case with no filter at all; the other two each
-        // pick one side of `archived_at`.
         const filter = (news: typeof schema.news) =>
             archived === "exclude"
                 ? isNull(news.archivedAt)

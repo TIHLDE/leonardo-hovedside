@@ -1,45 +1,3 @@
-/**
- * One-shot backfill: give every study-programme row that has no start year one.
- *
- * Around 150 rows in production sit with `start_year = NULL` and a NULL source
- * — 154 when this was written, and the number grows with every login that
- * creates a row the old guard could not fill. They
- * could never be filled: the old conflict guard on the Feide sync only ever let
- * `feide` replace `assumed`, so a row that already existed without a year was
- * stuck there for good. Two programmes are affected above all — NTNU issues no
- * `fc:fs:kull` for ITBAITBEDR or for the master, 0 of 217 rows between them — so
- * for those a year we work out ourselves is the only one there will ever be.
- *
- * Every affected member already has a cohort *group*, so nobody's class year is
- * wrong today. What the backfill buys is that a bachelor's intake and a
- * master's stop being the same number: the group carries the year someone
- * started their bachelor, and reading it for a master is what made a first-year
- * master indistinguishable from a third-year bachelor.
- *
- * Two rules, deliberately different in how much they trust themselves:
- *
- * - **Bachelor rows** take the year straight from the member's own cohort
- *   group. Exact, no inference. Only when there is exactly one: a member who
- *   transferred carries a group per intake, and choosing between them is a
- *   judgement call for a human, not a script. Those rows are left alone.
- * - **Master rows** take it from when we first saw the member on the programme,
- *   via `created_at` on the study-group membership. The cohort group cannot
- *   help here — it belongs to their bachelor. Checked against the 314 rows
- *   where Feide did supply a year: 282 exact, 21 out by one, 7 by more.
- *
- * Both are written as `derived`, the lowest rank, so a real year from Feide or a
- * correction by hand still overrides them.
- *
- * This is stricter than the same derivation at login time, which must produce
- * *something* for a student who has just arrived. A backfill has no such
- * pressure: leaving a row for a human to decide is a valid outcome.
- *
- * Idempotent — only rows with a NULL start year are touched.
- *
- * Run with:
- *   cd apps/api && bun run src/db/backfill-study-start-year.ts          # dry run
- *   cd apps/api && bun run src/db/backfill-study-start-year.ts --apply  # writes
- */
 import {
     currentAcademicYear,
     isMasterStudySlug,
@@ -235,8 +193,6 @@ async function main() {
                         schema.studyProgramMembership.studyProgramId,
                         r.candidate.studyProgramId,
                     ),
-                    // Idempotent, and safe against a row someone filled while
-                    // this was running: only ever a NULL is replaced.
                     isNull(schema.studyProgramMembership.startYear),
                 ),
             )

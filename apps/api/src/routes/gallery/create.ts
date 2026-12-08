@@ -39,8 +39,6 @@ export const createRoute = route().post(
 
         const slug = await generateUniqueAlbumSlug(ctx, body.title);
 
-        // The cover is staged until a row claims it; without this the cleanup
-        // cron deletes the file after two days.
         await claimPrivateAssetUrls(ctx.bucket, [body.imageUrl]);
 
         const [album] = await ctx.db

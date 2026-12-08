@@ -14,10 +14,6 @@ import {
 
 type FineStatus = "pending" | "approved" | "paid" | "rejected";
 
-/**
- * The same timestamp bookkeeping the single-fine PATCH does, so a fine settled
- * in bulk is indistinguishable from one settled by hand.
- */
 function statusUpdate(status: FineStatus, actingUserId: string) {
     return {
         status,
@@ -69,8 +65,6 @@ export const batchUpdateFinesRoute = route().patch(
             });
         }
 
-        // Update by (id, groupSlug) and compare the row count, so a stray ID
-        // from another group is rejected rather than silently skipped.
         const updated = await db
             .update(schema.fine)
             .set(statusUpdate(status, user.id))
@@ -135,8 +129,6 @@ export const batchUpdateUserFinesRoute = route().patch(
             });
         }
 
-        // Skipping rows that already hold the target status keeps `approvedAt`
-        // and `paidAt` pointing at when the fine was actually settled.
         const updated = await db
             .update(schema.fine)
             .set(statusUpdate(status, user.id))

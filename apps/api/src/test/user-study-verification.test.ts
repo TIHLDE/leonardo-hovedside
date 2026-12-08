@@ -5,7 +5,6 @@ import {
 import { describe, expect, it } from "vitest";
 import { deriveStudyFromGroups } from "~/lib/user/study";
 
-/** Pinned so the tests do not change meaning as the semesters roll past. */
 const NOW = new Date("2026-09-03T12:00:00Z");
 
 const daysBefore = (days: number) =>
@@ -37,16 +36,11 @@ describe("isFeideCheckCurrent", () => {
     });
 
     it("treats a missing answer as not current", () => {
-        // Not the same as an old one, but it needs the same nudge: the only
-        // way to get an answer at all is a Feide login.
         expect(isFeideCheckCurrent(null, NOW)).toBe(false);
         expect(isFeideCheckCurrent(undefined, NOW)).toBe(false);
     });
 
     it("survives a semester without expiring", () => {
-        // The whole point of 120 over 90: a check from the start of the autumn
-        // term must still count in December, because nothing about enrolment
-        // can have changed since.
         const startOfTerm = new Date("2026-09-01T10:00:00Z");
         const december = new Date("2026-12-20T10:00:00Z");
         expect(isFeideCheckCurrent(startOfTerm, december)).toBe(true);
@@ -85,7 +79,6 @@ describe("deriveStudyFromGroups — verification", () => {
     });
 
     it("calls a study Feide never spoke for unverified", () => {
-        // 1346 study-group memberships in production look exactly like this.
         expect(
             deriveStudyFromGroups([study("dataingenir")], NOW).verification,
         ).toBe("unverified");
@@ -93,8 +86,6 @@ describe("deriveStudyFromGroups — verification", () => {
     });
 
     it("reads the verification off the programme it actually shows", () => {
-        // The master wins the ranking, so its fresh answer is the one that
-        // counts — not the stale one on the bachelor left behind.
         const result = deriveStudyFromGroups(
             [
                 study("dataingenir", {
@@ -116,9 +107,6 @@ describe("deriveStudyFromGroups — verification", () => {
     });
 
     it("has nothing to say about a member with no programme at all", () => {
-        // Only a cohort group. The answer is vacuously "unverified" — there is
-        // no programme to have a Feide answer about — so the participant list
-        // must not put a warning next to a study it is not showing.
         const onlyCohort = deriveStudyFromGroups(
             [{ slug: "2025", name: "2025", type: "STUDYYEAR" }],
             NOW,

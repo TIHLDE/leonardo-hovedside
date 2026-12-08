@@ -7,15 +7,10 @@ import { Button } from "#/components/ui/button";
 import { cn } from "#/lib/utils";
 
 type SignaturePadProps = {
-    /** Emits a PNG data URL on each stroke end, or null when cleared. */
     onChange: (dataUrl: string | null) => void;
     className?: string;
 };
 
-/**
- * Free-draw signature canvas. The browser produces the PNG; the server only
- * embeds it, so no DOM is needed server-side.
- */
 export function SignaturePad({ onChange, className }: SignaturePadProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const drawing = useRef(false);
@@ -35,8 +30,6 @@ export function SignaturePad({ onChange, className }: SignaturePadProps) {
         ctx.lineWidth = 2;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        // Ink stays near-black in both themes: the PNG is stamped onto a white
-        // PDF page, so it must not follow the app's foreground colour.
         ctx.strokeStyle = "#111111";
     }, []);
 
@@ -88,8 +81,6 @@ export function SignaturePad({ onChange, className }: SignaturePadProps) {
 
     return (
         <div className={className}>
-            {/* Paper-white in both themes: the ink is near-black because it gets
-                stamped onto a white PDF page, so a themed surface would hide it. */}
             <div className="relative rounded-md border bg-white">
                 <canvas
                     ref={canvasRef}

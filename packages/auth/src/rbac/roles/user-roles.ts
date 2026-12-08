@@ -1,9 +1,3 @@
-/**
- * User-role assignment functions.
- *
- * This module provides functions to manage the relationship between users and roles.
- */
-
 import { and, eq, inArray } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { role, userRole } from "@leonardo/db/schema";
@@ -12,9 +6,6 @@ import type { DbRelations } from "@leonardo/db";
 type DbCtx = { db: NodePgDatabase<DbRelations> };
 import { getRoleByName } from "./queries";
 
-/**
- * Get all role names assigned to a user.
- */
 export async function getUserRoles(
     ctx: DbCtx,
     userId: string,
@@ -29,9 +20,6 @@ export async function getUserRoles(
     return rows.map((r) => r.name);
 }
 
-/**
- * Check if a user has a specific role.
- */
 export async function userHasRole(
     ctx: DbCtx,
     userId: string,
@@ -47,9 +35,6 @@ export async function userHasRole(
     return rows.length > 0;
 }
 
-/**
- * Check if a user has any of the specified roles.
- */
 export async function userHasAnyRole(
     ctx: DbCtx,
     userId: string,
@@ -66,11 +51,6 @@ export async function userHasAnyRole(
     return rows.length > 0;
 }
 
-/**
- * Assign a role to a user.
- * Throws if role doesn't exist.
- * Does nothing if already assigned (upsert behavior).
- */
 export async function assignUserRole(
     ctx: DbCtx,
     userId: string,
@@ -86,10 +66,6 @@ export async function assignUserRole(
         .onConflictDoNothing();
 }
 
-/**
- * Remove a role from a user.
- * Does nothing if role doesn't exist or isn't assigned.
- */
 export async function removeUserRole(
     ctx: DbCtx,
     userId: string,
@@ -104,9 +80,6 @@ export async function removeUserRole(
         .where(and(eq(userRole.userId, userId), eq(userRole.roleId, r.id)));
 }
 
-/**
- * Get all user IDs that have a specific role.
- */
 export async function getRoleUserIds(
     ctx: DbCtx,
     roleName: string,

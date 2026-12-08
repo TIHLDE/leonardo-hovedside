@@ -6,25 +6,6 @@ import {
     integrationTest,
 } from "~/test/config/integration";
 
-/**
- * `offline_access` must survive the whole way from the discovery document to a
- * refresh token.
- *
- * #644: the document advertised the scope while `/oauth2/authorize` rejected
- * it, and the rejection took the entire login with it — `invalid_scope` is
- * returned before the user ever sees a consent screen, so a client that
- * believed the document could not log anyone in at all. What made them
- * disagree was the client row's own `scopes` column, which overrides the
- * provider list whenever it holds anything; the clients affected were created
- * before `offline_access` existed in that list and there is no UI to widen
- * them again.
- *
- * These tests pin both halves: that the advertised list is the list authorize
- * accepts, and that a client created the way the admin panel creates one — no
- * `scope` in the body, so nothing stored on the row — can actually obtain a
- * refresh token.
- */
-
 const redirectUri = "http://127.0.0.1:3000/oauth/callback";
 const authBaseUrl = `${env.ROOT_URL}/api/auth`;
 
@@ -52,11 +33,6 @@ async function signInAndGetCookie(
     return cookie;
 }
 
-/**
- * Deliberately sends no `scope`: this is what `/admin/oauth-clients` posts, and
- * the resulting row inherits the provider list rather than freezing a copy of
- * it.
- */
 async function createOAuthClient(ctx: IntegrationTestContext, cookie: string) {
     return (await ctx.auth.api.adminCreateOAuthClient({
         headers: new Headers({ Cookie: cookie }),
@@ -170,7 +146,6 @@ describe("OAuth offline_access", () => {
             expect(issued.token.scope.split(" ")).toContain("offline_access");
             expect(issued.token.refresh_token).toBeTruthy();
 
-            // The point of the scope: a token that outlives the first hour.
             const renewed = await exchange(ctx, {
                 grant_type: "refresh_token",
                 client_id: client.client_id,

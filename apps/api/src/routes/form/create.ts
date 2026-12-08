@@ -30,7 +30,6 @@ export const createRoute = route().post(
         const body = c.req.valid("json");
         const { db } = c.get("ctx");
 
-        // Create form
         const [form] = await db
             .insert(schema.form)
             .values({
@@ -46,12 +45,10 @@ export const createRoute = route().post(
             });
         }
 
-        // Create fields and options
         if (body.fields && body.fields.length > 0) {
             await createFieldsAndOptions(db, form.id, body.fields);
         }
 
-        // Fetch complete form with fields
         const createdForm = await db.query.form.findFirst({
             where: { id: form.id },
             with: {

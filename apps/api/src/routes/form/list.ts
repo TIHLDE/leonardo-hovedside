@@ -27,13 +27,11 @@ export const listRoute = route().get(
         const user = c.get("user");
         const showAll = c.req.query("all") === "true";
 
-        // Query forms
         const forms = await db.query.form.findMany({
             where: showAll ? EmptyFilter : { isTemplate: true },
             orderBy: { createdAt: "desc" },
         });
 
-        // Check if user has answered each form
         const formsWithAnswers = await Promise.all(
             forms.map(async (form) => {
                 const hasAnswered = user

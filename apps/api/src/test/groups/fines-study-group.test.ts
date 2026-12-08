@@ -10,20 +10,6 @@ import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-/**
- * Bøter in a study group are for the students actually enrolled.
- *
- * A study group's roster is a projection of Feide that only ever grows —
- * leaving a programme never removes the group — so `digital-samhandling` lists
- * everyone who ever took digtrans, alumni included. Membership alone therefore
- * cannot be the access rule there, and the cohort year cannot stand in for it
- * either: for most members the cohort group carries the year they started
- * their *bachelor*, not the master. `studyProgramMembership.feideActive`, set
- * from `membership.active` on every Feide login, is the only field that says
- * "enrolled now".
- */
-
-/** A study group plus the study programme it projects. They share a slug. */
 async function createStudyProgramGroup(
     ctx: IntegrationTestContext,
     slug: string,
@@ -51,11 +37,6 @@ async function createStudyProgramGroup(
     return { group, program };
 }
 
-/**
- * Put a user in the group the way a Feide login does, and record what Feide
- * last said about their enrolment. `feideActive: null` is the state every
- * member migrated from Lepton is in — we have never had an answer.
- */
 async function enrol(
     ctx: IntegrationTestContext,
     userId: string,
@@ -116,10 +97,6 @@ describe("fines in a study group", () => {
     integrationTest(
         "an alumnus in an ordinary group is a member like any other",
         async ({ ctx }) => {
-            // Poenget: Feide-sperren gjelder studiegruppene, ikke gruppene folk
-            // faktisk melder seg inn i. En ferdig utdannet som fortsatt sitter
-            // i en undergruppe eller interessegruppe er medlem der på ordinært
-            // vis, og botsystemet skal behandle hen som det.
             const { program } = await createStudyProgramGroup(
                 ctx,
                 "digtrans-ordinary",
@@ -132,7 +109,6 @@ describe("fines in a study group", () => {
 
             const alumnus = await ctx.utils.createTestUser();
             const member = await ctx.utils.createTestUser();
-            // Ferdig med studiet, men fortsatt med i komiteen.
             await enrol(
                 ctx,
                 alumnus.id,
@@ -158,7 +134,6 @@ describe("fines in a study group", () => {
             });
             expect(given.status).toBe(201);
 
-            // Og hele komiteens botliste, ikke bare sine egne.
             await ctx.db.insert(schema.fine).values({
                 userId: member.id,
                 groupSlug: committee.slug,
@@ -220,7 +195,6 @@ describe("fines in a study group", () => {
             await enrol(ctx, alumnus.id, group.slug, program.id, false);
             await enrol(ctx, student.id, group.slug, program.id, true);
 
-            // En bot fra studietiden, og en som gjelder dagens studenter.
             await ctx.db.insert(schema.fine).values([
                 {
                     userId: alumnus.id,
@@ -245,7 +219,6 @@ describe("fines in a study group", () => {
                 query: {},
             });
 
-            // Kullets botliste er ikke lenger deres, men egen bot består.
             expect(response.status).toBe(200);
             const json = await response.json();
             expect(json.fines).toHaveLength(1);
@@ -408,13 +381,6 @@ describe("fines in a study group", () => {
         500_000,
     );
 
-    /**
-     * Drives the real callback path — parse, campus, write — rather than
-     * hand-writing the row, because the flag is only worth anything if an
-     * actual login sets it. `showAll=true` means a finished programme still
-     * comes back from Dataporten, with `membership.active` false; that is the
-     * case being pinned here.
-     */
     integrationTest(
         "a Feide login records whether the programme is still active",
         async ({ ctx }) => {

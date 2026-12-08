@@ -41,7 +41,6 @@ export const updateRoute = route().patch(
         const { db, bucket } = ctx;
         const { id } = c.req.param();
 
-        // Fetch the job posting for validation
         const job = await db.query.jobPost.findFirst({
             where: { id },
         });
@@ -52,7 +51,6 @@ export const updateRoute = route().patch(
             });
         }
 
-        // If updating classStart, validate against existing classEnd
         if (body.classStart && !body.classEnd) {
             const classOrder = [
                 "first",
@@ -73,7 +71,6 @@ export const updateRoute = route().patch(
             }
         }
 
-        // If updating classEnd, validate against existing classStart
         if (body.classEnd && !body.classStart) {
             const classOrder = [
                 "first",
@@ -94,7 +91,6 @@ export const updateRoute = route().patch(
             }
         }
 
-        // Update the job posting
         const { deadline, jobType, classStart, classEnd, ...restBody } = body;
         const updateData: Partial<typeof schema.jobPost.$inferInsert> = {
             ...restBody,
@@ -118,7 +114,6 @@ export const updateRoute = route().patch(
             .where(eq(schema.jobPost.id, id))
             .returning();
 
-        // Etter lagringen: se promoteAssetUrls for hvorfor rekkefølgen teller.
         await promoteAssetUrls(bucket, [body.imageUrl]);
 
         await releaseReplacedAssetUrls(ctx, [[job.imageUrl, body.imageUrl]]);

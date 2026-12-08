@@ -16,13 +16,6 @@ vi.mock("~/lib/vipps", () => ({
     verifyVippsWebhookRequest: vi.fn(),
 }));
 
-/**
- * An event with one spot, prioritizing the bachelor's students by group.
- *
- * Group-only is the shape that carries the bug: 62 pools in production ask
- * about a study group and nothing else, and the group is the one thing a
- * change of programme never takes away.
- */
 async function seedBachelorPoolEvent(ctx: IntegrationTestContext) {
     await ctx.utils.setupEventCategories();
 
@@ -75,10 +68,6 @@ async function seedBachelorPoolEvent(ctx: IntegrationTestContext) {
     };
 }
 
-/**
- * A member who finished the bachelor and moved on to the master. Both group
- * memberships stand, because neither is ever removed.
- */
 async function createSwitcher(
     ctx: IntegrationTestContext,
     ids: { bachelorId: number; masterId: number },
@@ -117,8 +106,6 @@ describe("Priority pools and the study a member has left", () => {
             const { event, bachelorId, masterId } =
                 await seedBachelorPoolEvent(ctx);
 
-            // Signs up first, so FIFO gives them the only spot — and under the
-            // old rule the stale group membership kept them in it.
             const switcher = await createSwitcher(
                 ctx,
                 { bachelorId, masterId },
@@ -127,7 +114,6 @@ describe("Priority pools and the study a member has left", () => {
             await ctx.utils.createPendingRegistration(event.id, switcher.id);
             await resolveRegistrationsForEvent(event.id, ctx);
 
-            // Signs up second, and is actually on the programme the pool names.
             const student = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: student.id,
@@ -161,9 +147,6 @@ describe("Priority pools and the study a member has left", () => {
             const { event, bachelorId, masterId } =
                 await seedBachelorPoolEvent(ctx);
 
-            // Same member, same two groups — but the bachelor was never
-            // checked against Feide. Most of the organization looks like this,
-            // and a missing answer must not cost anyone their place.
             const unchecked = await createSwitcher(
                 ctx,
                 { bachelorId, masterId },
@@ -193,7 +176,6 @@ describe("Priority pools and the study a member has left", () => {
             const statusOf = (userId: string) =>
                 rows.find((r) => r.userId === userId)?.status;
 
-            // Both are prioritized, so the spot stays with whoever was first.
             expect(statusOf(unchecked.id)).toBe("registered");
             expect(statusOf(student.id)).toBe("waitlisted");
         },

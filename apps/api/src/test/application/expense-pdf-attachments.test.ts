@@ -4,12 +4,6 @@ import { renderApplicationPdf } from "~/lib/application/pdf";
 import type { ApplicationWithDetails } from "~/lib/application/types";
 import type { StorageService } from "~/lib/storage";
 
-/**
- * En kvittering kan komme som PDF, og @react-pdf tegner bare bilder. Uten at
- * sidene legges til bakerst ville bilaget vært usynlig i akkurat det
- * dokumentet økonomiansvarlig leser.
- */
-
 async function makePdf(pageCount: number): Promise<Buffer> {
     const doc = await PDFDocument.create();
     for (let i = 0; i < pageCount; i++) {

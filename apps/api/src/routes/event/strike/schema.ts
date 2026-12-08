@@ -1,8 +1,6 @@
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== INPUT SCHEMAS =====
-
 export const createStrikeSchema = Schema(
     "CreateStrike",
     z.object({
@@ -27,8 +25,6 @@ export const createStrikeSchema = Schema(
             .meta({ description: "Reason for the strike" }),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const strikeSchema = Schema(
     "Strike",
@@ -60,7 +56,6 @@ export const strikeSchema = Schema(
             .object({
                 id: z.string().meta({ description: "Event ID" }),
                 title: z.string().meta({ description: "Event title" }),
-                // Needed so a strike can link back to the event it came from.
                 slug: z.string().meta({ description: "Event slug" }),
             })
             .meta({ description: "Event the strike belongs to" }),

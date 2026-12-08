@@ -5,14 +5,8 @@ import { env } from "../env";
 import { sendNotification } from "../notification";
 import { formatOsloDate, formatOsloDateTime } from "../oslo-day";
 
-/** How long before registration opens the reminder is sent. */
 export const REGISTRATION_REMINDER_LEAD_MS = 60 * 60 * 1000;
 
-/**
- * Format an opening time the way it reads in a Norwegian sentence:
- * "12. august kl. 12:00". The stored instant is UTC, so it is rendered in the
- * timezone the events actually happen in.
- */
 export function formatRegistrationStart(date: Date): string {
     const day = formatOsloDate(date, { day: "numeric", month: "long" });
     const time = formatOsloDateTime(date, {
@@ -23,15 +17,6 @@ export function formatRegistrationStart(date: Date): string {
     return `${day} kl. ${time}`;
 }
 
-/**
- * Notify everyone who favourited `event` that its registration is about to
- * open. Favouriting is the opt-in: an event without favourites notifies nobody.
- *
- * The event is claimed first — `registration_reminder_sent_at` is stamped in a
- * conditional update — so an overlapping cron tick, or a second API instance,
- * cannot send the same reminder twice. Returns the number of users notified, or
- * null when another run had already claimed the event.
- */
 export async function sendRegistrationOpeningReminder(
     eventId: string,
     ctx: AppContext,
@@ -52,7 +37,6 @@ export async function sendRegistrationOpeningReminder(
             registrationStart: schema.event.registrationStart,
         });
 
-    // Already claimed by another run — nothing to do.
     if (!claimed?.registrationStart) return null;
 
     const favorites = await ctx.db.query.eventFavorite.findMany({
@@ -87,7 +71,6 @@ export async function sendRegistrationOpeningReminder(
             );
             notified += 1;
         } catch (error) {
-            // One unreachable user must not cost everyone else their reminder.
             console.error(
                 `Error sending registration reminder to user ${userId} for event ${eventId}:`,
                 error,
@@ -98,14 +81,6 @@ export async function sendRegistrationOpeningReminder(
     return notified;
 }
 
-/**
- * Scan for events whose registration opens within the lead time and send the
- * reminder to their favouriters.
- *
- * Events whose opening is already in the past are skipped: the reminder is only
- * useful ahead of time, and the guard also stops old events from being mailed
- * out when this feature (or a restarted instance) first sees them.
- */
 export async function sendUpcomingRegistrationReminders(
     ctx: AppContext,
 ): Promise<void> {

@@ -1,8 +1,6 @@
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== INPUT SCHEMAS =====
-
 export const createGroupSchema = Schema(
     "CreateGroup",
     z.object({
@@ -125,8 +123,6 @@ export const updateMemberRoleSchema = Schema(
     }),
 );
 
-// ===== RESPONSE SCHEMAS =====
-
 export const groupSchema = Schema(
     "Group",
     z.object({
@@ -168,16 +164,6 @@ export const groupSchema = Schema(
     }),
 );
 
-/**
- * A single group, plus what the caller may do with its bøter.
- *
- * `finesActivated` alone is not enough for the client to decide whether to
- * render the bot- and lovverk-tabs: in a study group membership no longer
- * implies access, since the roster keeps every alumnus the Feide projection
- * ever collected. Rather than teach the frontend that rule — and have the two
- * copies drift — the server answers for the caller it is already
- * authenticating.
- */
 export const groupDetailSchema = Schema(
     "GroupDetail",
     groupSchema.extend({
@@ -372,10 +358,6 @@ export const groupFormListSchema = Schema(
             group: z.string(),
             email_receiver_on_submit: z.string().nullable(),
             can_submit_multiple: z.boolean(),
-            // Bryteren slik den er lagret. Et skjema som er planlagt fram i
-            // tid står som åpent her, men tar ikke imot svar før `opens_at`
-            // har passert, og et skjema med en svarfrist slutter å ta imot
-            // svar når `closes_at` har passert — se `is_open_now`.
             is_open_for_submissions: z.boolean(),
             opens_at: z.iso.datetime().nullable(),
             closes_at: z.iso.datetime().nullable(),

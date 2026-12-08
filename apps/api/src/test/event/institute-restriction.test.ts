@@ -4,11 +4,6 @@ import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 import type { IntegrationTestContext } from "~/test/config/integration";
 
-/**
- * DigSec runs under IIK while the other programmes run under IDI. An event
- * tied to one institute must only admit that institute's students — this is
- * the split issue #65 asks for.
- */
 async function setupInstitutes(ctx: IntegrationTestContext) {
     const [idi, iik] = await ctx.db
         .insert(schema.institute)

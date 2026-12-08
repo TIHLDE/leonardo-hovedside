@@ -1,11 +1,3 @@
-/**
- * Group management utilities and resource scoping helpers.
- *
- * This module provides functions for:
- * - Checking group membership and leadership
- * - Managing group-scoped permissions
- */
-
 import { syncDeEldstesRaad } from "@leonardo/auth/de-eldstes-raad";
 import { hasPermission, hasScopedPermission } from "@leonardo/auth/rbac";
 import { type DbSchema, schema } from "@leonardo/db";
@@ -13,40 +5,14 @@ import { type InferSelectModel, and, eq, inArray, ne } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 import { HTTPAppException } from "~/lib/errors";
 
-/**
- * Group types whose membership is a projection of Feide, not an editable list.
- *
- * `syncDerivedStudyGroups` rebuilds these on every Feide login from the user's
- * study programme, so an edit made here would either be silently reinstated or
- * quietly contradict what NTNU reports. Refusing the write says so out loud
- * instead of letting the two drift apart.
- *
- * Compared case-insensitively: the column is a varchar rather than the
- * `groupType` enum, and the rows migrated from Lepton are upper case.
- */
 const DERIVED_GROUP_TYPES = new Set(["study", "studyyear"]);
 
-/** True when membership of this group is derived and must not be hand-edited. */
 export function isDerivedGroupType(type: string): boolean {
     return DERIVED_GROUP_TYPES.has(type.toLowerCase());
 }
 
-/**
- * Group types whose page is for members only.
- *
- * A `PRIVATE` group is not a group the organisation presents outwards — the
- * digital transformasjon-faddergruppa is the standing example. Its name still
- * shows up wherever memberships are listed (a profile says which groups the
- * person is in), but the page itself, the roster and the verv are the members'
- * own. Everything that reads them therefore goes through
- * {@link assertGroupVisible}.
- *
- * Compared case-insensitively: the column is a varchar rather than the
- * `groupType` enum, and the rows migrated from Lepton are upper case.
- */
 const PRIVATE_GROUP_TYPES = new Set(["private"]);
 
-/** True when only the group's own members may open it. */
 export function isPrivateGroupType(type: string): boolean {
     return PRIVATE_GROUP_TYPES.has(type.toLowerCase());
 }
@@ -56,16 +22,6 @@ type VisibilityGroup = {
     type: string;
 };
 
-/**
- * Whether `userId` may read a group's page, roster and verv.
- *
- * Every group is open except a private one. Archiving does not hide a group:
- * it stays readable as a record of who was in it, it just cannot be changed.
- *
- * Members always may. `groups:manage` — globally or scoped to this group — is
- * the only way in from the outside, and it exists so the admin panel keeps
- * working; no ordinary member, and nobody signed out, gets past this.
- */
 export async function canViewGroup(
     ctx: AppContext,
     group: VisibilityGroup,
@@ -83,7 +39,6 @@ export async function canViewGroup(
     );
 }
 
-/** {@link canViewGroup}, as a guard: throws 403 instead of returning false. */
 export async function assertGroupVisible(
     ctx: AppContext,
     group: VisibilityGroup,
@@ -96,10 +51,6 @@ export async function assertGroupVisible(
     );
 }
 
-/**
- * Get group membership for a user, including their role (member/leader).
- * Returns null if user is not a member.
- */
 export async function getGroupMembership(
     ctx: AppContext,
     userId: string,
@@ -120,9 +71,6 @@ export async function getGroupMembership(
     return membership ?? null;
 }
 
-/**
- * Check if a user is a member of a group (any role: member or leader).
- */
 export async function isGroupMember(
     ctx: AppContext,
     userId: string,
@@ -132,9 +80,6 @@ export async function isGroupMember(
     return membership !== null;
 }
 
-/**
- * Check if a user is a leader of a group.
- */
 export async function isGroupLeader(
     ctx: AppContext,
     userId: string,
@@ -144,9 +89,6 @@ export async function isGroupLeader(
     return membership?.role === "leader";
 }
 
-/**
- * Get a group by its slug.
- */
 export async function getGroup(ctx: AppContext, groupSlug: string) {
     const db = ctx.db;
     const [group] = await db
@@ -158,15 +100,6 @@ export async function getGroup(ctx: AppContext, groupSlug: string) {
     return group ?? null;
 }
 
-/**
- * Add a user to a group with the specified role.
- * If the group has an associated RBAC role, auto-assigns it to the user.
- *
- * @param userId - User to add to the group
- * @param groupSlug - Group slug
- * @param role - Group role (member or leader), defaults to "member"
- * @returns The membership, whether newly created or already present
- */
 export async function addUserToGroup(
     ctx: AppContext,
     userId: string,
@@ -175,13 +108,11 @@ export async function addUserToGroup(
 ): Promise<InferSelectModel<DbSchema["groupMembership"]>> {
     const db = ctx.db;
 
-    // Get the group to check if it has an associated role
     const group = await getGroup(ctx, groupSlug);
     if (!group) {
         throw new Error(`Group not found: ${groupSlug}`);
     }
 
-    // Add user to group
     const [inserted] = await db
         .insert(schema.groupMembership)
         .values({
@@ -192,8 +123,6 @@ export async function addUserToGroup(
         .onConflictDoNothing()
         .returning();
 
-    // onConflictDoNothing returns nothing when the membership already exists,
-    // so fall back to reading it — callers still need a membership back.
     const membership =
         inserted ??
         (await db.query.groupMembership.findFirst({
@@ -213,35 +142,15 @@ export async function addUserToGroup(
             ),
         );
 
-    // No role juggling here any more: what members of this group may do lives
-    // in group.memberPermissions / memberGlobalPermissions and is read live
-    // from the membership itself (getPermissionsFromMembership), so joining
-    // grants it and leaving revokes it with nothing to sync.
-
     if (membership.role === "leader" && !allowsMultipleLeaders(group.type)) {
         await demoteOtherLeaders(ctx, groupSlug, userId);
     }
 
-    /**
-     * A seat in HS — or the leadership of Forvaltningsgruppen — carries a seat
-     * in De Eldstes Raad, and «med en gang» means here rather than at the
-     * member's next sign-in. Called unconditionally instead of matching the
-     * slug first: the sync is a no-op for everyone it does not concern.
-     */
     await syncDeEldstesRaad(db, userId);
 
     return membership;
 }
 
-/**
- * En gruppe har én leder. Sett alle andre ledere ned til vanlig medlem når
- * `newLeaderId` tar over.
- *
- * Uten dette blir den forrige lederen liggende igjen med `role = "leader"`, og
- * gruppesiden viser bare den første av dem: den andre forsvinner fra både
- * medlemslista og «tidligere medlemmer», mens profilen hans fortsatt sier
- * «Leder». Da finnes det heller ingen knapp igjen for å fjerne ham.
- */
 export async function demoteOtherLeaders(
     ctx: AppContext,
     groupSlug: string,
@@ -259,13 +168,6 @@ export async function demoteOtherLeaders(
         );
 }
 
-/**
- * Remove a user from a group.
- * If the group has an associated RBAC role, auto-removes it from the user.
- *
- * @param userId - User to remove from the group
- * @param groupSlug - Group slug
- */
 export async function removeUserFromGroup(
     ctx: AppContext,
     userId: string,
@@ -273,13 +175,11 @@ export async function removeUserFromGroup(
 ): Promise<void> {
     const db = ctx.db;
 
-    // Get the group to check if it has an associated role
     const group = await getGroup(ctx, groupSlug);
     if (!group) {
         throw new Error(`Group not found: ${groupSlug}`);
     }
 
-    // Remove user from group
     const [removed] = await db
         .delete(schema.groupMembership)
         .where(
@@ -290,11 +190,6 @@ export async function removeUserFromGroup(
         )
         .returning();
 
-    // Keep the stint in the group's history ("tidligere medlemmer"). Nothing
-    // is written when there was no membership to delete, so calling this for
-    // a non-member stays a no-op. A repeated removal within the same
-    // millisecond would collide on the stint index — ignore it rather than
-    // fail the request, since the period is already recorded.
     if (removed) {
         await db
             .insert(schema.groupMembershipHistory)
@@ -303,21 +198,13 @@ export async function removeUserFromGroup(
                 groupSlug,
                 role: removed.role,
                 startedAt: removed.createdAt,
-                // endedAt is left to the database clock — see the column.
             })
             .onConflictDoNothing();
     }
 
-    // Leaving the group forfeits any positions held in it. The group's own
-    // permissions need no cleanup — they hang off the membership row that was
-    // just deleted.
     await removeUserPositionsInGroup(ctx, userId, groupSlug);
 }
 
-/**
- * Remove all positions (verv) a user holds in a group.
- * Called when a user leaves the group — positions require membership.
- */
 export async function removeUserPositionsInGroup(
     ctx: AppContext,
     userId: string,
@@ -340,13 +227,6 @@ export async function removeUserPositionsInGroup(
         );
 }
 
-/**
- * Update a user's role in a group (member <-> leader).
- *
- * @param userId - User whose role to update
- * @param groupSlug - Group slug
- * @param newRole - New role (member or leader)
- */
 export async function updateGroupMemberRole(
     ctx: AppContext,
     userId: string,
@@ -367,32 +247,15 @@ export async function updateGroupMemberRole(
 
     const group = await getGroup(ctx, groupSlug);
 
-    // Lederbyttet setter den forrige lederen ned — gruppa har én leder.
-    // Interessegrupper er unntaket og kan ha flere samtidig (#646).
     if (newRole === "leader" && !(group && allowsMultipleLeaders(group.type))) {
         await demoteOtherLeaders(ctx, groupSlug, userId);
     }
 
-    // Being handed the leadership of Forvaltningsgruppen is the fondsforvalter
-    // taking over, and that seat is granted here rather than on a later login.
-    // Losing it takes nothing back: De Eldstes Raad is for those who have held
-    // the position, not only those holding it now.
     await syncDeEldstesRaad(db, userId);
 }
 
-// =============================================================================
-// Group types and HS
-//
-// Hovedstyret = AU + the leaders of every subgroup, but the roster is kept by
-// hand: presidenten adds and removes the members and hands out the verv.
-// Nothing here moves anyone into or out of HS when a leadership changes —
-// that used to happen automatically, and it let anyone who could make a group
-// a subgroup and pick its leader seat people in HS.
-// =============================================================================
-
 export const HS_GROUP_SLUG = "hs";
 
-// Without these a new group's leader cannot arrange its events until someone ticks them off by hand.
 export const DEFAULT_LEADER_PERMISSIONS = [
     "events:create",
     "events:update",
@@ -403,26 +266,10 @@ export const DEFAULT_LEADER_PERMISSIONS = [
     "events:payments:view",
 ];
 
-/**
- * Om gruppa kan ha flere ledere samtidig.
- *
- * Interessegrupper startes gjerne av to eller tre sammen, og det finnes ingen
- * grunn til at den ene skal settes ned når den andre legges til (issue #646).
- * Alle andre grupper har fortsatt én leder: undergruppelederen er HS-plassen,
- * og komiteene har ett ledervervnavn hver.
- *
- * Merk at «idrettslag» finnes som to ting, og at bare den ene er dekket her:
- * idrettsgruppene (TIHLDE Basket, Ski, Klatring …) er INTERESTGROUP med
- * subtype IDRETTSGRUPPE og får altså flere ledere, mens Pythons-lagene har
- * SPORTSTEAM som egen type og beholder én. Det er et bevisst valg — issuet
- * gjelder interessegrupper — men det er ikke åpenbart fra grensesnittet, der
- * begge leses som idrett. Skal SPORTSTEAM med, er det denne linja.
- */
 export function allowsMultipleLeaders(type: string): boolean {
     return type.toLowerCase() === "interestgroup";
 }
 
-/** Interessegrupper er åpne for alle, så hvem som helst kan be om å bli med. */
 export function acceptsJoinRequests(group: {
     type: string;
     archivedAt: Date | null;
@@ -433,14 +280,6 @@ export function acceptsJoinRequests(group: {
     );
 }
 
-/**
- * Whether a group may be archived at all.
- *
- * Hovedstyret may not: its members run TIHLDE through what the group grants,
- * and an archived group grants nothing. Nor may a group whose roster Feide
- * maintains — the study and cohort groups, and a programme's own group — since
- * the sync would keep enrolling people into a group nobody is meant to see.
- */
 export function isArchivableGroup(group: {
     slug: string;
     type: string;
@@ -453,37 +292,19 @@ export function isArchivableGroup(group: {
     );
 }
 
-/**
- * True for groups whose next leader may be someone who is not a member yet.
- *
- * HS is the exception: presidenten velges på generalforsamlingen og sitter
- * ikke i Hovedstyret før hun tar over, så lederen kan ikke plukkes blant HS
- * sine egne medlemmer. Alle andre grupper velger lederen sin innenfra, og der
- * er «ikke medlem» en feil verdt å stoppe på.
- */
 export function allowsNonMemberLeader(group: { slug: string }): boolean {
     return group.slug === HS_GROUP_SLUG;
 }
 
-/**
- * Check if a user can manage a specific group (update settings, etc.).
- * This checks if the user is a leader or has groups:manage permission.
- *
- * @param userId - User to check
- * @param groupSlug - Group slug
- * @returns true if user can manage the group itself
- */
 export async function canManageGroup(
     ctx: AppContext,
     userId: string,
     groupSlug: string,
 ): Promise<boolean> {
-    // Root or groups:manage bypass
     if (await hasPermission(ctx, userId, ["root", "groups:manage"])) {
         return true;
     }
 
-    // Must be a leader and have groups:update permission
     const [isLeader, hasUpdatePerm] = await Promise.all([
         isGroupLeader(ctx, userId, groupSlug),
         hasPermission(ctx, userId, "groups:update"),
@@ -492,9 +313,6 @@ export async function canManageGroup(
     return isLeader && hasUpdatePerm;
 }
 
-/**
- * Get all groups a user is a member of.
- */
 export async function getUserGroups(
     ctx: AppContext,
     userId: string,
@@ -511,9 +329,6 @@ export async function getUserGroups(
     return memberships;
 }
 
-/**
- * Get all members of a group with their roles.
- */
 export async function getGroupMembers(
     ctx: AppContext,
     groupSlug: string,

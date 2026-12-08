@@ -14,30 +14,6 @@ import {
     approveUserResponseSchema,
 } from "./schema";
 
-/**
- * Approve an account someone made for themselves on the website.
- *
- * Self-registration hands out no membership: the person picks a private
- * address and a password, and until an admin says otherwise they see what any
- * visitor sees. Approving is what turns that into a member — it grants a
- * baseline role, the same pair Feide keeps in step, and with it the right to
- * read members-only pages.
- *
- * Which of the two is the admin's call, defaulting to `member`. It used to be
- * `member` flat, and that is wrong for the alumni who self-register precisely
- * because their NTNU account is gone: approving them handed out a påmeldings-
- * rett they should not have, and it had to be taken away again afterwards.
- * The role is granted inside the same transaction as the approval, so the two
- * can never disagree.
- *
- * The mail is sent last and its failure is swallowed: the approval is the
- * thing that matters, and a mail server having a bad afternoon must not roll
- * it back or make the admin think it did not take.
- *
- * There is no "unapprove". Taking membership away from someone is what
- * `PATCH /:id/status` (deactivate) and role management are for; putting an
- * account back in a queue it has already left would only be confusing.
- */
 export const approveUserRoute = route().post(
     "/:id/approve",
     describeRoute({
@@ -98,10 +74,6 @@ export const approveUserRoute = route().post(
         await db.transaction(async (tx) => {
             const txCtx = { ...ctx, db: tx };
             await assignUserRole(txCtx, userId, role);
-            // The other baseline role is cleared for the same reason
-            // `baseline-role` clears it: holding both would grant what the
-            // admin just chose not to. An account waiting for approval should
-            // hold neither, but a Feide login can have been through here first.
             for (const other of BASELINE_ROLES) {
                 if (other !== role) {
                     await removeUserRole(txCtx, userId, other);

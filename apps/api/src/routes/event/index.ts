@@ -34,58 +34,45 @@ import { listStrikesRoute } from "./strike/list";
 import { updateRoute } from "./update";
 
 export const eventRoutes = route()
-    // Strikes (registered before "/:eventId" so the static /strikes path wins)
     .route("/", listStrikesByUserRoute)
     .route("/", listStrikesRoute)
-    // Static path, so it has to beat "/:eventId" to the punch as well
     .route("/", getMyEventHistoryRoute)
     .route("/", getMyUpcomingEventsRoute)
     .route("/", createStrikeRoute)
     .route("/", deleteStrikeRoute)
 
-    // Kalender-abonnement (statisk /calendar-sti, må slå "/:eventId")
     .route("/", getCalendarFeedRoute)
 
-    // Favorites (registered before "/:eventId" so the static /favorite path wins)
     .route("/favorite", updateFavoriteEventsRoute)
     .route("/favorite", getFavoriteEventsRoute)
 
-    // Event routes
     .route("/", createRoute)
     .route("/", listRoute)
     .route("/", updateRoute)
     .route("/", deleteRoute)
     .route("/", getRoute)
 
-    // Registration
-    // url prefix is delegated because we capture the :eventId there
-    // i.e. /:eventId/registration
     .route("/", registerToEventRoute)
     .route("/", getAllRegistrationsForEventsRoute)
     .route("/", deleteEventRegistrationRoute)
     .route("/", adminCreateRegistrationRoute)
     .route("/", setAttendanceRoute)
 
-    // Allergier for arrangøren
     .route("/", getEventAllergiesRoute)
 
-    // Meldinger til deltakerne
     .route("/", listEventMessagesRoute)
     .route("/", testEventMessageRoute)
     .route("/", sendEventMessageRoute)
 
-    // Payment
     .route("/", createPaymentRoute)
     .route("/", confirmPaymentRoute)
     .route("/", listEventPaymentsRoute)
     .route("/", refundEventPaymentRoute)
     .route("/", paymentWebhookRoute)
 
-    // Forms
     .route("/", createEventFormRoute)
     .route("/", listEventFormsRoute)
     .route("/", getEventFormRoute)
 
-    // Reactions
     .route("/", createEventReactionRoute)
     .route("/", deleteEventReactionRoute);

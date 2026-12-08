@@ -59,10 +59,6 @@ export async function findRecipientIds(
     return rows.map((row) => row.userId);
 }
 
-/**
- * The notification every recipient gets. The event title goes first so a
- * push on a locked screen says which event it is about.
- */
 export function buildEventMessageNotification(
     event: MessageEvent,
     content: EventMessageContent,
@@ -78,8 +74,6 @@ export function buildEventMessageNotification(
         description: content.body,
         link,
         sendTo: { website: !test, email: true, push: true },
-        // The arranger's own address is not ours to hand out, so replies go
-        // to whoever the event names as its contact.
         replyTo:
             event.contactPerson?.email ??
             event.organizer?.contactEmail ??

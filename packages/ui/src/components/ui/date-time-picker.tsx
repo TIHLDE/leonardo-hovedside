@@ -49,7 +49,6 @@ export function DateTimePicker({
     formatLabel,
     "aria-invalid": ariaInvalid,
 }: DateTimePickerProps) {
-    // Lets the user pick a time before a date without losing the input.
     const [pendingTime, setPendingTime] = React.useState<TimeValue | null>(
         null,
     );
@@ -85,12 +84,8 @@ export function DateTimePicker({
                 placeholder={placeholder}
                 disabled={disabled}
                 locale={locale}
-                // Only the day matters here — the time part is picked
-                // separately, so widen the bounds to whole days.
                 minDate={minDate ? startOfDay(minDate) : undefined}
                 maxDate={maxDate ? endOfDay(maxDate) : undefined}
-                // Compact by default — the time field sits right next to it,
-                // so the pair has to survive half-width columns.
                 formatLabel={(date) =>
                     formatLabel
                         ? formatLabel(date)

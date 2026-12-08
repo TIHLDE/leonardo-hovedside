@@ -11,22 +11,6 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect, it } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * What happens to a member whose programme Feide gives no cohort for.
- *
- * NTNU issues no `fc:fs:kull` for ITBAITBEDR, and none for the master either —
- * 0 of 217 rows in production between them. Because the inherited priority
- * pools select on cohort groups and class level, a member without a year loses
- * priority on everything aimed at their own intake.
- *
- * So we work the year out ourselves and record it as `derived`, the lowest
- * rank, which anything better may overwrite. These tests pin down the rules
- * that make that safe: the member's own cohort group is preferred over any
- * inference, the current intake is a last resort reserved for active
- * memberships, and the result never depends on the order Feide listed the
- * programmes in.
- */
-
 const kull = (code: string, year: string) => ({
     id: `fc:fs:fs:kull:ntnu.no:${code}:${year}`,
     type: "fc:fs:kull",
@@ -48,18 +32,12 @@ const emne = (code: string) => ({
     membership: { active: true },
 });
 
-/** Trondheim course codes, so the campus gate lets the member through. */
 const trondheimCourses = ["INGT1002", "IMAT1002", "IDATT1003"];
 
-/** A login in the middle of the autumn admission. */
 const DURING_INTAKE = new Date("2026-08-15T12:00:00Z");
 
 type FeideGroups = Parameters<typeof parseValidStudyPrograms>[0];
 
-/**
- * Both programmes TIHLDE needs here: BIDATA, which Feide gives cohorts for,
- * and ITBAITBEDR, which it does not.
- */
 const seedProgrammes = async (db: NodePgDatabase<DbRelations>) => {
     await db
         .insert(schema.group)
@@ -146,7 +124,6 @@ const cohortGroupsOf = async (
         .sort();
 };
 
-/** The membership row for one specific programme, not just the first one. */
 const membershipFor = async (
     db: NodePgDatabase<DbRelations>,
     userId: string,
@@ -178,8 +155,6 @@ const membershipFor = async (
 
 describe("currentAcademicYear", () => {
     it("rolls over in August, not in January", () => {
-        // The academic year starts in August, so a member registering in
-        // spring belongs to the intake that started the previous autumn.
         expect(currentAcademicYear(new Date("2026-08-01T00:00:00Z"))).toBe(
             2026,
         );
@@ -202,19 +177,6 @@ describe("deriving a cohort", () => {
             await seedProgrammes(ctx.db);
             const user = await ctx.utils.createTestUser();
 
-            /**
-             * The production case that makes this rule non-negotiable: every
-             * ITBAITBEDR member carries a correct cohort from Lepton and gets
-             * none from Feide. Inventing this year's intake on top would add a
-             * second, higher year, and `Math.max()` in `deriveStudyFromGroups`
-             * would pick it — the whole cohort demoted to first-years on their
-             * next login.
-             *
-             * The cohort group is not merely a veto, it is the answer: it holds
-             * the member's real intake, so the programme row is filled from it
-             * rather than left empty. That is what the older `assumed` rule got
-             * wrong, and why 118 ITBAITBEDR rows sat permanently without a year.
-             */
             await ctx.db
                 .insert(schema.group)
                 .values({
@@ -234,7 +196,6 @@ describe("deriving a cohort", () => {
                 ...trondheimCourses.map(emne),
             ]);
 
-            // Still exactly one intake — no second cohort group invented.
             expect(await cohortGroupsOf(ctx.db, user.id)).toEqual(["2025"]);
 
             const membership = await membershipFor(
@@ -253,12 +214,6 @@ describe("deriving a cohort", () => {
             await seedProgrammes(ctx.db);
             const user = await ctx.utils.createTestUser();
 
-            /**
-             * A transfer from Dataingeniør into Digital forretningsutvikling:
-             * one programme carries a cohort, the other cannot. Checking "do we
-             * know a cohort" per programme instead of once up front would make
-             * the result depend on which order Feide happened to list them in.
-             */
             await signInWithFeide(ctx.db, user.id, [
                 prg("ITBAITBEDR"),
                 kull("BIDATA", "2023H"),
@@ -293,8 +248,6 @@ describe("deriving a cohort", () => {
 
             expect(await cohortGroupsOf(ctx.db, user.id)).toEqual(["2026"]);
 
-            // NTNU starts issuing the cohort. The guess is not history, it is a
-            // wrong answer, so the group it created has to go with it.
             await signInWithFeide(ctx.db, user.id, [
                 kull("BIDATA", "2024H"),
                 prg("BIDATA"),
@@ -320,18 +273,11 @@ describe("deriving a cohort", () => {
                 ...trondheimCourses.map(emne),
             ]);
 
-            // The board corrects a late-registering third-year.
             await ctx.db
                 .update(schema.studyProgramMembership)
                 .set({ startYear: 2024, startYearSource: "manual" })
                 .where(eq(schema.studyProgramMembership.userId, user.id));
 
-            /**
-             * Feide keeps reporting no cohort, and would keep guessing the
-             * current intake. A correction that gets silently reverted on the
-             * member's next login is worse than no correction at all — they
-             * would have to ask again every time they log in.
-             */
             await signInWithFeide(ctx.db, user.id, [
                 prg("BIDATA"),
                 ...trondheimCourses.map(emne),
@@ -359,8 +305,6 @@ describe("deriving a cohort", () => {
                 .set({ startYear: 2022, startYearSource: "migrated" })
                 .where(eq(schema.studyProgramMembership.userId, user.id));
 
-            // Real data we have no better source for; Feide's silence is not a
-            // reason to discard it.
             await signInWithFeide(ctx.db, user.id, [
                 prg("BIDATA"),
                 ...trondheimCourses.map(emne),
@@ -385,7 +329,6 @@ describe("deriving a cohort", () => {
                 new Date("2027-03-01T12:00:00Z"),
             );
 
-            // Still a first-year: they started the previous August.
             expect(await cohortGroupsOf(ctx.db, user.id)).toEqual(["2026"]);
         },
     );
@@ -396,14 +339,6 @@ describe("deriving a cohort", () => {
             await seedProgrammes(ctx.db);
             const user = await ctx.utils.createTestUser();
 
-            /**
-             * The shape 153 rows in production were stuck in: the membership
-             * exists, but both the year and its source are NULL. The old guard
-             * only ever let `feide` replace `assumed`, so such a row could
-             * never be filled no matter what a later login learned — including
-             * both rows belonging to every member who had gone on to the
-             * master.
-             */
             const [programme] = await ctx.db
                 .select({ id: schema.studyProgram.id })
                 .from(schema.studyProgram)

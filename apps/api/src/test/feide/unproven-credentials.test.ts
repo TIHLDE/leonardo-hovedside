@@ -23,15 +23,6 @@ const credentialsOf = (
             ),
         );
 
-/**
- * Anyone may register `<username>@stud.ntnu.no` without proving they own it,
- * so an unverified account is evidence of nothing. These cover the rule that
- * stops a password planted on such an account from surviving the Feide login
- * that would otherwise verify — and thereby arm — it.
- *
- * Note that `createTestUser` verifies every row in the table, so each case sets
- * the flag it actually wants afterwards, scoped to its own user.
- */
 describe("revokeUnprovenCredentials", () => {
     integrationTest(
         "deletes the password and every session of an unverified account",
@@ -67,8 +58,6 @@ describe("revokeUnprovenCredentials", () => {
     integrationTest(
         "leaves a verified account's password alone",
         async ({ ctx }) => {
-            // Proving the mailbox is what makes the password theirs, and that
-            // proof has already happened — linking Feide must not undo it.
             const user = await ctx.utils.createTestUser("proven@stud.ntnu.no");
             await ctx.db
                 .update(schema.user)
@@ -85,9 +74,6 @@ describe("revokeUnprovenCredentials", () => {
     integrationTest(
         "reports nothing revoked when there was no password to take",
         async ({ ctx }) => {
-            // The ordinary first Feide login for a brand-new member: no
-            // credential row exists, so there is nothing to revoke — and the
-            // member must not be told their password was removed.
             const user = await ctx.utils.createTestUser(
                 "feide-only@stud.ntnu.no",
             );
@@ -118,11 +104,6 @@ describe("revokeUnprovenCredentials", () => {
     );
 });
 
-/**
- * Losing a password silently is how someone finds out on the day Feide is down
- * and the password form is the only way in. These cover where they get sent
- * instead.
- */
 describe("passwordSetupRedirect", () => {
     it("carries the original destination along", () => {
         expect(
@@ -144,8 +125,6 @@ describe("passwordSetupRedirect", () => {
     });
 
     it("refuses to carry a destination on another origin", () => {
-        // An off-site location is either an error URL or something we should
-        // not be bouncing a signed-in member through.
         expect(
             passwordSetupRedirect("https://example.com/whatever", FRONTEND),
         ).toBe(
@@ -154,8 +133,6 @@ describe("passwordSetupRedirect", () => {
     });
 
     it("leaves the redirect alone when it already points at the setup page", () => {
-        // A first-ever Feide login gets there on its own via
-        // `newUserCallbackURL`; rewriting would nest redirectTo into itself.
         expect(
             passwordSetupRedirect(
                 "https://tihlde.org/velg-passord?redirectTo=%2F&passwordRevoked=1",

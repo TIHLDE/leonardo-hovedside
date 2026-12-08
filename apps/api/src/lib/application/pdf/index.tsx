@@ -14,12 +14,6 @@ import { ExpensePdf } from "./expense";
 import { HsCasePdf } from "./hs-case";
 import { SupportPdf } from "./support";
 
-/**
- * Attachments live in private object storage, so there is no URL for
- * @react-pdf to fetch — the bytes have to be inlined. @react-pdf only draws
- * images, so a PDF attachment is kept aside and appended by
- * {@link appendPdfAttachments} instead.
- */
 async function loadAttachments(
     bucket: StorageService,
     assetKeys: string[],
@@ -47,13 +41,6 @@ async function loadAttachments(
     return { imageDataUris, pdfs };
 }
 
-/**
- * Legger sidene fra PDF-vedleggene bakerst i den genererte søknaden.
- *
- * Uten dette ville en PDF-kvittering vært usynlig i akkurat det dokumentet
- * økonomiansvarlig leser. Et vedlegg som ikke lar seg lese hoppes over: en
- * søknad skal ikke gå tapt fordi ett bilag var ødelagt.
- */
 async function appendPdfAttachments(
     document: Buffer,
     attachments: Buffer[],
@@ -78,13 +65,6 @@ async function appendPdfAttachments(
     return Buffer.from(await merged.save());
 }
 
-/**
- * Render the PDF for a søknad.
- *
- * Ported from the standalone utlegg.tihlde.org portal, which wrote the PDF to
- * a file inside Next.js' public directory (briefly exposing it to the whole
- * internet) and read it back. Here it stays a Buffer the whole way.
- */
 export async function renderApplicationPdf(
     application: ApplicationWithDetails,
     bucket: StorageService,
@@ -179,8 +159,6 @@ export async function renderApplicationPdf(
             );
         }
 
-        // Bedriftshenvendelser are an inbox item, not a document that gets
-        // signed or filed — there is nothing a PDF would add.
         case "company_contact":
             throw new Error(
                 `Application ${application.id} is a company contact enquiry and has no PDF`,

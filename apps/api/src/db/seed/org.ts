@@ -3,19 +3,10 @@ import type { InferInsertModel } from "drizzle-orm";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 
-/**
- * Permission domains Hovedstyret does NOT get — governed by titles instead.
- *
- * NOTE: HS's set is built by SUBTRACTION from the full permission list, so
- * every permission added to the registry lands on HS by default. Any new
- * domain that should be narrower than "all of Hovedstyret" has to be excluded
- * here explicitly.
- */
 const HS_EXCLUDED_PREFIXES = [
     "roles:",
     "api-keys:",
     "oauth-clients:",
-    // Utlegg are the Finansminister's; idrettslagsstøtte is IdKom's.
     "applications:expense:",
     "applications:sports-support:",
 ] as const;
@@ -23,19 +14,10 @@ const HS_EXCLUDED_PREFIXES = [
 const HS_EXCLUDED = new Set([
     "root",
     "events:payments:refund",
-    // The all-types application grants would hand back what the two
-    // prefixes above just excluded.
     "applications:view",
     "applications:manage",
 ]);
 
-/**
- * What every member of these groups holds across all of TIHLDE.
- *
- * This is the replacement for the old `group.roleId` links, which quietly
- * assigned the `admin`, `hs` and `idkom` roles on join. Same effect, except it
- * now sits in a column the admin UI renders and can edit.
- */
 async function groupMemberGlobalPermissions(): Promise<
     Record<string, string[]>
 > {
@@ -55,14 +37,6 @@ async function groupMemberGlobalPermissions(): Promise<
     };
 }
 
-/**
- * Idempotent org backfills, run on EVERY boot rather than only the first.
- *
- * The group insert in the seed below is skipped for groups that already exist,
- * so an environment seeded before these permissions existed would otherwise
- * never pick them up. Only fills an EMPTY list, so a set edited by hand in
- * /admin/roller is never clobbered — including one deliberately emptied.
- */
 export async function backfillGroupData({ db }: AppContext) {
     for (const [groupSlug, permissions] of Object.entries(
         await groupMemberGlobalPermissions(),
@@ -80,17 +54,10 @@ export async function backfillGroupData({ db }: AppContext) {
     }
 }
 
-/**
- * The NTNU institutes TIHLDE's study programmes run under, and which study
- * group belongs to which. Everything is IDI except DigSec, which NTNU runs
- * under IIK — the split that lets an institute-restricted event keep IDI and
- * IIK students out of each other's seats.
- */
 const INSTITUTES: {
     slug: string;
     shortName: string;
     name: string;
-    /** Study group slugs (org_group.slug) belonging to this institute. */
     groupSlugs: string[];
 }[] = [
     {
@@ -113,13 +80,6 @@ const INSTITUTES: {
     },
 ];
 
-/**
- * Create the institutes and attach the study groups to them.
- *
- * Runs on every boot, and only fills in NULLs, so an environment seeded
- * before institutes existed picks them up while an institute reassigned by
- * hand in /admin is left alone.
- */
 export async function backfillInstitutes({ db }: AppContext) {
     for (const { slug, shortName, name, groupSlugs } of INSTITUTES) {
         await db
@@ -144,16 +104,6 @@ export async function backfillInstitutes({ db }: AppContext) {
     }
 }
 
-/**
- * HS positions (verv/titler). Globally-scoped titles carry the powers the hs
- * ROLE deliberately lacks: AU governs roles, Sosialminister can refund event
- * payments, and Teknologiminister holds root. Assigning a title moves the
- * power with it — no manual role juggling at handovers.
- *
- * Runs on every boot rather than only the first: an existing title gets any
- * newly-registered permissions added, so an environment seeded before a
- * permission existed still picks it up.
- */
 export async function syncHsPositions({ db }: AppContext) {
     const hsGroup = await db.query.group.findFirst({
         where: { slug: "hs" },
@@ -198,9 +148,6 @@ export async function syncHsPositions({ db }: AppContext) {
                 "roles:assign",
                 "events:payments:view",
                 "events:payments:refund",
-                // Utlegg and støttesøknader are the Finansminister's desk.
-                // The hs role deliberately excludes utlegg, so this title is
-                // the only path to them outside root/admin.
                 "applications:expense:view",
                 "applications:expense:manage",
                 "applications:support:view",
@@ -218,9 +165,6 @@ export async function syncHsPositions({ db }: AppContext) {
             description: "Leder av Index — full systemtilgang (root)",
             permissions: ["root"],
         },
-        // Øvrige undergruppeledere sitter også i HS. Vervene bærer ingen
-        // ekstra globale tilganger (HS-rollen følger av gruppemedlemskapet),
-        // men skal finnes som titler og vises i /admin/roller.
         {
             name: "Promoteringsminister",
             description: "Leder av Promo",
@@ -243,16 +187,11 @@ export async function syncHsPositions({ db }: AppContext) {
         },
     ];
 
-    // Position names are no longer unique per group (one holder per
-    // position), so idempotency is an explicit existence check.
     for (const position of hsPositions) {
         const existing = await db.query.groupPosition.findFirst({
             where: { groupSlug: "hs", name: position.name },
         });
         if (existing) {
-            // An environment seeded before a permission existed would never
-            // pick it up. Add what is missing without removing anything that
-            // was granted by hand in /admin/roller.
             const current = new Set(existing.permissions ?? []);
             const missing = position.permissions.filter((p) => !current.has(p));
             if (missing.length > 0) {
@@ -279,9 +218,6 @@ export async function syncHsPositions({ db }: AppContext) {
     }
 }
 
-/**
- * Seed org-related tables (group, studyProgram, groupMembership, etc.)
- */
 export default async ({ db }: AppContext) => {
     const groups = [
         {
@@ -377,10 +313,6 @@ export default async ({ db }: AppContext) => {
             fines_activated: 0,
         },
         {
-            // Created in production by migrations 0070/0071, since production
-            // never runs this seed. Listed here so a `db:push`-ed development
-            // database — which applies no migrations at all — has the group
-            // the sync enrols HS and the fondsforvalter into.
             created_at: "2026-08-20 00:00:00.000000",
             updated_at: "2026-08-20 00:00:00.000000",
             image: null,
@@ -402,9 +334,6 @@ export default async ({ db }: AppContext) => {
             .where(eq(schema.group.slug, group.slug))
             .limit(1);
         if (!exists.length) {
-            // Group-wide permissions are not set here: backfillGroupData runs
-            // on every boot and fills them in, so a group created now and one
-            // created three seeds ago end up in the same state.
             const newGroup: InferInsertModel<DbSchema["group"]> = {
                 name: group.name,
                 slug: group.slug,
@@ -423,7 +352,6 @@ export default async ({ db }: AppContext) => {
         }
     }
 
-    // Seed study programs (from org schema)
     await db.insert(schema.studyProgram).values([
         {
             displayName: "Dataingeniør",

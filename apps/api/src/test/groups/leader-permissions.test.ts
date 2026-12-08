@@ -5,15 +5,6 @@ import { describe, expect } from "vitest";
 import { updateGroupMemberRole } from "~/lib/group";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Tests for the group leader's own permission set: granted scoped to the
- * group, following whoever leads it, and editable from the verv table.
- *
- * The reason this exists at all: before it, giving a committee leader the
- * right to run their own arrangementer meant a *global* events grant, which
- * opened every other group's events too.
- */
-
 describe("group leader permissions", () => {
     describe("granting", () => {
         integrationTest(
@@ -34,7 +25,6 @@ describe("group leader permissions", () => {
 
                 const asLeader = await getUserPermissions(ctx, leader.id);
                 expect(asLeader).toContain(`events:create@group:${group.slug}`);
-                // Scoped, never global — the whole point.
                 expect(asLeader).not.toContain("events:create");
 
                 await updateGroupMemberRole(
@@ -104,15 +94,6 @@ describe("group leader permissions", () => {
             500_000,
         );
 
-        /**
-         * Leading a group does not put your own access in your own hands.
-         *
-         * A leader whose row is empty holds everything through membership, so
-         * when the row was theirs to edit, trimming what the group gave every
-         * member trimmed the leader too — and the escalation guard then
-         * refused to let them put it back. Reading stays open: they can see
-         * what they hold, they just cannot move it.
-         */
         integrationTest(
             "the group's own leader may read their row but not write it",
             async ({ ctx }) => {
@@ -188,11 +169,6 @@ describe("group leader permissions", () => {
         );
     });
 
-    /**
-     * The org-wide half of the leader's set. It exists because the rights a
-     * president needs outside HS could otherwise only live in a global verv
-     * shadowing the leader row.
-     */
     describe("global permissions", () => {
         integrationTest(
             "the leader holds them unscoped, and loses them on stepping down",
@@ -235,8 +211,6 @@ describe("group leader permissions", () => {
                 const client = await ctx.utils.clientForUser(editor);
                 const group = await ctx.utils.createTestGroup();
 
-                // May edit the row, but holds forms:manage only for this group
-                // — through the group's own member permissions.
                 await ctx.utils.giveUserPermissions(editor, ["roles:create"]);
                 await ctx.db
                     .update(schema.group)
@@ -248,7 +222,6 @@ describe("group leader permissions", () => {
                     role: "member",
                 });
 
-                // Holds forms:manage@group:<slug>, so the group list is fine…
                 const scoped = await client.api.groups[":groupSlug"][
                     "leader-permissions"
                 ].$patch({
@@ -257,7 +230,6 @@ describe("group leader permissions", () => {
                 });
                 expect(scoped.status).toBe(200);
 
-                // …but the same permission org-wide is an escalation.
                 const global = await client.api.groups[":groupSlug"][
                     "leader-permissions"
                 ].$patch({
@@ -312,10 +284,6 @@ describe("group leader permissions", () => {
         );
     });
 
-    /**
-     * The group's own name for the role. It exists so HS does not need a verv
-     * called "President" held by the same person as the leader row.
-     */
     describe("title", () => {
         integrationTest(
             "it can be named, cleared, and left untouched",
@@ -324,8 +292,6 @@ describe("group leader permissions", () => {
                 const client = await ctx.utils.clientForUser(admin);
                 const group = await ctx.utils.createTestGroup();
 
-                // The title rides on the leader row, so it follows the row's
-                // rule: set by «Tilganger», not by the leader themselves.
                 await ctx.utils.giveUserPermissions(admin, ["roles:create"]);
 
                 const patch = (json: {
@@ -343,7 +309,6 @@ describe("group leader permissions", () => {
                 expect(named.status).toBe(200);
                 expect((await named.json()).title).toBe("President");
 
-                // Omitting the field edits permissions without touching the name.
                 const untouched = await patch({ permissions: [] });
                 expect((await untouched.json()).title).toBe("President");
 

@@ -3,15 +3,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Hvem som kommer med i svarlista til et arrangement-skjema.
- *
- * Lista filtrerte på statusen `registered` alene. Et evalueringsskjema kan
- * bare besvares av dem som er huket av som ankommet, og da står de som
- * `attended` — så hvert eneste evalueringssvar forsvant ut av både svarlista
- * og CSV-en, mens statistikkfanen viste dem. I prod gjaldt det 165 skjemaer
- * og 6564 svar.
- */
 describe("Event form submission visibility", () => {
     integrationTest(
         "shows submissions from attendees and hides the waitlist",
@@ -114,8 +105,6 @@ describe("Event form submission visibility", () => {
 
             expect(submitResponse.status).toBe(201);
 
-            // Ventelista slipper ikke gjennom evalueringsporten, så svaret
-            // deres må legges inn direkte for å teste filteret.
             await ctx.db.insert(schema.formSubmission).values({
                 formId,
                 userId: waitlisted.id,
@@ -131,8 +120,6 @@ describe("Event form submission visibility", () => {
             expect(submissions).toHaveLength(1);
             expect(submissions[0]?.user.id).toBe(attendee.id);
 
-            // Statistikken teller det samme settet som lista viser: ett svar,
-            // ikke to. Ellers spriker «N svar» og prosentene på samme skjema.
             const statsResponse = await organizerClient.api.forms[
                 ":id"
             ].statistics.$get({ param: { id: formId } });
@@ -152,7 +139,6 @@ describe("Event form submission visibility", () => {
             expect(downloadResponse.status).toBe(200);
             const csv = await downloadResponse.text();
 
-            // Testbrukerne deler navn, så e-posten er det som skiller dem.
             expect(csv).toContain(attendee.email);
             expect(csv).not.toContain(waitlisted.email);
         },
@@ -160,14 +146,6 @@ describe("Event form submission visibility", () => {
     );
 });
 
-/**
- * Hvem som får lese svarene på et arrangement-skjema.
- *
- * Å opprette skjemaet krever `events:update`/`events:manage`, mens det å lese
- * svarene krevde `forms:*`. Gruppenes medlemsrettigheter — NoK, Sosialen,
- * KoK, FadderKom — inneholder bare de første, så komiteen kunne lage
- * evalueringsskjemaet uten å kunne åpne det de fikk inn.
- */
 describe("Event form submission access", () => {
     integrationTest(
         "lets the arranging committee read the answers without forms permissions",
@@ -180,8 +158,6 @@ describe("Event form submission access", () => {
             await ctx.utils.setupGroups();
             await ctx.utils.setupEventCategories();
 
-            // Slik gruppene faktisk ser ut i prod: arrangement-rettighetene
-            // ligger på medlemskapet, ingen `forms:*` noe sted.
             await ctx.db
                 .update(schema.group)
                 .set({ memberPermissions: ["events:update", "events:manage"] })
@@ -280,8 +256,6 @@ describe("Event form submission access", () => {
             expect(listResponse.status).toBe(200);
             expect(await listResponse.json()).toHaveLength(1);
 
-            // Arrangement-tilgangen gjelder arrangementets eget skjema, ikke
-            // gruppens andre skjemaer — de krever fortsatt `forms:*`.
             const [groupForm] = await ctx.db
                 .insert(schema.form)
                 .values({ title: "Opptak" })

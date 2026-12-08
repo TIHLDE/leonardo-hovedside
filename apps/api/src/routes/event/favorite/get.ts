@@ -25,7 +25,6 @@ export const getFavoriteEventsRoute = route().get(
         const userId = c.get("user").id;
         const { db } = c.get("ctx");
 
-        // Get all favorite event IDs for the user
         const favorites = await db.query.eventFavorite.findMany({
             where: { userId },
             with: {
@@ -41,9 +40,6 @@ export const getFavoriteEventsRoute = route().get(
             },
         });
 
-        // Sorted by when the event happens, not by when it was favorited: the
-        // list is read as a calendar, and the client needs the times to tell a
-        // favorite that is still coming up from one that is over.
         const returnFavorites: z.infer<typeof favoriteEventsSchema> = favorites
             .map((fav) => ({
                 eventId: fav.eventId,

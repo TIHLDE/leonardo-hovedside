@@ -53,34 +53,11 @@ export const listUsersRoute = route().get(
             approvalStatus,
         } = c.req.valid("query");
 
-        /**
-         * The member's *current* study programme, one row each.
-         *
-         * `DISTINCT ON` keeps the first row per member, so the ordering below
-         * is the whole decision. It used to be `order by user_id, group.slug`,
-         * which is deterministic and wrong: for a member who took Digital
-         * forretningsutvikling and went on to the master, the alphabetically
-         * first slug is the bachelor they left, so the list showed the old
-         * study. That is the bug this endpoint was reported for.
-         *
-         * The order matches {@link deriveStudyFromGroups}, and has to: the
-         * profile and this list showing different studies for the same person
-         * is its own kind of wrong.
-         *
-         * The join to `study_program` is not decoration. `type = 'STUDY'` is
-         * not proof of a study — `fondsforvalter` carries that type in
-         * production without being one — and ranking on the join is what keeps
-         * it from reading as somebody's degree. See
-         * https://github.com/TIHLDE/Photon/issues/621.
-         */
         const studyProgram = db
             .selectDistinctOn([schema.groupMembership.userId], {
                 userId: schema.groupMembership.userId,
                 slug: schema.group.slug,
                 name: schema.group.name,
-                // Named apart from the cohort subquery's `start_year`: both
-                // are joined into the same select, and an unqualified
-                // reference to a name they share is ambiguous in Postgres.
                 programmeStartYear: sql<
                     number | null
                 >`${schema.studyProgramMembership.startYear}`.as(
@@ -117,14 +94,7 @@ export const listUsersRoute = route().get(
             .where(sql`lower(${schema.group.type}) = 'study'`)
             .orderBy(
                 schema.groupMembership.userId,
-                // A group backed by a real study programme beats one that is
-                // not — `fondsforvalter` must never read as someone's degree,
-                // but a study group added before its programme row exists
-                // should still show rather than leaving the member blank.
                 sql`(${schema.studyProgram.id} is not null) desc`,
-                // Feide saying "enrolled" wins; "no answer" beats "not
-                // enrolled", which is the only one of the three that is
-                // evidence against.
                 sql`(case when ${schema.studyProgramMembership.feideActive} then 2
                           when ${schema.studyProgramMembership.feideActive} is null then 1
                           else 0 end) desc`,
@@ -134,11 +104,6 @@ export const listUsersRoute = route().get(
             )
             .as("study_program");
 
-        /**
-         * The cohort year, used only when the current programme has no start
-         * year of its own — which is the 1423 members who carry groups from
-         * the Lepton migration and have no programme row at all.
-         */
         const cohort = db
             .select({
                 userId: schema.groupMembership.userId,
@@ -157,15 +122,6 @@ export const listUsersRoute = route().get(
             .groupBy(schema.groupMembership.userId)
             .as("cohort");
 
-        /**
-         * The baseline role the account holds, which is what decides whether
-         * the member may register for events at all.
-         *
-         * `max` picks `member` over `alumni` on the account that somehow holds
-         * both: the two are meant to be mutually exclusive, but if they are
-         * not, the one that grants something is the one in effect, and the
-         * admin should be shown what the checker will do.
-         */
         const baselineRole = db
             .select({
                 userId: schema.userRole.userId,
@@ -216,8 +172,6 @@ export const listUsersRoute = route().get(
                 banned: schema.user.banned,
                 createdAt: schema.user.createdAt,
                 studyProgram: studyProgram.name,
-                // The current programme's own year, falling back to the cohort
-                // group for the members who have no programme row at all.
                 studyStartYear: sql<
                     number | null
                 >`coalesce(${studyProgram.programmeStartYear}, ${cohort.startYear})`,
@@ -232,11 +186,6 @@ export const listUsersRoute = route().get(
             .leftJoin(studyProgram, eq(studyProgram.userId, schema.user.id))
             .leftJoin(cohort, eq(cohort.userId, schema.user.id))
             .leftJoin(baselineRole, eq(baselineRole.userId, schema.user.id))
-            /**
-             * The approval queue is a worklist, so it is ordered by how long
-             * someone has been kept waiting. Everything else is a directory,
-             * where alphabetical is what you want.
-             */
             .orderBy(
                 ...(approvalStatus === "pending"
                     ? [asc(schema.user.createdAt), asc(schema.user.id)]
@@ -246,18 +195,6 @@ export const listUsersRoute = route().get(
             .offset(getPageOffset(page, pageSize))
             .where(where);
 
-        /**
-         * The class level, computed rather than left to the client. A master's
-         * first year is 4. klasse, and the offset that encodes only holds if
-         * you know the year belongs to the master and not the bachelor it
-         * followed — which `studyStartYear` alone does not say. kvark worked it
-         * out from that year and showed all 37 master students in production
-         * three class levels too low, while the profile and the form answers,
-         * which ask the server, had them right.
-         *
-         * One query for the page rather than one per row, and the same
-         * `loadStudyGroupRows` the profile uses, so the two can never disagree.
-         */
         const studyByUser = await loadStudyGroupRows(
             ctx,
             rows.map((row) => row.id),
@@ -275,8 +212,6 @@ export const listUsersRoute = route().get(
                     ...row,
                     classYear: standing.classYear,
                     isAlumni: standing.isAlumni,
-                    // `banned` is nullable in Better Auth's schema; only an
-                    // explicit true means deactivated.
                     isActive: banned !== true,
                     issues: findIssues(
                         row.baselineRole,
@@ -291,15 +226,6 @@ export const listUsersRoute = route().get(
     },
 );
 
-/**
- * The states an account can be in that the rest of the row hides.
- *
- * Each one costs the member something concrete and shows up nowhere else in
- * the panel: an account with no baseline role renders as "Aktiv" and gets a
- * 403 on every registration, and a programme Feide no longer reports as
- * enrolled is one login away from being demoted to alumni. Eight members sat
- * in the first state through August 2026 without a single screen saying so.
- */
 function findIssues(
     baselineRole: "member" | "alumni" | null,
     approvalStatus: "pending" | "approved" | null,
@@ -308,12 +234,6 @@ function findIssues(
 ): UserListIssue[] {
     const issues: UserListIssue[] = [];
 
-    /**
-     * An account waiting for approval is meant to hold no role yet — approving
-     * it is what hands one out. It is already on the "Venter" list with the
-     * button that fixes it, so flagging it says nothing new and spends the
-     * badge's meaning. The badge is for the accounts nobody is holding.
-     */
     if (baselineRole === null && approvalStatus !== "pending") {
         issues.push("no-baseline-role");
     }
@@ -322,11 +242,6 @@ function findIssues(
         issues.push("feide-inactive");
     }
 
-    /**
-     * `isAlumni` false is not the same as "still studying" — it is also what
-     * an unplaceable member gets. Only a concrete class level is evidence
-     * that the alumni role contradicts the cohort.
-     */
     if (baselineRole === "alumni" && standing.classYear !== null) {
         issues.push("alumni-mismatch");
     }

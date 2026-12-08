@@ -2,11 +2,6 @@ import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Innsjekk ved døra skanner medlemsbeviset, som bare er brukerens id. Da er
- * det endepunktet her som må holde på regelen: den som ikke har plass på
- * arrangementet, blir ikke huket av — uansett hvor fint kortet ser ut.
- */
 describe("event check-in only accepts users with a spot", () => {
     integrationTest(
         "a registered user is marked as attended",

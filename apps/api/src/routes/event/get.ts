@@ -30,9 +30,6 @@ export const getRoute = route().get(
         const ctx = c.get("ctx");
         const { db } = ctx;
         const identifier = c.req.param("eventId");
-        // The public frontend routes events by slug, while other clients use
-        // the UUID. Accept either: match by id when the param is a UUID,
-        // otherwise fall back to the slug.
         const isUuid =
             /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
                 identifier,
@@ -92,19 +89,10 @@ export const getRoute = route().get(
 
         const user = c.get("user");
 
-        // Members-only events are hidden from callers who are not members —
-        // which includes a signed-in account still waiting for an admin to
-        // approve it. Respond 404 rather than 403 so the event's existence
-        // isn't leaked.
         if (event.visibility === "members" && !isMemberAudience(user)) {
             return c.json("The event was not found", 404);
         }
 
-        // How many are going is public; who they are is not. The roster
-        // endpoint is members-only, so the counts live here instead — the
-        // registered one covers the same set of statuses that endpoint counts
-        // by default. The waitlist length belongs next to it: on a full event
-        // it is what tells a member whether queueing up is worth it.
         const [registeredCount, waitlistCount] = await Promise.all([
             db.$count(
                 schema.eventRegistration,
@@ -135,16 +123,6 @@ export const getRoute = route().get(
             });
 
             if (dbRegistration) {
-                // Om betalingen er gjennomført avgjør både om medlemmet får
-                // tilbudet om å selge billetten sin videre, og om avmeldingen
-                // er stengt — en betalt plass kan ikke gis fra seg. Bare
-                // paid-events har rader i betalingstabellen, så
-                // gratisarrangementer slipper spørringen.
-                //
-                // De ubetalte radene er med av samme grunn: en plass på et
-                // betalt arrangement kommer med en frist, og uten den vet ikke
-                // klienten om den skal be om betaling eller hvor lenge
-                // plassen holdes av.
                 const payments = event.isPaidEvent
                     ? await db.query.eventPayment.findMany({
                           columns: {
@@ -183,14 +161,10 @@ export const getRoute = route().get(
                   name: event.organizer.name,
                   slug: event.organizer.slug,
                   type: event.organizer.type,
-                  // The organizer is rendered as a round avatar, so this is the
-                  // logo — the gruppebilde belongs on the group's about tab.
                   image: event.organizer.logoUrl,
               }
             : null;
 
-        // Navnet er offentlig, e-posten er det ikke: adressen deles bare med
-        // innloggede medlemmer, så den ikke kan høstes fra de åpne sidene.
         const contactPerson = event.contactPerson
             ? {
                   id: event.contactPerson.id,
@@ -215,30 +189,11 @@ export const getRoute = route().get(
 
         const payInfo = event.isPaidEvent
             ? {
-                  // The same for every event, and deliberately not read from
-                  // the row: this is here so the frontend can tell members how
-                  // long they have, not so anyone can change it.
                   paymentGracePeriodMinutes: DEFAULT_PAYMENT_GRACE_MINUTES,
                   price: event.priceMinor || 0,
               }
             : null;
 
-        /**
-         * Hvem som er prioritert som gruppe er en regel; hvem som er
-         * prioritert ved navn er en opplysning om enkeltpersoner. Lista deles
-         * derfor bare med de som kan redigere arrangementet — de trenger den
-         * for å redigere den. Alle andre får en tom liste, ikke et hull i
-         * responsen, så klientene slipper å skille «ingen» fra «vet ikke».
-         *
-         * Samme regel som PUT-en krever (`requireEventAccess` + eierskap), så
-         * den som får se lista er nøyaktig den som får skrive den.
-         *
-         * Rekkefølgen i betingelsen er ikke tilfeldig: dette er den mest
-         * trafikkerte ruten på nettsiden, og de aller fleste arrangementer har
-         * ingen navngitte i det hele tatt. Da skal ingen rettighetssjekk
-         * kjøre. Scopet leses fra raden vi allerede har lastet, framfor å be
-         * `canActOnEvent` hente arrangørgruppa på nytt.
-         */
         const maySeePriorityUsers =
             event.priorityUsers.length > 0 &&
             user != null &&
@@ -264,7 +219,6 @@ export const getRoute = route().get(
               }))
             : [];
 
-        // En pulje for en arkivert gruppe treffer ingen, så den vises ikke.
         const priorityPools = event.pools
             .filter((pool) => !pool.group?.archivedAt)
             .map((pool) => ({
@@ -294,7 +248,6 @@ export const getRoute = route().get(
                 event.cancellationDeadline?.toISOString() ?? null,
             organizer,
             contactPerson,
-            // Deles etter samme regel som e-posten den erstatter.
             contactInfo: user ? event.contactInfo : null,
             category,
             closed: event.isRegistrationClosed,

@@ -2,20 +2,8 @@ import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { versionResponseSchema } from "./schema";
 
-/**
- * Captured when the module is first loaded, which is process boot — not the
- * first request. Reading the clock inside the handler would make every
- * response say "now", and the route would never reveal the thing it exists
- * for: a container that was never swapped.
- */
 const startedAt = new Date();
 
-/**
- * Baked in by the image build; see `infra/docker/Dockerfile`. A container that
- * did not come from the release pipeline — a local `docker build`, or a run
- * straight from source — has neither, and says so rather than reporting a
- * version it invented.
- */
 const version = process.env.APP_VERSION || "unknown";
 const commit = process.env.GIT_SHA || "unknown";
 

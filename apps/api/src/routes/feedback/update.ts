@@ -43,8 +43,6 @@ export const updateRoute = route().patch(
         .notFound({ description: "Feedback not found" })
         .build(),
     requireAuth,
-    // Before `requireAccess`: its ownership check looks the row up by this id,
-    // so an unparseable one would reach the database there rather than here.
     validator("param", feedbackIdParamSchema),
     requireAccess({
         permission: ["feedback:update", "feedback:manage"],
@@ -65,15 +63,6 @@ export const updateRoute = route().patch(
             throw new HTTPException(404, { message: "Feedback not found" });
         }
 
-        /**
-         * Status is moderation, not editing. `requireAccess` lets the author
-         * through on ownership alone, so without this an author could close
-         * their own bug report — or mark it "under arbeid" — and make the
-         * board say something Index never decided. Ownership is checked first
-         * in that middleware, so a moderator editing their own feedback also
-         * arrives here as the owner: the permission is re-checked rather than
-         * inferred from `isResourceOwner` being false.
-         */
         const isModerating =
             body.status !== undefined || body.rejectionReason !== undefined;
 
@@ -102,12 +91,6 @@ export const updateRoute = route().patch(
             });
         }
 
-        /**
-         * Once someone else has voted or replied, they reacted to what was
-         * written then — and to the name, or lack of one, shown on it. Letting
-         * the author rewrite it afterwards would change what they answered.
-         * This holds for authors in Index too.
-         */
         if (editsContent) {
             const current = await getFeedbackItem(db, id, userId);
 

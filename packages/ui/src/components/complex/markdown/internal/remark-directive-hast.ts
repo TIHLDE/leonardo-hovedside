@@ -13,21 +13,6 @@ export function tagFor(name: string): string {
 
 export const ATTRS_PROPERTY = ATTRS_PROP;
 
-/**
- * Build a unified plugin that turns mdast directive nodes into hast-friendly
- * elements. Directives whose `name` is in the registry get `data.hName` set
- * to `tihlde-${name}` so react-markdown intercepts them via the components map.
- *
- * Raw attributes are JSON-encoded into a single hProperty so they survive
- * the mdast→hast conversion intact, then re-validated with Zod inside the
- * components map.
- *
- * Unknown *inline* directives are converted back into plain text. Ordinary
- * prose triggers them by accident all the time — "kl 16:15" parses as a text
- * directive named "15" — and without this the ":15" silently disappears and
- * the fallback rendering nests a <div> inside <p> (hydration error). Unknown
- * block directives (leaf/container) are left as-is and render inert.
- */
 export function buildRemarkDirectivePlugin(
     registry: DirectiveRegistry,
 ): Plugin<[], Root> {
@@ -48,8 +33,6 @@ export function buildRemarkDirectivePlugin(
                         parent &&
                         typeof index === "number"
                     ) {
-                        // Restore the literal ":name" text and keep any
-                        // [label] children as ordinary inline content.
                         const inline = directive as TextDirective;
                         parent.children.splice(
                             index,

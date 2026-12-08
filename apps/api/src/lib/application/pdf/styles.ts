@@ -1,12 +1,5 @@
 import { StyleSheet } from "@react-pdf/renderer";
 
-/**
- * Shared styles for the søknad PDFs, ported from the three near-identical
- * inline stylesheets in the old utlegg.tihlde.org templates.
- *
- * No fonts are registered — the standard-14 Helvetica handles æøå through
- * WinAnsi encoding, which is what the old portal relied on too.
- */
 export const pdfStyles = StyleSheet.create({
     page: {
         backgroundColor: "#fff",
@@ -65,12 +58,6 @@ export const pdfStyles = StyleSheet.create({
         marginBottom: 20,
         fontWeight: "bold",
     },
-    /**
-     * The signature box. The old templates pinned this absolutely to the
-     * bottom-left of page 1, which made it overlap the content whenever a
-     * submission had more than a couple of attachments. Kept in normal flow
-     * instead so it always lands after the content.
-     */
     signatureBox: {
         margin: 10,
         padding: 10,

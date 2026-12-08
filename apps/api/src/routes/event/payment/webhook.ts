@@ -10,9 +10,6 @@ import {
     verifyVippsWebhookRequest,
 } from "../../../lib/vipps";
 
-/**
- * For documentation, please visit https://developer.vippsmobilepay.com/docs/APIs/webhooks-api/events/#epayment-api-event-types
- */
 export interface WebhookPayload {
     msn: string;
     reference: string;
@@ -49,11 +46,8 @@ export const paymentWebhookRoute = route().post(
         })
         .build(),
     async (c) => {
-        // Read the raw body BEFORE parsing: the signature is computed over the
-        // raw bytes, and the body can only be consumed once.
         const rawBody = await c.req.text();
 
-        // Reject any request that is not authentically signed by Vipps.
         const isAuthentic = await verifyVippsWebhookRequest(c, rawBody);
         if (!isAuthentic) {
             throw new HTTPException(401, {
@@ -64,7 +58,6 @@ export const paymentWebhookRoute = route().post(
         const body = JSON.parse(rawBody) as WebhookPayload;
         const { db } = c.get("ctx");
 
-        // Vipps webhook payload structure
         const { reference } = body;
 
         if (!reference) {
@@ -73,16 +66,11 @@ export const paymentWebhookRoute = route().post(
             });
         }
 
-        // Get payment details from our database using providerPaymentId
         const payment = await db.query.eventPayment.findFirst({
             where: { providerPaymentId: reference },
         });
 
         if (!payment) {
-            // A restarted checkout replaces the reference on its row, and Vipps
-            // then reports the cancelled session. Only `CREATED` sessions are
-            // replaced, so there is no money on it. Acknowledge it so Vipps
-            // stops retrying.
             console.warn(
                 `Webhook for reference ${reference}, which no payment holds`,
             );
@@ -90,32 +78,22 @@ export const paymentWebhookRoute = route().post(
         }
 
         try {
-            // Fetch latest payment details from Vipps to verify
             const vippsPayment = await getPaymentDetails(reference);
 
             const { capturedAmount, refundedAmount } = vippsPayment.aggregate;
 
-            // Map Vipps payment state to our payment status
             let newStatus: "pending" | "paid" | "refunded" | "failed" =
                 "pending";
             let paymentReceived = false;
 
-            // A refunded payment still reports a non-zero capturedAmount, so
-            // refunds must be checked *before* captures — otherwise a later
-            // webhook delivery flips a refunded payment back to "paid".
             if (
                 refundedAmount.value > 0 &&
                 refundedAmount.value >= capturedAmount.value
             ) {
                 newStatus = "refunded";
             } else {
-                // Docs on state https://developer.vippsmobilepay.com/docs/APIs/epayment-api/api-guide/concepts/#payment-states
                 switch (vippsPayment.state) {
                     case "AUTHORIZED":
-                        // AUTHORIZED only *reserves* the amount; the reservation
-                        // expires after a few days and the money is never drawn.
-                        // Capture it now so "paid" means actually collected — and
-                        // so refunds (which only work on captured amounts) work.
                         if (capturedAmount.value < payment.amountMinor) {
                             await capturePayment({
                                 reference,
@@ -146,13 +124,6 @@ export const paymentWebhookRoute = route().post(
                 }
             }
 
-            // Update payment record using id. `receivedPaymentAt` is only
-            // stamped once, so redelivered webhooks never move the recorded
-            // payment time.
-            //
-            // The reference is part of the condition: a restart can attach a
-            // new checkout to this row during the Vipps call above, and the
-            // cancelled checkout's `failed` must not overwrite the live one.
             const [updated] = await db
                 .update(schema.eventPayment)
                 .set({
@@ -176,16 +147,6 @@ export const paymentWebhookRoute = route().post(
                 );
             }
 
-            // Safety net: money can land on a registration that is gone — a
-            // checkout completed just after the deadline reclaimed the spot, or
-            // one finished in another tab after the member unregistered.
-            // Nothing here refunds automatically (that is an organiser's call),
-            // but it must never pass in silence.
-            //
-            // A `waitlisted` payer is deliberately *not* flagged: keeping the
-            // payment of someone displaced by a prioritised registration is the
-            // intended behaviour, not an anomaly, and organisers are reminded
-            // about them when the event starts.
             if (newStatus === "paid") {
                 const registration = await db.query.eventRegistration.findFirst(
                     {
@@ -197,9 +158,6 @@ export const paymentWebhookRoute = route().post(
                     },
                 );
 
-                // No registration at all, or one that was cancelled. A
-                // `no_show` held their spot and paid correctly; a `waitlisted`
-                // payer is the intended displacement case above.
                 const stranded =
                     !registration || registration.status === "cancelled";
 

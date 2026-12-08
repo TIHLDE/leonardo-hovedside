@@ -41,7 +41,6 @@ const register = async (
         .values({ eventId, userId, status });
 };
 
-/** An event that ended two hours ago. */
 const endedEvent = (overrides?: { title?: string }) => ({
     title: overrides?.title ?? "Bedpres med Bekk",
     slug: `evaluering-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -87,7 +86,6 @@ describe("evaluation reminders", () => {
             expect(content.html).toContain("Bedpres med Bekk");
             expect(content.html).toContain(`/sporreskjema/${formId}`);
 
-            // A second sweep must not remind anyone again.
             await sendEvaluationRemindersForEndedEvents(ctx);
             expect(
                 await ctx.db.select().from(schema.notification),
@@ -104,11 +102,9 @@ describe("evaluation reminders", () => {
 
             const user = await ctx.utils.createTestUser();
 
-            // Ended, but nobody attached an evaluation.
             const withoutForm = await ctx.utils.createTestEvent(endedEvent());
             await register(ctx.db, withoutForm.id, user.id, "attended");
 
-            // Has an evaluation, but has not ended yet.
             const upcoming = await ctx.utils.createTestEvent({
                 slug: `evaluering-kommende-${Date.now()}`,
                 start: new Date(Date.now() + DAY),
@@ -117,7 +113,6 @@ describe("evaluation reminders", () => {
             await addEvaluation(ctx.db, upcoming.id);
             await register(ctx.db, upcoming.id, user.id, "attended");
 
-            // Ended with an evaluation the member already answered.
             const answered = await ctx.utils.createTestEvent(endedEvent());
             const answeredFormId = await addEvaluation(ctx.db, answered.id);
             await register(ctx.db, answered.id, user.id, "attended");
@@ -132,8 +127,6 @@ describe("evaluation reminders", () => {
                 await ctx.db.select().from(schema.notification),
             ).toHaveLength(0);
 
-            // The answered registration is stamped anyway, so later sweeps
-            // stop looking at it.
             const [stamped] = await ctx.db
                 .select()
                 .from(schema.eventRegistration)
@@ -167,7 +160,6 @@ describe("evaluation reminders", () => {
                 await ctx.db.select().from(schema.notification),
             ).toHaveLength(1);
 
-            // Attendance is often registered long after the doors closed.
             await ctx.db
                 .update(schema.eventRegistration)
                 .set({ status: "attended" })

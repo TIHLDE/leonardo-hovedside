@@ -11,17 +11,7 @@ import {
     integrationTest,
 } from "~/test/config/integration";
 
-/**
- * Moving a member between the two baseline roles by hand.
- *
- * The rule the whole route exists to serve is that `member` and `alumni` are
- * the same switch seen from two sides: one may register for events, the other
- * may not, and nothing else about the account changes. So the tests check the
- * påmelding rather than only the role rows — the role name is the mechanism,
- * not the promise.
- */
 describe("baseline role", () => {
-    /** The two roles as production seeds them, since a test db starts empty. */
     async function seedBaselineRoles(ctx: IntegrationTestContext) {
         await createTestingRole(ctx, {
             name: "member",
@@ -65,8 +55,6 @@ describe("baseline role", () => {
 
             const roles = await getUserRoles(ctx, member.id);
             expect(roles).toContain("alumni");
-            // Holding both would leave the checker granting what the admin just
-            // took away.
             expect(roles).not.toContain("member");
 
             const registration = await memberClient.api.event[
@@ -77,7 +65,6 @@ describe("baseline role", () => {
             });
             expect(registration.status).toBe(403);
 
-            // Reading the event is not what they lost.
             const view = await memberClient.api.event[":eventId"].$get({
                 param: { eventId: event.id },
             });
@@ -135,8 +122,6 @@ describe("baseline role", () => {
         const row = body.items.find((u) => u.id === alumnus.id);
         expect(row?.baselineRole).toBe("alumni");
 
-        // Someone Feide has never placed holds neither role, and the list must
-        // not invent one for them.
         const stranger = body.items.find((u) => u.id === viewer.id);
         expect(stranger?.baselineRole).toBeNull();
     });
@@ -171,19 +156,14 @@ describe("baseline role", () => {
 
             const roles = await getUserRoles(ctx, pending.id);
             expect(roles).toContain("alumni");
-            // The whole point of choosing at approval time: `member` is never
-            // handed out and taken back, so there is no window where they
-            // could have registered for something.
             expect(roles).not.toContain("member");
 
-            // Approved, so no longer turned away by the pending guard...
             const client = await ctx.utils.clientForUser(pending);
             const view = await client.api.event[":eventId"].$get({
                 param: { eventId: event.id },
             });
             expect(view.status).toBe(200);
 
-            // ...but still not someone who may register.
             const registration = await client.api.event[
                 ":eventId"
             ].registration.$post({

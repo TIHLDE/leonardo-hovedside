@@ -1,9 +1,3 @@
-/**
- * Role permission management functions.
- *
- * This module provides functions to manage the permissions assigned to roles.
- */
-
 import { union } from "es-toolkit";
 import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -13,11 +7,6 @@ import type { DbRelations } from "@leonardo/db";
 type DbCtx = { db: NodePgDatabase<DbRelations> };
 import { getRoleByName } from "./queries";
 
-/**
- * Assign (merge) permissions to a role.
- * Adds new permissions without removing existing ones.
- * Throws if role doesn't exist.
- */
 export async function assignRolePermissions(
     ctx: DbCtx,
     roleName: string,
@@ -35,11 +24,6 @@ export async function assignRolePermissions(
     await db.update(role).set({ permissions: merged }).where(eq(role.id, r.id));
 }
 
-/**
- * Set (replace) all permissions for a role.
- * Replaces existing permissions entirely.
- * Throws if role doesn't exist.
- */
 export async function setRolePermissions(
     ctx: DbCtx,
     roleName: string,

@@ -27,7 +27,6 @@ export const listEventFormsRoute = route().get(
         const user = c.get("user");
         const eventId = c.req.param("eventId");
 
-        // Check if event exists
         const event = await db.query.event.findFirst({
             where: { id: eventId },
         });
@@ -38,7 +37,6 @@ export const listEventFormsRoute = route().get(
             });
         }
 
-        // Get all event forms
         const eventForms = await db.query.formEventForm.findMany({
             where: { eventId },
             with: {
@@ -46,7 +44,6 @@ export const listEventFormsRoute = route().get(
             },
         });
 
-        // Check if user has answered each form
         const formsWithAnswers = await Promise.all(
             eventForms.map(async (eventForm) => {
                 const hasAnswered = user

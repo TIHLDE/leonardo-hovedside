@@ -5,8 +5,6 @@ import {
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 
-// ===== INPUT SCHEMAS =====
-
 const permissionListSchema = z
     .array(
         z
@@ -142,8 +140,6 @@ export const assignPositionSchema = Schema(
             .meta({ description: "User to assign the position to" }),
     }),
 );
-
-// ===== RESPONSE SCHEMAS =====
 
 export const positionHolderSchema = Schema(
     "GroupPositionHolder",

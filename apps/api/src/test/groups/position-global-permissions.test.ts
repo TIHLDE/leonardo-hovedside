@@ -37,7 +37,6 @@ describe("a group verv that also holds something for all of TIHLDE", () => {
             expect(position.scope).toBe("group");
             expect(position.globalPermissions).toEqual(["jobs:create"]);
 
-            // The leader holds the group half, but no job rights of their own.
             const leaderAssign = await leaderClient.api.groups[
                 ":groupSlug"
             ].positions[":positionId"].holders.$post({

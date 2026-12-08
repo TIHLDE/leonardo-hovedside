@@ -5,19 +5,7 @@ import {
     integrationTest,
 } from "~/test/config/integration";
 
-/**
- * Å åpne ett arrangement for alumni.
- *
- * Retten til å melde seg på er en rolletilgang, ikke noe ved arrangementet, og
- * `alumni` er nettopp `member` uten den. Det gjorde «slipp alumni inn på denne
- * ene julebordet» umulig å si: den eneste bryteren som fantes ga dem
- * påmelding til alt.
- *
- * Testene sjekker derfor begge sider av flagget — at det åpner arrangementet
- * det står på, og at det ikke åpner noe annet.
- */
 describe("event open to alumni", () => {
-    /** De to baseline-rollene slik produksjon seeder dem. */
     async function seedBaselineRoles(ctx: IntegrationTestContext) {
         await createTestingRole(ctx, {
             name: "member",
@@ -91,7 +79,6 @@ describe("event open to alumni", () => {
             });
             expect(allowed.status).toBe(200);
 
-            // Flagget står på det ene arrangementet, ikke på kontoen.
             const rejected = await client.api.event[
                 ":eventId"
             ].registration.$post({
@@ -114,8 +101,6 @@ describe("event open to alumni", () => {
                 openToAlumni: true,
             });
 
-            // En konto som venter på godkjenning har ingen av rollene. Flagget
-            // sier «alumni», ikke «alle», og skal ikke slippe den inn.
             const stranger = await ctx.utils.createTestUser();
             await ctx.utils.acceptEventRules(stranger.id);
             const client = await ctx.utils.clientForUser(stranger);
@@ -177,8 +162,6 @@ describe("event open to alumni", () => {
             expect(created.status).toBe(201);
             const { eventId } = await created.json();
 
-            // Redigeringsskjemaet fylles fra detaljvisningen, så flagget må
-            // være med der for at avhukingen skal overleve en runde i skjemaet.
             const afterCreate = await client.api.event[":eventId"].$get({
                 param: { eventId },
             });

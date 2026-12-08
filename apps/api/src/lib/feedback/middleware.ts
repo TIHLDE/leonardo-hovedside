@@ -2,12 +2,6 @@ import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 
-/**
- * Check if a user wrote a piece of feedback.
- *
- * Feedback with no author (the member has since been deleted) is owned by
- * nobody — the `?? false` keeps a null author from matching a null user id.
- */
 export const isFeedbackAuthor = async (
     ctx: AppContext,
     feedbackId: string,

@@ -1,44 +1,7 @@
-/**
- * Who in a group may use bøter today, and what is missing for the rest.
- *
- * Read-only. Nothing here writes, so it is safe to point at production.
- *
- * ### Why this exists rather than a backfill
- *
- * Bøter in a study group are gated on `studyProgramMembership.feideActive` —
- * see `isFinesEligibleMember` — and that flag can only be written by the
- * member's own Feide login. Dataporten's discovery document lists no
- * `refresh_token` grant, and Photon does not request `offline_access`, so the
- * access token stored on a Feide account is short-lived and cannot be renewed.
- * `groups-api.dataporten.no/groups/me/groups` answers for the token's owner
- * and nobody else, and `client_credentials` buys an app token that cannot ask
- * on a member's behalf. There is therefore no credential with which a batch
- * job could fill the flag in for 128 people.
- *
- * What is left is telling the group who has to log in. That is what this
- * prints: the members who already qualify, the ones a single Feide sign-in
- * would fix, and the ones who have no Feide account linked at all and must
- * link one first.
- *
- * ### Usage
- *
- *     bun run src/scripts/fines-eligibility-report.ts <group-slug>
- *     bun run src/scripts/fines-eligibility-report.ts digital-samhandling --emails
- *
- * `--emails` adds a comma-separated address list per bucket, for sending the
- * nudge. Left off by default so an ordinary run does not spill 128 addresses
- * into a terminal that may be shared on a screen.
- */
-
 import { env } from "@leonardo/core/env";
 import { DISABLED_TIMEOUTS, createDb, schema } from "@leonardo/db";
 import { and, asc, eq } from "drizzle-orm";
 
-/**
- * Its own connection, with the request timeouts off: this walks every member
- * of a group one at a time and would otherwise trip the statement timeout the
- * API runs with.
- */
 const db = createDb({
     connectionString: env.DATABASE_URL,
     timeouts: DISABLED_TIMEOUTS,
@@ -78,12 +41,6 @@ async function main() {
 
     const isStudyGroup = group.type.toLowerCase() === "study";
 
-    /**
-     * The programme a study group projects, found by the slug the two share.
-     * Its absence is worth saying out loud: without it every member fails the
-     * check, and the cause is a missing `study_program` row rather than
-     * anything about the members.
-     */
     const program = isStudyGroup
         ? await db.query.studyProgram.findFirst({
               where: { slug },
@@ -158,15 +115,7 @@ async function main() {
     }
 
     const eligible = rows.filter((r) => r.feideActive === true);
-    /**
-     * Feide has answered, and the answer was "not enrolled". A login will not
-     * change this — only actually being a student again would.
-     */
     const lapsed = rows.filter((r) => r.feideActive === false);
-    /**
-     * We have never had an answer. One Feide sign-in settles it either way,
-     * which makes this the only bucket worth nudging.
-     */
     const unknown = rows.filter((r) => r.feideActive === null);
     const unknownWithFeide = unknown.filter((r) => r.hasFeideAccount);
     const unknownWithoutFeide = unknown.filter((r) => !r.hasFeideAccount);

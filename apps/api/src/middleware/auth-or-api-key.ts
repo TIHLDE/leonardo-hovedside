@@ -10,27 +10,16 @@ import type { ApiKey } from "~/lib/service/api-key";
 type AuthOrApiKeyVariables = {
     user?: AuthUser;
     apiKey?: ApiKey;
-    /** Set when the request was authenticated via an OAuth access token. */
     oauthClient?: { clientId: string; scopes: string[] };
     ctx: AppContext;
     service: AppServices;
 };
 
-/**
- * Middleware that requires one of:
- * - A valid OAuth access token (see `verifyJWTAccessToken`)
- * - A valid Photon API key (`Authorization: Bearer photon_...`)
- * - A Better Auth session cookie
- *
- * On success, exactly one of `user`+(optionally `oauthClient`) or `apiKey`
- * will be set on the context. If none succeeds, 401.
- */
 export const requireAuthOrApiKey = describeMiddleware(
     createMiddleware<{ Variables: AuthOrApiKeyVariables }>(async (c, next) => {
         const { auth } = c.get("ctx");
         const token = getBearerTokenFromHeader(c.req.header("Authorization"));
 
-        // 1. OAuth access token.
         const verified = await verifyJWTAccessToken(auth, token ?? undefined);
         if (verified) {
             c.set("user", userFromClaims(verified.sub, verified.payload));
@@ -44,7 +33,6 @@ export const requireAuthOrApiKey = describeMiddleware(
             return;
         }
 
-        // 2. Photon API key.
         if (token) {
             const apiKeyService = c.get("service").apiKey;
             const result = await apiKeyService.validate(token);
@@ -56,8 +44,6 @@ export const requireAuthOrApiKey = describeMiddleware(
             }
         }
 
-        // 3. Better Auth session cookie. The web client authenticates with
-        // cookies only — without this it could never reach these routes.
         const session = await auth.api.getSession({
             headers: c.req.raw.headers,
         });

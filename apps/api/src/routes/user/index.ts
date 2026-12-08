@@ -28,5 +28,4 @@ export const userRoutes = route()
     .route("/", updateUserBaselineRoleRoute)
     .route("/", approveUserRoute)
     .route("/", deleteUserRoute)
-    // Last: `/:id` is a catch-all and would otherwise swallow `/search`.
     .route("/", getUserRoute);

@@ -6,16 +6,6 @@ import { enforceExpiredPaymentDeadlines } from "~/lib/event/payment-sweep";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";
 
-/**
- * Betalingsfristen håndheves normalt av en forsinket jobb i køen. Køen ligger
- * i Redis, og prod-Redis har ingen varig lagring — en omstart tar med seg alle
- * forsinkede jobber. Fram til nå fantes det ingen vei tilbake: ingenting leste
- * `expires_at` fra basen, så en ubetalt plass ble aldri inndratt og ventelista
- * rykket aldri.
- *
- * Testene under fyrer aldri av timeren. De etterligner et køtap ved å la
- * fristen løpe ut i basen alene, og krever at sweepen tar den.
- */
 describe("betalingsfrist-sweep når køen har mistet jobben", () => {
     integrationTest(
         "inndrar den ubetalte plassen og rykker ventelista, uten at timeren fyrte",
@@ -43,8 +33,6 @@ describe("betalingsfrist-sweep når køen har mistet jobben", () => {
             });
             expect(obligation?.status).toBe("pending");
 
-            // Køtapet: jobben finnes ikke lenger, og fristen går ut i basen
-            // alene. Ingen timer fyres i denne testen.
             await ctx.db
                 .update(schema.eventPayment)
                 .set({ expiresAt: new Date(Date.now() - 60_000) })
@@ -63,7 +51,6 @@ describe("betalingsfrist-sweep når køen har mistet jobben", () => {
             });
             expect(closed?.status).toBe("failed");
 
-            // Poenget med å inndra plassen: den neste skal få den.
             const promoted = await ctx.db.query.eventRegistration.findFirst({
                 where: { eventId: event.id, userId: waiting.id },
             });
@@ -123,8 +110,6 @@ describe("betalingsfrist-sweep når køen har mistet jobben", () => {
                 where: { eventId: event.id, userId: member.id },
             });
 
-            // Betalt, men fristen står igjen i fortida — nøyaktig raden en
-            // sweep uten vett ville tatt.
             await ctx.db
                 .update(schema.eventPayment)
                 .set({

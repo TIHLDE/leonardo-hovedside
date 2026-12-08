@@ -32,7 +32,6 @@ export const createRoute = route().post(
         const body = c.req.valid("json");
         const { db, bucket } = c.get("ctx");
 
-        // Check if slug already exists
         const existingGroup = await db
             .select()
             .from(schema.group)
@@ -45,7 +44,6 @@ export const createRoute = route().post(
             });
         }
 
-        // Validate fines admin if provided
         if (body.finesAdminId) {
             const finesAdmin = await db
                 .select()
@@ -68,7 +66,6 @@ export const createRoute = route().post(
             })
             .returning();
 
-        // Etter lagringen: se promoteAssetUrls for hvorfor rekkefølgen teller.
         await promoteAssetUrls(bucket, [body.imageUrl, body.logoUrl]);
 
         return c.json(newGroup, 201);

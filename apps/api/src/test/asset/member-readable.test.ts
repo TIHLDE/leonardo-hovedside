@@ -45,8 +45,6 @@ describe("assets that require a session", () => {
             });
 
             expect(signedIn.status).toBe(200);
-            // Uten dette kan nginx eller en CDN servere bildet videre til noen
-            // som ikke er logget inn.
             expect(signedIn.headers.get("Cache-Control")).toBe(
                 "private, max-age=31536000, immutable",
             );

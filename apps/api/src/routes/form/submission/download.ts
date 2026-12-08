@@ -42,7 +42,6 @@ export const downloadSubmissionsRoute = route().get(
             });
         }
 
-        // Check if form exists
         const form = await db.query.form.findFirst({
             where: { id: formId },
             with: {
@@ -58,7 +57,6 @@ export const downloadSubmissionsRoute = route().get(
             });
         }
 
-        // Check permissions
         const canManage = await canManageForm({ db, ...ctx }, formId, user.id);
 
         if (!canManage) {
@@ -68,7 +66,6 @@ export const downloadSubmissionsRoute = route().get(
             });
         }
 
-        // Get submissions
         let submissions = await db.query.formSubmission.findMany({
             where: { formId },
             with: {
@@ -95,26 +92,12 @@ export const downloadSubmissionsRoute = route().get(
             );
         }
 
-        /**
-         * Study and class level per respondent, from the group projection —
-         * see `deriveStudyFromGroups`. Fetched for the whole export in one
-         * query rather than per row, and grouped here so the derivation stays
-         * the shared one. These two columns shipped empty until now.
-         */
         const submitterIds = uniq(submissions.map((s) => s.userId));
         const groupsByUser = await loadStudyGroupRows(
             { db, ...ctx },
             submitterIds,
         );
 
-        /**
-         * Class level rather than cohort year. A master's own intake is the
-         * year on their programme row, while their cohort — the group, the
-         * class level on their profile, the priority pools — is the bachelor
-         * year they started. The export said "studyyear 2026" about the person
-         * the site calls 4. klasse, so it now carries the one number every
-         * other surface agrees on.
-         */
         const headers = [
             "name",
             "email",
@@ -124,7 +107,6 @@ export const downloadSubmissionsRoute = route().get(
             ...form.fields.map((field) => field.title),
         ];
 
-        // Build CSV rows
         const rows = submissions.map((submission) => {
             const studyRows = groupsByUser.get(submission.userId) ?? [];
             const study = deriveStudyFromGroups(studyRows);
@@ -138,7 +120,6 @@ export const downloadSubmissionsRoute = route().get(
                 standing.isAlumni ? "ja" : "",
             ];
 
-            // Add answer for each field
             for (const field of form.fields) {
                 const answer = submission.answers.find(
                     (a) => a.fieldId === field.id,
@@ -149,10 +130,8 @@ export const downloadSubmissionsRoute = route().get(
                 }
 
                 if (answer.answerText) {
-                    // Text answer - replace newlines with spaces
                     row.push(answer.answerText.replace(/\n/g, " "));
                 } else if (answer.selectedOptions.length > 0) {
-                    // Selected options - join with commas
                     row.push(
                         answer.selectedOptions
                             .map((so) => so.option.title)
@@ -166,13 +145,11 @@ export const downloadSubmissionsRoute = route().get(
             return row;
         });
 
-        // Convert to CSV format
         const csvContent = [
             headers.map((h) => `"${h}"`).join(","),
             ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
         ].join("\n");
 
-        // Return CSV
         return new Response(csvContent, {
             headers: {
                 "Content-Type": "text/csv",

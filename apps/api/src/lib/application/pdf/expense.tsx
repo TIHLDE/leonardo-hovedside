@@ -5,20 +5,16 @@ import { pdfStyles as styles } from "./styles";
 export type ExpensePdfProps = {
     name: string;
     email: string;
-    /** Preformatted, e.g. "1 250 kr". */
     amount: string;
-    /** Preformatted, e.g. "25.07.2026". */
     date: string;
     description: string;
     accountNumber: string;
     groupName: string;
     budgetType: string;
     signature: string;
-    /** Receipts as `data:` URIs. */
     receipts: string[];
 };
 
-/** Utlegg. Ported from Utlegg/app/template/pdf.tsx. */
 export function ExpensePdf({
     name,
     email,

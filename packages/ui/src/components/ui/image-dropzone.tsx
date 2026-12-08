@@ -32,21 +32,8 @@ export interface ImageDropzoneProps {
     "aria-invalid"?: boolean;
     className?: string;
     labels?: Partial<DropzoneLabels>;
-    /**
-     * Which surface the image ends up on. When set, the preview is rendered in
-     * that surface's exact crop instead of a generic thumbnail, so the editor
-     * sees the published result before saving.
-     */
     preset?: ImagePresetName;
-    /**
-     * Already-uploaded image to show when nothing new has been picked. Lets an
-     * edit form open on the current image rather than an empty dropzone.
-     */
     existingImageUrl?: string | null;
-    /**
-     * Skip the in-browser downscale. Only for files that must reach the server
-     * byte for byte; the server still optimizes images either way.
-     */
     disableCompression?: boolean;
 }
 
@@ -79,16 +66,8 @@ const defaultLabels: DropzoneLabels = {
 
 type Preview = { file: File; url: string };
 
-/**
- * iPhone-bilder er HEIC, og filvelgeren skjuler alt som ikke står her:
- * «image/*» dekker dem ikke i alle nettlesere, så utvidelsene må med.
- */
 export const IMAGE_ACCEPT: Accept = { "image/*": [".heic", ".heif"] };
 
-/**
- * Bilder og PDF. Et bilag kommer like ofte som PDF på e-post som et bilde fra
- * kameraet, og da skal det ikke måtte skjermdumpes først.
- */
 export const IMAGE_AND_PDF_ACCEPT: Accept = {
     ...IMAGE_ACCEPT,
     "application/pdf": [".pdf"],
@@ -108,7 +87,6 @@ function formatType(file: File): string {
     return file.type.split("/")[1]?.toUpperCase() ?? "";
 }
 
-/** Filkort for et vedlegg nettleseren ikke kan vise som bilde. */
 function FileTile({ name, className }: { name: string; className?: string }) {
     return (
         <span
@@ -215,9 +193,6 @@ export function ImageDropzone({
                     try {
                         files = await compressImageFiles(accepted);
                     } catch (error) {
-                        // Et HEIC-bilde som ikke lot seg konvertere ender her.
-                        // Uten dette ble feilen en ubehandlet rejection og
-                        // sonen sto tom, som om ingenting var sluppet.
                         onError?.([
                             error instanceof Error
                                 ? error.message
@@ -269,9 +244,6 @@ export function ImageDropzone({
               labels,
           );
 
-    // With a preset and a single slot, the preview *is* the control: the editor
-    // clicks the framed image itself to swap it, exactly as it will look once
-    // published.
     const singlePresetPreview =
         preset && !multiple
             ? (previews[0]?.url ?? existingImageUrl ?? null)
@@ -381,9 +353,6 @@ export function ImageDropzone({
 
                 {previews.length > 0 && showSingleFrame && (
                     <div className="flex items-center justify-between gap-3">
-                        {/* The name is the only part allowed to grow, so a long
-                            filename is cut instead of wrapping the row onto a
-                            second line and pushing the size out of view. */}
                         <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
                             <span
                                 className="truncate"
@@ -445,8 +414,6 @@ function DropzonePreviewItem({
     const type = formatType(file);
     const isImage = isImageFile(file);
 
-    // With a preset, each item is shown in the published crop rather than as a
-    // row, so a batch upload is checked at a glance.
     if (preset) {
         return (
             <li className="flex flex-col gap-1">
@@ -565,7 +532,6 @@ function DropzonePreviewDialog({
                             className="max-h-[80vh] w-full rounded-lg object-contain"
                         />
                     ) : (
-                        // Nettleserens egen PDF-viser tar seg av blob-URL-en.
                         <iframe
                             src={preview.url}
                             title={preview.file.name}

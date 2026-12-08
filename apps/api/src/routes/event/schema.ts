@@ -10,10 +10,7 @@ import {
 } from "~/middleware/pagination";
 import { allergySchema } from "../user/schema";
 
-// ===== INPUT SCHEMAS (from lib/event/schema.ts) =====
-
 const eventMutationSchema = z.object({
-    // Core event info
     title: z
         .string()
         .max(256)
@@ -47,7 +44,6 @@ const eventMutationSchema = z.object({
         .optional()
         .meta({ description: "Alt text for the event image" }),
 
-    // Timing
     start: z.iso.datetime().meta({ description: "When the event starts" }),
     end: z.iso.datetime().meta({ description: "When the event ends" }),
     registrationStart: z.iso.datetime().nullable().meta({
@@ -63,7 +59,6 @@ const eventMutationSchema = z.object({
             "Deadline timestamp for when users cannot cancel anymore. After this, no-shows may receive strikes.",
     }),
 
-    // Participation & limits
     capacity: z.number().int().min(1).nullable().meta({
         description:
             "Maximum number of participants allowed. If null, no capacity limit.",
@@ -80,7 +75,6 @@ const eventMutationSchema = z.object({
             "Should users be allowed to join a waitlist if the event is full?",
     }),
 
-    // Priority & pools
     priorityPools: z
         .array(
             z.object({
@@ -99,17 +93,10 @@ const eventMutationSchema = z.object({
             description:
                 "Priority pools, ORed together. Each pool is one criterion: at most one group and at most one class level, ANDed. At least one of the two must be set. Pools are unordered — being in one is what counts, not which.",
         }),
-    priorityUserIds: z
-        .array(z.string())
-        .nullable()
-        // Valgfritt, i motsetning til `priorityPools`: feltet kom etter at
-        // API-et var i bruk, og et kall som ikke nevner det skal fortsatt
-        // opprette arrangementer — ikke feile på et felt det ikke kjenner.
-        .optional()
-        .meta({
-            description:
-                "User IDs prioritized individually, independent of the priority pools. A user named here is prioritized on their own — the pools' all-groups-must-match rule does not apply to them.",
-        }),
+    priorityUserIds: z.array(z.string()).nullable().optional().meta({
+        description:
+            "User IDs prioritized individually, independent of the priority pools. A user named here is prioritized on their own — the pools' all-groups-must-match rule does not apply to them.",
+    }),
     onlyAllowPrioritized: z.boolean().meta({
         description:
             "Only allow prioritized users to sign up. Can only be true if at least one priority pool has a criterion, or at least one user is in priorityUserIds.",
@@ -118,15 +105,11 @@ const eventMutationSchema = z.object({
         description:
             "Slug of the NTNU institute this event is reserved for (e.g. 'idi' or 'iik'). Only members of a study group belonging to that institute may sign up. Null — the default — leaves the event open to every institute.",
     }),
-    // Valgfritt av samme grunn som `priorityUserIds`: feltet kom etter at
-    // API-et var i bruk, og et kall som ikke nevner det skal fortsatt
-    // opprette arrangementer.
     openToAlumni: z.boolean().optional().meta({
         description:
             "Let alumni register too, not only active members. False — the default — leaves the event to active members. Gates registration only; it does not change who can see the event.",
     }),
 
-    // Strikes & enforcement
     canCauseStrikes: z.boolean().meta({
         description: "Can this event give strike penalties to users?",
     }),
@@ -134,14 +117,12 @@ const eventMutationSchema = z.object({
         description: "Should the system enforce strike rules for this event?",
     }),
 
-    // Payment
     isPaidEvent: z.boolean().meta({ description: "Is this a paid event?" }),
     price: z.number().min(0).nullable().meta({
         description:
             "Price in NOK for attending the event. Can only be set if isPaidEvent is true.",
     }),
 
-    // Misc
     contactPersonUserId: z.string().nullable().meta({
         description: "User ID of the primary contact person for the event",
     }),
@@ -153,25 +134,12 @@ const eventMutationSchema = z.object({
         description: "Should users be able to react to this event with emojis?",
     }),
 
-    // Visibility
     visibility: z.enum(eventVisibilityVariants).default("public").meta({
         description:
             "Who may see the event. 'public' is visible to everyone including logged-out visitors; 'members' hides it from unauthenticated callers.",
     }),
 });
 
-/**
- * Prioriteringsreglene som ikke trenger annet enn selve forespørselen.
- *
- * Delt av create og update så de to aldri kan komme i utakt; alt som må vite
- * hva en gruppe *er* ligger i `~/lib/event/validate-priority-pools`, fordi det
- * krever databasen.
- *
- * «Bare prioriterte kan melde seg på» trenger noen å slippe inn, og enten en
- * prioritert gruppe eller en navngitt person holder. Et arrangement som bare
- * slipper inn prioriterte uten å ha noen prioriterte er stengt for alle uten
- * å si det.
- */
 export function refinePriorityPools(
     val: {
         priorityPools?: Array<{
@@ -208,8 +176,6 @@ export function refinePriorityPools(
     const seen = new Set<string>();
 
     for (const [index, pool] of pools.entries()) {
-        // En pool som ikke spør om noe ville prioritert alle — slik havner et
-        // arrangement med en prioriteringsregel ingen kan feile.
         if (!hasCriterion(pool)) {
             ctx.addIssue({
                 code: "custom",
@@ -254,10 +220,6 @@ export const createEventSchema = Schema(
                     path: ["price"],
                 });
             }
-            // Betalte arrangementer gir aldri prikker. Regelen er absolutt:
-            // har man betalt, er pengene straffen nok, og man kan uansett
-            // ikke melde seg av (se registration/delete.ts). Da gir verken
-            // en avmeldingsfrist eller prikkflagget mening.
             if (val.canCauseStrikes) {
                 ctx.addIssue({
                     code: "custom",
@@ -326,9 +288,6 @@ export const createEventSchema = Schema(
                 });
             }
         } else if (!val.registrationEnd) {
-            // Motstykket til regelen over: `registrationEnd` er nullable for at
-            // arrangementer uten påmelding skal kunne opprettes, så et
-            // arrangement med påmelding må fortsatt oppgi en frist.
             ctx.addIssue({
                 code: "custom",
                 message:
@@ -337,8 +296,6 @@ export const createEventSchema = Schema(
             });
         }
 
-        // Feltene fylles ut i vilkårlig rekkefølge i admin-skjemaet, så
-        // rekkefølgen håndheves her i stedet for i datovelgeren.
         if (
             val.registrationStart &&
             val.registrationEnd &&
@@ -362,8 +319,6 @@ export const createEventSchema = Schema(
             });
         }
 
-        // `capacity` er et påkrevd felt, så et arrangement uten påmelding må
-        // kunne sende null. Det er bare et faktisk tak som ikke gir mening.
         if (!val.requiresSigningUp && val.capacity != null) {
             ctx.addIssue({
                 code: "custom",
@@ -395,7 +350,6 @@ export const updateEventSchema = Schema(
                     path: ["price"],
                 });
             }
-            // Se create-skjemaet: betalte arrangementer gir aldri prikker.
             if (val.canCauseStrikes) {
                 ctx.addIssue({
                     code: "custom",
@@ -461,7 +415,6 @@ export const updateEventSchema = Schema(
                     path: ["allowWaitlist"],
                 });
             }
-            // Se kommentaren i create-skjemaet: null betyr «ingen kapasitet».
             if (val.capacity != null) {
                 ctx.addIssue({
                     code: "custom",
@@ -471,7 +424,6 @@ export const updateEventSchema = Schema(
                 });
             }
         }
-        // Se create-skjemaet.
         if (
             val.registrationStart &&
             val.registrationEnd &&
@@ -541,10 +493,6 @@ export const eventListFilterSchema = PaginationSchema.extend({
     search: z.string().optional().meta({
         description: "Search term to filter events by title",
     }),
-    // Accepts both "?category=a,b" and "?category=a&category=b": Hono hands a
-    // repeated param over as an array, while clients that serialise a list into
-    // a single param send it comma-joined. preprocess (rather than a union)
-    // keeps the documented type a plain string array.
     category: z
         .preprocess((value) => {
             if (value === undefined) return undefined;
@@ -561,8 +509,6 @@ export const eventListFilterSchema = PaginationSchema.extend({
             description:
                 "Only return events in these category slugs. Omit to return every category.",
         }),
-    // stringbool parses the "true"/"false" a query string actually carries;
-    // the meta type keeps it a boolean in OpenAPI, where that encoding is implied.
     expired: z.stringbool().optional().meta({
         type: "boolean",
         description:
@@ -589,8 +535,6 @@ export const eventListFilterSchema = PaginationSchema.extend({
             "How to order the result. 'upcoming' puts ongoing and future events first, soonest first, with past events after them most-recent-first. 'newest' and 'oldest' sort every event by start time, descending and ascending respectively. Omit to keep the legacy default: ascending when expired=false, descending otherwise.",
     }),
 });
-
-// ===== RESPONSE SCHEMAS =====
 
 export const eventDetailSchema = Schema(
     "Event",
@@ -989,10 +933,6 @@ export const favoriteEventsSchema = Schema(
     ),
 );
 
-/**
- * The registrations that still lie ahead. No category filter: activities are
- * ordinary events with the `aktivitet` category, so they belong here too.
- */
 export const myUpcomingEventsSchema = Schema(
     "MyUpcomingEvents",
     z.array(
@@ -1087,9 +1027,6 @@ const paymentStatusSchema = z.enum(["pending", "paid", "refunded", "failed"]);
 
 const paymentFlagSchema = z.enum(["provider_unreachable", "paid_without_spot"]);
 
-/**
- * Slim payment view attached to an admin's registration listing.
- */
 export const registrationPaymentSchema = Schema(
     "EventRegistrationPayment",
     z.object({
@@ -1172,8 +1109,6 @@ export const eventRegistrationListResponseSchema = Schema(
             .describe("List of registered users (paginated)"),
     }),
 );
-
-// ===== ALLERGIER =====
 
 const eventParticipantAllergySchema = Schema(
     "EventParticipantAllergies",

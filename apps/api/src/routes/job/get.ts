@@ -41,7 +41,6 @@ export const getRoute = route().get(
             });
         }
 
-        // Add computed "expired" field
         const now = new Date();
         const jobWithExpired = {
             ...job,

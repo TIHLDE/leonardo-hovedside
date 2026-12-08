@@ -2,17 +2,9 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import { cn } from "#/lib/utils";
 
-// Squared variant of the official Vipps button
-// (https://developer.vippsmobilepay.com/docs/knowledge-base/buttons/), using
-// rounded-lg to match the rest of the design system's buttons.
-// Brand: #ff5b24 idle, #ff985f hover, #db460f active, #c9c6d7 disabled.
 const vippsButtonClass =
     "flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#ff5b24] px-6 text-[18.5px] font-semibold text-white transition-colors duration-200 ease-out hover:bg-[#ff985f] active:bg-[#db460f] disabled:cursor-not-allowed disabled:bg-[#c9c6d7]";
 
-/**
- * The official Vipps wordmark, rendered with `currentColor` so it inherits the
- * button's text color.
- */
 function VippsWordmark() {
     return (
         <svg
@@ -35,17 +27,9 @@ function VippsWordmark() {
 }
 
 export type VippsButtonProps = ButtonPrimitive.Props & {
-    /** Shows a busy state and disables interaction. */
     loading?: boolean;
 };
 
-/**
- * Brand-compliant "Betal med Vipps" button.
- *
- * Renders the official Vipps colors and wordmark. It is a self-contained brand
- * element and is intentionally not themeable — use a regular `Button` for
- * anything that should follow the app theme.
- */
 function VippsButton({
     className,
     loading = false,
