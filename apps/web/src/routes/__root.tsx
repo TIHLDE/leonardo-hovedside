@@ -5,6 +5,7 @@ import {
     createRootRoute,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { SessionProvider } from "#/components/auth/session-provider";
 import { SiteFooter } from "#/components/site/site-footer";
 import { SiteHeader } from "#/components/site/site-header";
 import appCss from "../styles.css?url";
@@ -31,13 +32,15 @@ export const Route = createRootRoute({
 
 function Layout() {
     return (
-        <div className="flex min-h-dvh flex-col">
-            <SiteHeader />
-            <main className="flex-1">
-                <Outlet />
-            </main>
-            <SiteFooter />
-        </div>
+        <SessionProvider>
+            <div className="flex min-h-dvh flex-col">
+                <SiteHeader />
+                <main className="flex-1">
+                    <Outlet />
+                </main>
+                <SiteFooter />
+            </div>
+        </SessionProvider>
     );
 }
 

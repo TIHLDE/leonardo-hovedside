@@ -1,7 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { UserIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@leonardo/ui/utils";
+import { UserButton } from "#/components/auth/user-button";
 import { HEADER_NAV } from "#/lib/navigation";
 import { LogoMark } from "./logo-mark";
 import { SiteMenu } from "./site-menu";
@@ -84,13 +84,7 @@ export function SiteHeader() {
                     </ul>
                 </nav>
                 <SiteMenu />
-                <Link
-                    to="/login"
-                    aria-label="Logg inn"
-                    className="grid size-7 place-items-center"
-                >
-                    <UserIcon className="size-6" strokeWidth={2} />
-                </Link>
+                <UserButton />
             </div>
         </header>
     );

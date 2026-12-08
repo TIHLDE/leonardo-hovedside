@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ForBedrifterRouteImport } from './routes/for-bedrifter'
+import { Route as GlemtPassordRouteImport } from './routes/glemt-passord'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NyttPassordRouteImport } from './routes/nytt-passord'
 import { Route as OverhortRouteImport } from './routes/overhort'
+import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as SiFraRouteImport } from './routes/si-fra'
 import { Route as ThesignRouteImport } from './routes/thesign'
 import { Route as ArrangementerIndexRouteImport } from './routes/arrangementer/index'
@@ -35,14 +38,29 @@ const ForBedrifterRoute = ForBedrifterRouteImport.update({
   path: '/for-bedrifter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GlemtPassordRoute = GlemtPassordRouteImport.update({
+  id: '/glemt-passord',
+  path: '/glemt-passord',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NyttPassordRoute = NyttPassordRouteImport.update({
+  id: '/nytt-passord',
+  path: '/nytt-passord',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OverhortRoute = OverhortRouteImport.update({
   id: '/overhort',
   path: '/overhort',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SiFraRoute = SiFraRouteImport.update({
@@ -104,8 +122,11 @@ const StillingsannonserIdRoute = StillingsannonserIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/for-bedrifter': typeof ForBedrifterRoute
+  '/glemt-passord': typeof GlemtPassordRoute
   '/login': typeof LoginRoute
+  '/nytt-passord': typeof NyttPassordRoute
   '/overhort': typeof OverhortRoute
+  '/profil': typeof ProfilRoute
   '/si-fra': typeof SiFraRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
@@ -121,8 +142,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/for-bedrifter': typeof ForBedrifterRoute
+  '/glemt-passord': typeof GlemtPassordRoute
   '/login': typeof LoginRoute
+  '/nytt-passord': typeof NyttPassordRoute
   '/overhort': typeof OverhortRoute
+  '/profil': typeof ProfilRoute
   '/si-fra': typeof SiFraRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
@@ -139,8 +163,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/for-bedrifter': typeof ForBedrifterRoute
+  '/glemt-passord': typeof GlemtPassordRoute
   '/login': typeof LoginRoute
+  '/nytt-passord': typeof NyttPassordRoute
   '/overhort': typeof OverhortRoute
+  '/profil': typeof ProfilRoute
   '/si-fra': typeof SiFraRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
@@ -158,8 +185,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/for-bedrifter'
+    | '/glemt-passord'
     | '/login'
+    | '/nytt-passord'
     | '/overhort'
+    | '/profil'
     | '/si-fra'
     | '/thesign'
     | '/arrangementer/$slug'
@@ -175,8 +205,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/for-bedrifter'
+    | '/glemt-passord'
     | '/login'
+    | '/nytt-passord'
     | '/overhort'
+    | '/profil'
     | '/si-fra'
     | '/thesign'
     | '/arrangementer/$slug'
@@ -192,8 +225,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/for-bedrifter'
+    | '/glemt-passord'
     | '/login'
+    | '/nytt-passord'
     | '/overhort'
+    | '/profil'
     | '/si-fra'
     | '/thesign'
     | '/arrangementer/$slug'
@@ -210,8 +246,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ForBedrifterRoute: typeof ForBedrifterRoute
+  GlemtPassordRoute: typeof GlemtPassordRoute
   LoginRoute: typeof LoginRoute
+  NyttPassordRoute: typeof NyttPassordRoute
   OverhortRoute: typeof OverhortRoute
+  ProfilRoute: typeof ProfilRoute
   SiFraRoute: typeof SiFraRoute
   ThesignRoute: typeof ThesignRoute
   ArrangementerSlugRoute: typeof ArrangementerSlugRoute
@@ -241,6 +280,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForBedrifterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/glemt-passord': {
+      id: '/glemt-passord'
+      path: '/glemt-passord'
+      fullPath: '/glemt-passord'
+      preLoaderRoute: typeof GlemtPassordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -248,11 +294,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nytt-passord': {
+      id: '/nytt-passord'
+      path: '/nytt-passord'
+      fullPath: '/nytt-passord'
+      preLoaderRoute: typeof NyttPassordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/overhort': {
       id: '/overhort'
       path: '/overhort'
       fullPath: '/overhort'
       preLoaderRoute: typeof OverhortRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/si-fra': {
@@ -338,8 +398,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ForBedrifterRoute: ForBedrifterRoute,
+  GlemtPassordRoute: GlemtPassordRoute,
   LoginRoute: LoginRoute,
+  NyttPassordRoute: NyttPassordRoute,
   OverhortRoute: OverhortRoute,
+  ProfilRoute: ProfilRoute,
   SiFraRoute: SiFraRoute,
   ThesignRoute: ThesignRoute,
   ArrangementerSlugRoute: ArrangementerSlugRoute,

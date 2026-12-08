@@ -158,6 +158,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0166. TheSign bruker TÖDDEL-arkivet i API-et](0166-thesign-bruker-toddel.md)
 - [0167. Styresiden henter verv fra en egen offentlig rute](0167-styret-offentlig-vervliste.md)
 - [0168. «Si fra» sendes på e-post og lagres ikke](0168-si-fra-sendes-pa-epost.md)
+- [0169. Nettsiden logger inn med fetch mot Better Auth, uten auth-klienten](0169-innlogging-uten-auth-klient.md)
 
 ## Arrangementer, påmelding og betaling
 
