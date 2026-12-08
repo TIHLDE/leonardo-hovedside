@@ -12,16 +12,20 @@ export const Route = createFileRoute("/")({
     loader: async () => {
         const [upcoming, past, news] = await Promise.allSettled([
             apiGet("/api/event", {
-                expired: false,
-                ordering: "oldest",
-                pageSize: LANDING_EVENT_COUNT,
+                query: {
+                    expired: false,
+                    ordering: "oldest",
+                    pageSize: LANDING_EVENT_COUNT,
+                },
             }),
             apiGet("/api/event", {
-                expired: true,
-                ordering: "newest",
-                pageSize: LANDING_EVENT_COUNT,
+                query: {
+                    expired: true,
+                    ordering: "newest",
+                    pageSize: LANDING_EVENT_COUNT,
+                },
             }),
-            apiGet("/api/news", { pageSize: 1 }),
+            apiGet("/api/news", { query: { pageSize: 1 } }),
         ]);
         return {
             events:

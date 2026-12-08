@@ -119,6 +119,16 @@ Rekkefølgen er satt av Figma: toppbilde, sponsorstripe, arrangementer, nyheter 
 - På forsiden blir logoen i header en pil til toppen så snart man har bladd.
 - Feiler API-et, viser seksjonen en kort melding, og resten av siden virker.
 
+## Arrangementer
+
+Figma har listesiden («arragementer»), men kortene er tomme rammer og detaljsiden er ikke tegnet.
+
+- Toppfeltet er blå 500 og 512 px høyt, som i Figma. Figma har «(BILDE)» der. Til et bilde kommer, står sidetittelen der (`PageBanner`).
+- «KOMMENDE» (30 px) og «TIDLIGERE» (24 px) med kort i tre kolonner, 436 px brede og 14 px mellom. Tidligere arrangementer vises seks om gangen med «Vis flere».
+- Kortet er det samme som på forsiden (`EventCard`): bilde med kantlinje og tittel og dato under. På forsiden har det skygge (`raised`), i rutenettet ikke, fordi 14 px mellom kortene er for lite til skyggen.
+- Detaljsiden er satt sammen av de samme delene: bildet til venstre, tittel med `text-display`, fakta i en liste, en boks med påmeldingsstatus og beskrivelsen som markdown (`MarkdownView`).
+- Påmeldingsstatus regnes ut i `apps/web/src/lib/registration.ts`, med tester.
+
 ## Bevegelse
 
 Felles easing ligger i `styles.css` (`--ease-out`, `--ease-in-out`, `--ease-drawer`), og inngangsanimasjon gjøres med `data-slot="reveal"` og `data-slot="stagger"`. Alt respekterer `prefers-reduced-motion`. Figma beskriver tre egne animasjoner, som lages når forsiden bygges:
@@ -142,7 +152,11 @@ Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i
 | `NotFound`              | 404-siden                                                                       | Feil fra API-et                   |
 | `LogoMark`, `LogoArrow` | Logoen som SVG i `currentColor`, og som pil der L-en dyttes ved hover           | Bilder av logoen i full størrelse |
 | `SectionHeading`        | Klikkbar seksjonstittel med `text-display`                                      | Sidetitler                        |
+| `EventCard`             | Arrangementskort med bilde, tittel og dato, lenker til detaljsiden              | Nyheter                           |
+| `EventGrid`             | Kort i én, to eller tre kolonner                                                | Den sidelengse lista på forsiden  |
+| `PageBanner`            | Blått toppfelt med sidetittel på listesider                                     | Forsiden                          |
+| `RegistrationInfo`      | Påmeldingsstatus og knapp på detaljsiden                                        | Selve påmeldingen                 |
 
 Bilder fra Figma ligger i `apps/web/public/figma` og brukes med faste `width` og `height`, så siden ikke hopper når de lastes. Ikoner er Lucide (`lucide-react`), som i Figma.
 
-Arrangementskort, Overhørt-båndet og logoen som blir en pil, lages når sidene trenger dem, og føres inn her.
+Nye komponenter lages når sidene trenger dem, og føres inn her.
