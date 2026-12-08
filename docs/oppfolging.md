@@ -4,10 +4,8 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 
 ## Før lansering (TIHLDE-verdier som må byttes)
 
-- `packages/core/src/env.ts` og `.env.example`: `COMPANY_CONTACT_EMAIL`, `ACCOUNT_APPROVAL_NOTIFY_EMAIL` og `ACCOUNT_HELP_EMAIL` peker midlertidig på `webkom@industrielldesign.no`. Bytt til riktige rolleadresser når Leonardo har bestemt dem.
 - `packages/db/src/schema/org.ts`, `apps/api/src/lib/application/groups.ts` og `apps/api/src/lib/event/validate-priority-pools.ts`: gruppetypen `tihlde` (hele foreningen) bør få et nøytralt navn sammen med ny seed.
 
-- `apps/api/src/lib/application/recipients.ts` og `groups.ts`: mottakeradressene på `tihlde.org` og `okonomiansvarlig.<slug>@tihlde.org` må byttes eller gjøres konfigurerbare ([ADR-0122](adr/0122-soknader-mottakeradresser.md)).
 - `packages/email/src/components/theme.ts`: `colors.brand` er TIHLDE-blå (`#1c458a`) ([ADR-0134](adr/0134-epostmaler-rendring.md)).
 - `packages/ui/src/styles.css`: fargepaletten er bygget fra TIHLDE-logoen og må byttes når Leonardo har sitt design; mål kontrasten på nytt ([ADR-0002](adr/0002-tema-tokens.md)).
 - `.github/workflows/deploy.yml`: deploy-mål (`deploy-king.tihlde.org`), `TIHLDE/tihlde-workflows` og `DEPLOY_RECEIVER_TOKEN` hører til TIHLDEs infrastruktur ([ADR-0020](adr/0020-release-med-tag.md)).
@@ -16,7 +14,9 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `apps/web`: OAuth-sidene `login` og `/oauth/consent` må finnes på nettsiden, fordi API-et peker dit ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
 - `packages/auth/src/feide.ts`: `TIHLDE_CAMPUS`, `ALLOWED_PROGRAM_CODES` og campuslogikken må settes for Leonardos programmer ([ADR-0067](adr/0067-feide-campus-fra-emnekoder.md)).
 - `packages/auth/src/academic-year.ts`: `MASTER_STUDY_SLUGS` og `programmeLength` (standard 3) antar 3-årig bachelor og toårig master. Sjekk mot industridesign før alumni-reglene stoles på ([ADR-0074](adr/0074-master-og-klassetrinn.md)).
-- `apps/api/src/db/seed/org.ts`: instituttene (IDI/IIK), studieprogrammene, `HS_EXCLUDED_PREFIXES` og vervene er TIHLDEs. Leonardo må seede sine egne og bestemme om styret skal ha samme tilgangsmodell ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
+- `apps/api/src/db/seed/org.ts`: grupper, verv og adresser er Leonardos (fra industrielldesign.no). Institutter og studieprogrammer er fortsatt TIHLDEs og byttes sammen med Feide-programkodene. Sjekk med styret at tilgangene per verv stemmer ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
+- `apps/api/src/lib/application/recipients.ts`: søknadstypene `sports_support` og `hs_case` er TIHLDEs. Spør Leonardo hvilke søknader de vil ha.
+- `packages/auth/src/de-eldstes-raad.ts`: De Eldstes Raad er en TIHLDE-ordning og opprettes ikke lenger i seeden. Fjern koden hvis Leonardo ikke vil ha den.
 - `apps/api/src/lib/asset/index.ts`: `MAX_FILE_SIZE` (50 MB) er valgt ut fra TÖDDEL. Vurder ut fra hva Leonardo laster opp, og hold nginx i takt ([ADR-0051](adr/0051-filstorrelse-og-nginx.md)).
 - `apps/api/src/lib/event/strikes.ts` og `no-show.ts`: frysperioder, ventetider og antall prikker er TIHLDEs regler ([ADR-0146](adr/0146-prikkenes-levetid-og-no-show.md)).
 - `packages/db/src/schema/event.ts`: `priority_pool_group` er et arkiv fra TIHLDE. En ny Leonardo-database har ingen rader å bevare ([ADR-0142](adr/0142-prioriteringspooler.md)).

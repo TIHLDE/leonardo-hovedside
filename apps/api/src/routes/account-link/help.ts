@@ -82,7 +82,7 @@ export const accountLinkHelpRoute = route().post(
             );
             throw new HTTPException(500, {
                 message:
-                    "Kunne ikke sende forespørselen. Prøv igjen om litt, eller send en e-post til webkom@industrielldesign.no.",
+                    "Kunne ikke sende forespørselen. Prøv igjen om litt, eller send en e-post til websjef@industrielldesign.no.",
             });
         }
 

@@ -1035,7 +1035,7 @@ describe("group members", () => {
                 const client = await ctx.utils.clientForUser(president);
 
                 const hs = await ctx.utils.createTestGroup({
-                    slug: "hs",
+                    slug: "styret",
                     name: "Hovedstyret",
                     type: "board",
                 });
@@ -1083,7 +1083,7 @@ describe("group members", () => {
                 const client = await ctx.utils.clientForUser(president);
 
                 const hs = await ctx.utils.createTestGroup({
-                    slug: "hs",
+                    slug: "styret",
                     name: "Hovedstyret",
                     type: "board",
                 });

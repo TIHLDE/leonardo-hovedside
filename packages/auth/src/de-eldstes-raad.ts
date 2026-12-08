@@ -9,7 +9,7 @@ import {
 
 export const DE_ELDSTES_RAAD_SLUG = "de-eldstes-raad";
 
-const HS_GROUP_SLUG = "hs";
+const BOARD_GROUP_SLUG = "styret";
 
 const FORVALTNING_GROUP_SLUG = "forvaltningsgruppen";
 
@@ -28,7 +28,7 @@ export async function syncDeEldstesRaad(
                 and(
                     eq(groupMembership.userId, userId),
                     inArray(groupMembership.groupSlug, [
-                        HS_GROUP_SLUG,
+                        BOARD_GROUP_SLUG,
                         FORVALTNING_GROUP_SLUG,
                     ]),
                 ),
@@ -43,7 +43,7 @@ export async function syncDeEldstesRaad(
                 and(
                     eq(groupMembershipHistory.userId, userId),
                     inArray(groupMembershipHistory.groupSlug, [
-                        HS_GROUP_SLUG,
+                        BOARD_GROUP_SLUG,
                         FORVALTNING_GROUP_SLUG,
                         DE_ELDSTES_RAAD_SLUG,
                     ]),
@@ -57,7 +57,7 @@ export async function syncDeEldstesRaad(
 
     const qualifies = seats.some(
         (seat) =>
-            seat.groupSlug === HS_GROUP_SLUG ||
+            seat.groupSlug === BOARD_GROUP_SLUG ||
             (seat.groupSlug === FORVALTNING_GROUP_SLUG &&
                 seat.role === "leader"),
     );

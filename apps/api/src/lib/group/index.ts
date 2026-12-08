@@ -254,7 +254,7 @@ export async function updateGroupMemberRole(
     await syncDeEldstesRaad(db, userId);
 }
 
-export const HS_GROUP_SLUG = "hs";
+export const BOARD_GROUP_SLUG = "styret";
 
 export const DEFAULT_LEADER_PERMISSIONS = [
     "events:create",
@@ -286,14 +286,14 @@ export function isArchivableGroup(group: {
     studyProgramId: number | null;
 }): boolean {
     return (
-        group.slug !== HS_GROUP_SLUG &&
+        group.slug !== BOARD_GROUP_SLUG &&
         !isDerivedGroupType(group.type) &&
         group.studyProgramId === null
     );
 }
 
 export function allowsNonMemberLeader(group: { slug: string }): boolean {
-    return group.slug === HS_GROUP_SLUG;
+    return group.slug === BOARD_GROUP_SLUG;
 }
 
 export async function canManageGroup(

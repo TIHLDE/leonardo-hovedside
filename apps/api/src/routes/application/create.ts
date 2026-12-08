@@ -153,19 +153,9 @@ export const createExpenseRoute = route().post(
         const group = await requireGroup(ctx, body.groupSlug);
 
         if (body.ccEmail) {
-            const ccGroup = await ctx.db.query.group.findFirst({
-                where: {
-                    slug: body.ccEmail
-                        .replace(/^okonomiansvarlig\./, "")
-                        .replace(/@tihlde\.org$/, ""),
-                },
-                columns: { slug: true, type: true },
-            });
-
             const isValidCc =
-                ccGroup !== undefined &&
-                isSelectableGroupType(ccGroup.type) &&
-                financeEmailForGroup(ccGroup.slug) === body.ccEmail;
+                isSelectableGroupType(group.type) &&
+                financeEmailForGroup(group.slug) === body.ccEmail;
 
             if (!isValidCc) {
                 throw HTTPAppException.BadRequest(

@@ -1,11 +1,14 @@
 import type { ApplicationType } from "@leonardo/db/schema";
+import { FINANCE_EMAIL as FINANCE } from "./groups";
+
+const LEADER = "ilpresidente@industrielldesign.no";
 
 const recipientsByType: Record<ApplicationType, string[]> = {
-    expense: ["finansminister@tihlde.org"],
-    support: ["finansminister@tihlde.org", "hs@tihlde.org"],
-    sports_support: ["idkomleder@tihlde.org", "idkom@tihlde.org"],
-    hs_case: ["hs@tihlde.org"],
-    company_contact: ["naeringslivsminister@tihlde.org"],
+    expense: [FINANCE],
+    support: [FINANCE, LEADER],
+    sports_support: [FINANCE],
+    hs_case: [LEADER],
+    company_contact: ["bedriftskontakt@industrielldesign.no"],
 };
 
 export function recipientsFor(type: ApplicationType): string[] {

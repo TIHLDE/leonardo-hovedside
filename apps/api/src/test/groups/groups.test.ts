@@ -867,7 +867,7 @@ describe("groups", () => {
                     })
                     .returning();
 
-                await ctx.utils.createTestGroup({ slug: "hs" });
+                await ctx.utils.createTestGroup({ slug: "styret" });
                 await ctx.utils.createTestGroup({
                     slug: "archive-study",
                     type: "STUDY",
@@ -887,7 +887,7 @@ describe("groups", () => {
                 await ctx.utils.createTestGroup({ slug: "archive-ordinary" });
 
                 for (const slug of [
-                    "hs",
+                    "styret",
                     "archive-study",
                     "archive-cohort",
                     "archive-program-group",
