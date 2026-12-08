@@ -21,6 +21,8 @@ This is a **Turborepo monorepo** using **Bun** as the package manager and runtim
 ```
 leonardo-hovedside/
 ├── apps/
+│   ├── web/                     # Nettsiden, TanStack Start (@leonardo/web)
+│   │   └── src/components/site/ # Header, meny og footer fra Figma
 │   └── api/                     # Hono API server (@leonardo/api)
 │       ├── src/
 │       │   ├── routes/          # API route handlers

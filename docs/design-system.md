@@ -64,7 +64,9 @@ Font: Helvetica (`font-sans`), med Arial som reserve. Overhørt-sitater bruker `
 | `text-sm font-bold uppercase tracking-wide` | 14–15 px  | Menypunkter i header                                          |
 | `text-xs`                                   | 12 px     | Dato og små etiketter                                         |
 
-`text-display` er fet, skrå, med store bokstaver og 0,05em sperring. Skyggen settes med `--display-shadow`, for eksempel `[--display-shadow:var(--color-leo-pink-900)]` på rosa overskrift. På mobil skaleres overskriftene ned til `text-4xl`.
+`text-display` er fet, skrå, med store bokstaver og 0,05em sperring. Skyggen settes med `display-shadow-<farge>`, for eksempel `display-shadow-leo-pink-900` på rosa overskrift.
+
+Sperring: `tracking-nav` (0,03em) på menypunkter i header og `tracking-cta` (−0,07em) på den store «si fra!»-knappen. På mobil skaleres overskriftene ned til `text-4xl`.
 
 ## Avstand
 
@@ -89,6 +91,16 @@ Målene er fra Figma på 1440 px bredde.
 | `rounded-pill` | Pilleknapper, som «si fra!»   |
 | `rounded-full` | Avatarer og runde ikonknapper |
 
+## Skygger
+
+Figma bruker harde, forskjøvne skygger.
+
+| Klasse          | Mål                           | Brukes til                                     |
+| --------------- | ----------------------------- | ---------------------------------------------- |
+| `shadow-header` | 0 1 px 4 px, 25 % svart       | Header                                         |
+| `shadow-raised` | 8 px 8 px 4 px, 25 % svart    | Pilleknapper som skal løfte seg, som «si fra!» |
+| `shadow-panel`  | −16 px 16 px 4 px, 25 % svart | Menypanelet                                    |
+
 ## Bevegelse
 
 Felles easing ligger i `styles.css` (`--ease-out`, `--ease-in-out`, `--ease-drawer`), og inngangsanimasjon gjøres med `data-slot="reveal"` og `data-slot="stagger"`. Alt respekterer `prefers-reduced-motion`. Figma beskriver tre egne animasjoner, som lages når forsiden bygges:
@@ -99,4 +111,18 @@ Felles easing ligger i `styles.css` (`--ease-out`, `--ease-in-out`, `--ease-draw
 
 ## Komponenter
 
-Komponentene i `packages/ui` er shadcn på Base UI. De arver fargene og hjørnene over. Leonardo-spesifikke komponenter (header, logo, arrangementskort, Overhørt-bånd) lages i egne PR-er når sidene trenger dem, og føres inn her.
+Komponentene i `packages/ui` er shadcn på Base UI. De arver fargene og hjørnene over.
+
+Rammen rundt alle sider ligger i `apps/web/src/components/site`. Lenkene står i `apps/web/src/lib/navigation.ts`, så header og meny endres ett sted.
+
+| Komponent         | Til                                                                             | Ikke til                   |
+| ----------------- | ------------------------------------------------------------------------------- | -------------------------- |
+| `SiteHeader`      | Blå toppstripe med logo, tre lenker (skjult under `lg`), meny og innlogging     | Sidespesifikke knapper     |
+| `SiteMenu`        | Panelet fra høyre med alle seksjoner og «Om Leonardo», med Vitruvius-mannen bak | Undermenyer på enkeltsider |
+| `SiteFooter`      | «Har du opplevd noe ugreit?», «si fra!», samarbeidspartnere og ordmerket        | Kontaktinfo per side       |
+| `PagePlaceholder` | Tittel og «kommer snart» på sider som ikke er bygget                            | Ferdige sider              |
+| `NotFound`        | 404-siden                                                                       | Feil fra API-et            |
+
+Bilder fra Figma ligger i `apps/web/public/figma` og brukes med faste `width` og `height`, så siden ikke hopper når de lastes. Ikoner er Lucide (`lucide-react`), som i Figma.
+
+Arrangementskort, Overhørt-båndet og logoen som blir en pil, lages når sidene trenger dem, og føres inn her.

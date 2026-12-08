@@ -8,8 +8,9 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 
 - `.github/workflows/deploy.yml`: deploy-mål (`deploy-king.tihlde.org`), `TIHLDE/tihlde-workflows` og `DEPLOY_RECEIVER_TOKEN` hører til TIHLDEs infrastruktur ([ADR-0020](adr/0020-release-med-tag.md)).
 - `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) ble fylt av et skript i den gamle frontenden. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
-- `apps/web`: må sette opp `@shadcn/lint` på nytt, ellers håndheves ikke regelen om at UI-pakken eier utseendet ([ADR-0001](adr/0001-ui-eier-utseendet.md)).
-- `apps/web`: OAuth-sidene `login` og `/oauth/consent` må finnes på nettsiden, fordi API-et peker dit ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
+- `apps/web`: `/login` er bare en plassholder, og `/oauth/consent` finnes ikke ennå. API-et peker til begge ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
+- `apps/web`: sidene bak lenkene i header og meny er plassholdere ([ADR-0164](adr/0164-nettsiden-i-apps-web.md)). Partnerlogoene i footeren lenker ingen steder, fordi Figma ikke har adresser.
+- `apps/web`: deploy på Drift trenger en server (Nitro eller tilsvarende) og en Docker-jobb for nettsiden.
 - `apps/api/src/db/seed/org.ts`: grupper, verv og adresser er Leonardos (fra industrielldesign.no). Institutt (IPD) og studieprogram (MTDESIG) er også Leonardos ([ADR-0161](adr/0161-studieprogrammer-i-en-liste.md)). Sjekk med styret at tilgangene per verv stemmer ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
 - `packages/auth/src/de-eldstes-raad.ts`: De Eldstes Raad er en TIHLDE-ordning og opprettes ikke lenger i seeden. Fjern koden hvis Leonardo ikke vil ha den.
 - `apps/api/src/lib/asset/index.ts`: `MAX_FILE_SIZE` (50 MB) er valgt ut fra TÖDDEL. Vurder ut fra hva Leonardo laster opp, og hold nginx i takt ([ADR-0051](adr/0051-filstorrelse-og-nginx.md)).
