@@ -152,7 +152,7 @@ export const createApp = async (variables?: Variables) => {
                     info: {
                         title: "Leonardo API",
                         version: "1.0.0",
-                        description: "TIHLDEs nye backend",
+                        description: "API-et til Leonardo",
                     },
                     servers: [
                         {
@@ -160,7 +160,7 @@ export const createApp = async (variables?: Variables) => {
                             description: "Local Server",
                         },
                         {
-                            url: "https://photon.tihlde.org",
+                            url: "https://api.industrielldesign.no",
                             description: "Production Server",
                         },
                     ],

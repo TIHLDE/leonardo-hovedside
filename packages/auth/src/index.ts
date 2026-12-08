@@ -36,7 +36,7 @@ import {
 import { syncDeEldstesRaad } from "./de-eldstes-raad";
 import { sessionUserFields } from "./session-user";
 
-const OAUTH_CLIENT_REFERENCE = "tihlde";
+const OAUTH_CLIENT_REFERENCE = "leonardo";
 
 const OAUTH_CLIENT_ACTION_PERMISSIONS: Record<
     | "create"
@@ -102,7 +102,7 @@ async function notifyApprovalQueue(
             {
                 type: "text",
                 text: [
-                    `${member.name} har registrert seg på tihlde.org og venter på godkjenning.`,
+                    `${member.name} har registrert seg på industrielldesign.no og venter på godkjenning.`,
                     "",
                     `E-post: ${member.email}`,
                     `Brukernavn: ${member.username ?? "(ikke satt)"}`,
@@ -507,7 +507,7 @@ export function createAuth(options: CreateAuthOptions) {
         },
 
         advanced: {
-            cookiePrefix: "tihlde",
+            cookiePrefix: "leonardo",
             useSecureCookies: isProd,
             crossSubDomainCookies: cookieDomain
                 ? { enabled: true, domain: cookieDomain }
@@ -654,11 +654,11 @@ export function createAuth(options: CreateAuthOptions) {
                         : false,
 
                 prefix: {
-                    clientSecret: "tihlde_cs_",
-                    accessToken: "tihlde_at_",
-                    idToken: "tihlde_idt_",
-                    opaqueAccessToken: "tihlde_oat_",
-                    refreshToken: "tihlde_rt_",
+                    clientSecret: "leonardo_cs_",
+                    accessToken: "leonardo_at_",
+                    idToken: "leonardo_idt_",
+                    opaqueAccessToken: "leonardo_oat_",
+                    refreshToken: "leonardo_rt_",
                 },
             }),
 

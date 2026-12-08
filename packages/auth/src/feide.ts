@@ -49,7 +49,7 @@ const ALLOWED_PROGRAM_CODES = [
 
 type ProgramCode = (typeof ALLOWED_PROGRAM_CODES)[number];
 
-const TIHLDE_CAMPUS: Campus = "trondheim";
+const HOME_CAMPUS: Campus = "trondheim";
 
 export { currentAcademicYear };
 
@@ -196,7 +196,7 @@ export async function syncFeideForUser(
         console.warn(
             `Feide login left ${who} without a study programme. Feide sent: ${
                 programs.map((p) => p.code).join(", ") ||
-                "(no TIHLDE programme)"
+                "(no Leonardo programme)"
             }. Held back by campus: ${
                 campusRejected.map((p) => p.code).join(", ") || "(none)"
             }. Campus read as: ${campus ?? "unresolved"}.`,
@@ -586,7 +586,7 @@ export async function keepExistingMemberships(
         .where(
             and(
                 eq(studyProgramMembership.userId, userId),
-                eq(studyProgramMembership.confirmedCampus, TIHLDE_CAMPUS),
+                eq(studyProgramMembership.confirmedCampus, HOME_CAMPUS),
             ),
         );
 
@@ -963,7 +963,7 @@ export function partitionByCampus(
 ): { allowed: StudyProgram[]; campusRejected: StudyProgram[] } {
     const rejects =
         campus !== null &&
-        campus !== TIHLDE_CAMPUS &&
+        campus !== HOME_CAMPUS &&
         ((p: StudyProgram) => MULTI_CAMPUS_PROGRAM_CODES.has(p.code));
 
     if (!rejects) return { allowed: programs, campusRejected: [] };
@@ -1025,7 +1025,7 @@ async function fetchValidStudyPrograms(
 
         const problem =
             programs.length === 0
-                ? "no TIHLDE study programme"
+                ? "no Leonardo study programme"
                 : `no cohort year for ${programs.map((p) => p.code).join(", ")}`;
 
         console.warn(

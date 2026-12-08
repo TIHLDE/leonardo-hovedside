@@ -16,7 +16,7 @@ export interface SwappedToWaitlistEmailProps {
 
 export const SwappedToWaitlistEmail = ({
     eventName = "Eksempel arrangement",
-    eventUrl = "https://tihlde.org/arrangementer/eksempel",
+    eventUrl = "https://industrielldesign.no/arrangementer/eksempel",
     position = 3,
     logoUrl,
 }: SwappedToWaitlistEmailProps) => (
@@ -41,9 +41,9 @@ export const SwappedToWaitlistEmail = ({
 
 SwappedToWaitlistEmail.PreviewProps = {
     eventName: "Julebord",
-    eventUrl: "https://tihlde.org/arrangementer/1",
+    eventUrl: "https://industrielldesign.no/arrangementer/1",
     position: 3,
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies SwappedToWaitlistEmailProps;
 
 export default SwappedToWaitlistEmail;

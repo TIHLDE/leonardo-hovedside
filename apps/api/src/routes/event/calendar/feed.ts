@@ -78,7 +78,7 @@ export const getCalendarFeedRoute = route().get(
             .orderBy(asc(schema.event.start));
 
         const events: ICalEvent[] = rows.map((row) => ({
-            uid: `${row.eventId}@tihlde.org`,
+            uid: `${row.eventId}@industrielldesign.no`,
             start: row.start,
             end: row.end,
             updatedAt: row.updatedAt,
@@ -96,8 +96,8 @@ export const getCalendarFeedRoute = route().get(
         }));
 
         const body = buildICalendar({
-            name: "TIHLDE-arrangementer",
-            productId: "tihlde.org",
+            name: "Leonardo-arrangementer",
+            productId: "industrielldesign.no",
             events,
         });
 

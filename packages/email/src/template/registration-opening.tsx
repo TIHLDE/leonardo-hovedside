@@ -16,7 +16,7 @@ export interface RegistrationOpeningEmailProps {
 
 export const RegistrationOpeningEmail = ({
     eventName = "Eksempel arrangement",
-    eventUrl = "https://tihlde.org/arrangementer/eksempel",
+    eventUrl = "https://industrielldesign.no/arrangementer/eksempel",
     registrationStart = "12. august kl. 12:00",
     logoUrl,
 }: RegistrationOpeningEmailProps) => (
@@ -41,9 +41,9 @@ export const RegistrationOpeningEmail = ({
 
 RegistrationOpeningEmail.PreviewProps = {
     eventName: "Julebord",
-    eventUrl: "https://tihlde.org/arrangementer/1",
+    eventUrl: "https://industrielldesign.no/arrangementer/1",
     registrationStart: "12. august kl. 12:00",
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies RegistrationOpeningEmailProps;
 
 export default RegistrationOpeningEmail;

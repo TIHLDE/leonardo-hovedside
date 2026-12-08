@@ -9,7 +9,7 @@ export interface EventEvaluationEmailProps {
 
 export const EventEvaluationEmail = ({
     eventName = "Eksempel arrangement",
-    formUrl = "https://tihlde.org/sporreskjema/eksempel",
+    formUrl = "https://industrielldesign.no/sporreskjema/eksempel",
     logoUrl,
 }: EventEvaluationEmailProps) => (
     <EmailLayout preview={`Hva syntes du om ${eventName}?`} logoUrl={logoUrl}>
@@ -27,8 +27,8 @@ export const EventEvaluationEmail = ({
 
 EventEvaluationEmail.PreviewProps = {
     eventName: "Bedpres med Bedrift AS",
-    formUrl: "https://tihlde.org/sporreskjema/eksempel",
-    logoUrl: "https://tihlde.org/logo512.png",
+    formUrl: "https://industrielldesign.no/sporreskjema/eksempel",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies EventEvaluationEmailProps;
 
 export default EventEvaluationEmail;

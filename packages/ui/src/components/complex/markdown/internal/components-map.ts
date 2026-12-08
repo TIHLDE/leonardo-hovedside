@@ -7,9 +7,9 @@ import { validateAttrs } from "./parse-attrs";
 import { tagFor } from "./remark-directive-hast";
 
 const ATTRS_KEYS = [
-    "dataTihldeAttrs",
-    "data-tihlde-attrs",
-    "dataTihldeattrs",
+    "dataLeonardoAttrs",
+    "data-leonardo-attrs",
+    "dataLeonardoattrs",
 ] as const;
 
 type AnyProps = ComponentProps<"div"> & { node?: unknown };

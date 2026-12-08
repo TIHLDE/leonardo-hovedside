@@ -66,7 +66,7 @@ AccountLinkHelpEmail.PreviewProps = {
     feideUsername: "olanor",
     contactEmail: "ola@example.com",
     note: "Jeg registrerte meg med en gammel Gmail-adresse i 2021.",
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies AccountLinkHelpEmailProps;
 
 export default AccountLinkHelpEmail;

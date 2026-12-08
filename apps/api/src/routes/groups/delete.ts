@@ -17,7 +17,7 @@ export const deleteRoute = route().delete(
         summary: "Delete a group",
         operationId: "deleteGroup",
         description:
-            "Delete a group by its slug. Requires being the group's leader OR holding 'groups:delete' for all of TIHLDE, and repeating the slug in `confirm`. This action is irreversible and will remove all associated data, including memberships, fines (and their pictures), laws, forms and verv.",
+            "Delete a group by its slug. Requires being the group's leader OR holding 'groups:delete' for all of Leonardo, and repeating the slug in `confirm`. This action is irreversible and will remove all associated data, including memberships, fines (and their pictures), laws, forms and verv.",
     })
         .response({
             statusCode: 204,

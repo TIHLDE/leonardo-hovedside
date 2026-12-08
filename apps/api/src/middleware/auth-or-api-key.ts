@@ -1,10 +1,11 @@
 import type { AuthUser } from "@leonardo/auth";
 import { verifyJWTAccessToken } from "@leonardo/auth/oauth-verify";
 import { createMiddleware } from "hono/factory";
-import { getBearerTokenFromHeader, userFromClaims } from "~/lib/auth";
+import { getBearerTokenFromHeader, userFromToken } from "~/lib/auth";
 import type { AppContext, AppServices } from "~/lib/ctx";
 import { HTTPAppException } from "~/lib/errors";
 import { describeMiddleware, describeMiddlewareRoute } from "~/lib/openapi";
+import { assertApproved } from "~/middleware/auth";
 import type { ApiKey } from "~/lib/service/api-key";
 
 type AuthOrApiKeyVariables = {
@@ -17,12 +18,19 @@ type AuthOrApiKeyVariables = {
 
 export const requireAuthOrApiKey = describeMiddleware(
     createMiddleware<{ Variables: AuthOrApiKeyVariables }>(async (c, next) => {
-        const { auth } = c.get("ctx");
+        const ctx = c.get("ctx");
+        const { auth } = ctx;
         const token = getBearerTokenFromHeader(c.req.header("Authorization"));
 
         const verified = await verifyJWTAccessToken(auth, token ?? undefined);
         if (verified) {
-            c.set("user", userFromClaims(verified.sub, verified.payload));
+            const user = await userFromToken(
+                ctx,
+                verified.sub,
+                verified.payload,
+            );
+            assertApproved(user);
+            c.set("user", user);
             if (verified.clientId) {
                 c.set("oauthClient", {
                     clientId: verified.clientId,
@@ -48,6 +56,7 @@ export const requireAuthOrApiKey = describeMiddleware(
             headers: c.req.raw.headers,
         });
         if (session) {
+            assertApproved(session.user as AuthUser);
             c.set("user", session.user as AuthUser);
             await next();
             return;
@@ -56,6 +65,11 @@ export const requireAuthOrApiKey = describeMiddleware(
         throw HTTPAppException.Unauthorized("Authentication required");
     }),
     describeMiddlewareRoute()
-        .errorResponses([HTTPAppException.Unauthorized()])
+        .errorResponses([
+            HTTPAppException.Unauthorized(),
+            HTTPAppException.Forbidden(
+                "Kontoen din venter på godkjenning fra en administrator.",
+            ),
+        ])
         .getSpec(),
 );

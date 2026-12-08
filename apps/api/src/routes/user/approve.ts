@@ -95,7 +95,7 @@ export const approveUserRoute = route().post(
                 {
                     from: env.MAIL_FROM,
                     to: user.email,
-                    subject: "Brukeren din i TIHLDE er godkjent",
+                    subject: "Brukeren din i Leonardo er godkjent",
                 },
                 "AccountApprovedEmail",
                 {

@@ -146,7 +146,7 @@ export const updateLeaderPermissionsRoute = route().patch(
         ) {
             throw new HTTPException(403, {
                 message:
-                    "You can only grant permissions you hold yourself across all of TIHLDE",
+                    "You can only grant permissions you hold yourself across all of Leonardo",
             });
         }
 

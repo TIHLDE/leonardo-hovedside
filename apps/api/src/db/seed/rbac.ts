@@ -48,7 +48,7 @@ export default async ({ db }: AppContext) => {
         .values({
             name: "member",
             description:
-                "Active TIHLDE member (student) — can participate in events and group life",
+                "Active Leonardo member (student) — can participate in events and group life",
             position: 2,
             permissions: [
                 "events:view",
@@ -66,7 +66,7 @@ export default async ({ db }: AppContext) => {
         .values({
             name: "alumni",
             description:
-                "Former TIHLDE member — view access and own history, no event registration",
+                "Former Leonardo member — view access and own history, no event registration",
             position: 1,
             permissions: [
                 "events:view",

@@ -118,7 +118,7 @@ export const updateMemberRoleRoute = route().patch(
         ) {
             throw new HTTPException(403, {
                 message:
-                    "You can only appoint a leader when you hold the TIHLDE-wide permissions that come with it",
+                    "You can only appoint a leader when you hold the Leonardo-wide permissions that come with it",
             });
         }
 

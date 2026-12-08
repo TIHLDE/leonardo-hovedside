@@ -50,8 +50,8 @@ ApplicationSubmittedEmail.PreviewProps = {
         { label: "Beløp", value: "1 249,00 kr" },
         { label: "Dato", value: "12. november 2026" },
     ],
-    dashboardUrl: "https://tihlde.org/admin/soknader/1",
-    logoUrl: "https://tihlde.org/logo512.png",
+    dashboardUrl: "https://industrielldesign.no/admin/soknader/1",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies ApplicationSubmittedEmailProps;
 
 export default ApplicationSubmittedEmail;

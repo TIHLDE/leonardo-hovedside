@@ -776,7 +776,7 @@ export const eventDetailSchema = Schema(
                 }),
                 attendedAt: z.iso.datetime().nullable().meta({
                     description:
-                        "When the user was registered as an attendee by TIHLDE for this event. Is null if not attended.",
+                        "When the user was registered as an attendee by Leonardo for this event. Is null if not attended.",
                 }),
                 hasPaid: z.boolean().meta({
                     description:

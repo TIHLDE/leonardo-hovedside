@@ -119,7 +119,7 @@ function makeEditWrapper(definition: DirectiveDefinition) {
 }
 
 function tagName(directiveName: string): string {
-    return `tihlde-${directiveName}`;
+    return `leonardo-${directiveName}`;
 }
 
 function groupFor(kind: DirectiveKind): string {

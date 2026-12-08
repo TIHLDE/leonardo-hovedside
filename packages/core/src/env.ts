@@ -41,9 +41,9 @@ const toBoolean =
     };
 
 const PRODUCTION_WEBSITE_ORIGINS = [
-    "https://tihlde.org",
-    "https://www.tihlde.org",
-    "https://new.tihlde.org",
+    "https://industrielldesign.no",
+    "https://www.industrielldesign.no",
+    "https://ny.industrielldesign.no",
 ];
 
 function toOrigin(url: string): string {
@@ -117,16 +117,16 @@ const envSchema = z
             .transform((val) => Number(val)),
         MAIL_USER: z.string().optional(),
         MAIL_PASS: z.string().optional(),
-        MAIL_FROM: z.string().default("no-reply@tihlde.org"),
+        MAIL_FROM: z.string().default("no-reply@industrielldesign.no"),
         MAIL_ALLOWED_FROM: z.string().default(""),
         EMAIL_API_KEY: z.string().default("test-email-api-key"),
         COMPANY_CONTACT_EMAIL: z
             .string()
-            .default("naeringslivsminister@tihlde.org"),
+            .default("webkom@industrielldesign.no"),
         ACCOUNT_APPROVAL_NOTIFY_EMAIL: z
             .string()
-            .default("teknologiminister@tihlde.org"),
-        ACCOUNT_HELP_EMAIL: z.string().default("index@tihlde.org"),
+            .default("webkom@industrielldesign.no"),
+        ACCOUNT_HELP_EMAIL: z.string().default("webkom@industrielldesign.no"),
         EMAIL_PROXY_URL: z.string().optional(),
         EMAIL_PROXY_KEY: z.string().optional(),
 
@@ -149,7 +149,7 @@ const envSchema = z
         const websiteUrl =
             vals.WEBSITE_URL ||
             (vals.NODE_ENV === "production"
-                ? "https://tihlde.org"
+                ? "https://industrielldesign.no"
                 : "http://localhost:3000");
 
         const extraOrigins = vals.EXTRA_WEBSITE_ORIGINS

@@ -18,7 +18,7 @@ export const registerUserRoute = route().post(
     "/register",
     describeRoute({
         tags: ["users"],
-        summary: "Register a member from another TIHLDE service",
+        summary: "Register a member from another Leonardo service",
         operationId: "registerUser",
         description:
             "Creates an account the same way the website's sign-up does — verification mail sent — and enrols the member in a study programme. The username is derived from the @stud.ntnu.no address, unless the caller names one, which also lifts the requirement that the address be a stud one. Requires an API key with 'users:create'.",

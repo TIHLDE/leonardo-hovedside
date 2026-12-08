@@ -1,4 +1,5 @@
 import { AuthUser } from "@leonardo/auth";
+import type { AppContext } from "~/lib/ctx";
 
 export function getBearerTokenFromHeader(authHeader: string | undefined) {
     if (authHeader == null) return undefined;
@@ -27,6 +28,24 @@ export function userFromClaims(sub: string, payload: Record<string, unknown>) {
         createdAt: now,
         updatedAt: now,
     } as unknown as AuthUser;
+}
+
+export async function userFromToken(
+    ctx: AppContext,
+    sub: string,
+    payload: Record<string, unknown>,
+): Promise<AuthUser> {
+    const user = userFromClaims(sub, payload);
+    const row = await ctx.db.query.user.findFirst({
+        where: { id: sub },
+        columns: { approvalStatus: true },
+    });
+    if (!row) return user;
+    return {
+        ...user,
+        approvalStatus: row.approvalStatus,
+        isPendingApproval: row.approvalStatus === "pending",
+    } as AuthUser;
 }
 
 export function isMemberAudience(

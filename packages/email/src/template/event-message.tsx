@@ -21,8 +21,8 @@ export const EventMessageEmail = ({
     body = "Vi samles utenfor hovedinngangen.\nHusk varme klær!",
     eventTitle = "Julebord",
     senderName = "Index",
-    link = "https://tihlde.org",
-    logoUrl = "https://tihlde.org/logo512.png",
+    link = "https://industrielldesign.no",
+    logoUrl = "https://industrielldesign.no/logo512.png",
 }: EventMessageEmailProps) => (
     <EmailLayout preview={body.split("\n")[0] ?? title} logoUrl={logoUrl}>
         <Title>{title}</Title>
@@ -41,8 +41,8 @@ EventMessageEmail.PreviewProps = {
     body: "Vi samles utenfor hovedinngangen.\nHusk varme klær!",
     eventTitle: "Julebord",
     senderName: "Index",
-    link: "https://tihlde.org/arrangementer/1",
-    logoUrl: "https://tihlde.org/logo512.png",
+    link: "https://industrielldesign.no/arrangementer/1",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies EventMessageEmailProps;
 
 export default EventMessageEmail;

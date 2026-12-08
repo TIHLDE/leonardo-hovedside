@@ -17,7 +17,7 @@ export const ResetPasswordEmail = ({
     logoUrl,
 }: ResetPasswordEmailProps) => (
     <EmailLayout
-        preview="Tilbakestill passordet ditt på TIHLDE."
+        preview="Tilbakestill passordet ditt på Leonardo."
         logoUrl={logoUrl}
     >
         <Title>Tilbakestill passordet ditt</Title>
@@ -34,8 +34,8 @@ export const ResetPasswordEmail = ({
 );
 
 ResetPasswordEmail.PreviewProps = {
-    url: "https://tihlde.org/tilbakestill?token=abc",
-    logoUrl: "https://tihlde.org/logo512.png",
+    url: "https://industrielldesign.no/tilbakestill?token=abc",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies ResetPasswordEmailProps;
 
 export default ResetPasswordEmail;

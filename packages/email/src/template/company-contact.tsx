@@ -120,7 +120,7 @@ CompanyContactEmail.PreviewProps = {
     participants: "30–50",
     extras: ["Stillingsannonse"],
     comment: "Vi er fleksible på dato.",
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies CompanyContactEmailProps;
 
 export default CompanyContactEmail;

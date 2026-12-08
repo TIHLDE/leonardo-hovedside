@@ -30,7 +30,7 @@ export function ExpensePdf({
     return (
         <Document>
             <Page size="A4" style={styles.page}>
-                <Text style={styles.logo}>TIHLDE</Text>
+                <Text style={styles.logo}>Leonardo</Text>
                 <Text style={styles.date}>{date}</Text>
                 <Text style={styles.title}>Utlegg</Text>
 

@@ -65,12 +65,12 @@ export const EmailLayout = ({
                                     src={logoUrl}
                                     width="40"
                                     height="40"
-                                    alt="TIHLDE"
+                                    alt="Leonardo"
                                     style={styles.logo}
                                 />
                             </Column>
                             <Column style={styles.wordmarkCell}>
-                                <Text style={styles.wordmark}>TIHLDE</Text>
+                                <Text style={styles.wordmark}>Leonardo</Text>
                             </Column>
                         </Row>
                     </Section>
@@ -84,10 +84,10 @@ export const EmailLayout = ({
                         <Text style={styles.footerText}>
                             Levert av Index ·{" "}
                             <Link
-                                href="https://tihlde.org"
+                                href="https://industrielldesign.no"
                                 style={styles.footerLink}
                             >
-                                tihlde.org
+                                industrielldesign.no
                             </Link>
                         </Text>
                     </Section>

@@ -66,7 +66,7 @@ export const contactRoute = route().post(
                 type: "company_contact",
                 contactName: body.contactName,
                 contactEmail: body.contactEmail,
-                signature: `${body.company} (innsendt via tihlde.org/bedrift)`,
+                signature: `${body.company} (innsendt via industrielldesign.no/bedrift)`,
             })
             .returning({ id: schema.application.id });
 
