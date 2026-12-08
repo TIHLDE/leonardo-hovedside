@@ -1,6 +1,6 @@
 # 0006. Hero-bølgene animeres bare med transform
 
-Status: godtatt
+Status: erstattet av ADR-0163
 
 TIHLDE-spesifikt: vurder å fjerne (bølgene er TIHLDE-designet; `HeroSectionBackground` lå i `apps/kvark`). Lærdommen gjelder alle store bakgrunnsanimasjoner.
 

@@ -180,6 +180,7 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 - **Formatting**: oxfmt — 4-space indent, double quotes, LF line endings
 - **Imports**: Prefer named imports. Use `@leonardo/*` for cross-package imports, `~/` path alias within `apps/api`
 - **File naming**: kebab-case for files, PascalCase for types/classes
+- **UI**: read `docs/design-system.md` before UI work. Use `packages/ui` components and the colour roles, extend before creating, and update the doc in the same PR
 
 ### Comments and ADRs
 

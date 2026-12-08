@@ -30,6 +30,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0022. Integrasjonstester kjører på PGlite i minnet, én database per worker, som tømmes før hver test](0022-integrasjonstester-pglite.md)
 - [0023. Ytelsestester teller spørringer, ikke tid](0023-ytelsestester-teller-sporringer.md)
 - [0024. Feller i API-testene](0024-testfeller.md)
+- [0163. Leonardos tema: kremhvit flate, blå hovedfarge og ingen mørk modus](0163-leonardos-tema.md)
 
 ## Data og plattformkjerne
 

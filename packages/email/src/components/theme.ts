@@ -1,5 +1,5 @@
 export const colors = {
-    brand: "#1c458a",
+    brand: "#007994",
     canvas: "#f3f4f6",
     surface: "#ffffff",
     border: "#e5e7eb",

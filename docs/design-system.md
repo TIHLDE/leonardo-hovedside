@@ -1,0 +1,102 @@
+# Designsystem for Leonardo
+
+Nettsiden skal se ut som Leonardo: kremhvit flate, skarpe kanter, sterke merkefarger og store, skrå overskrifter. Alt visuelt kommer fra Leonardos Figma-fil. Sider som ikke finnes i Figma, bygger vi med de samme delene, så de kan byttes ut senere.
+
+## Hovedregel: bruk det som finnes
+
+1. Finnes det en komponent i `packages/ui/src/components/ui`, bruk den.
+2. Passer den nesten, utvid den med en variant eller prop, og skriv det inn her.
+3. Bare når ingenting passer: lag en ny, «dum» komponent i `packages/ui` (data og funksjoner inn som props, ingen henting av data).
+4. Sider i `apps/web` setter sammen komponenter. De har ikke egne farger, størrelser eller hjemmelagde knapper, felt og meldinger.
+
+Oppdater dette dokumentet i samme PR som endrer systemet.
+
+## Kilde
+
+Figma-fila har to sider:
+
+- **Logo og farger:** paletten og logoen i fire farger.
+- **Nettside førsteutkast:** forside, arrangementer, nyheter, Overhørt, header og hamburgermeny.
+
+Fra Figma tar vi farger, font, overskriftsstil, header, skarpe hjørner og pilleknapper. Mobilversjonen er ikke tegnet, så den lager vi selv med de samme tokenene.
+
+## Farger
+
+Paletten ligger i `@theme` i `packages/ui/src/styles.css`, så klasser som `bg-leo-pink-500` finnes. I komponenter og sider bruker du rollene i tabellen under. Rå merkefarger bruker du bare til flater og store overskrifter.
+
+| Rolle                           | Verdi            | Brukes til                          |
+| ------------------------------- | ---------------- | ----------------------------------- |
+| `background`, `card`, `popover` | `paper` #fefbf5  | Sidebakgrunn og kort                |
+| `foreground`                    | `ink` #070f11    | Vanlig tekst                        |
+| `primary`                       | blå 600 #007994  | Knapper, header, aktive valg        |
+| `link`                          | blå 700 #005e73  | Lenker i tekst                      |
+| `highlight`                     | rosa 600 #c20f69 | Rosa tekst, for eksempel «Send inn» |
+| `muted-foreground`              | #5b6466          | Dato, hjelpetekst                   |
+| `border` / `border-subtle`      | `ink` 15 % / 8 % | Skiller og felt                     |
+| `card-border`                   | `ink`            | Kantlinje rundt kort, som i Figma   |
+| `accent`                        | blå 300 svakt    | Hover i menyer og lister            |
+| `destructive`, `warning`        | rød, gul         | Feil og advarsler                   |
+
+Merkefargene:
+
+| Farge   | Lys (300) | Original (500) | Mørk                                  |
+| ------- | --------- | -------------- | ------------------------------------- |
+| Blå     | #68dbf5   | #0a95b4        | 600 #007994, 700 #005e73, 800 #004555 |
+| Rosa    | #ffa4cc   | #e33582        | 600 #c20f69, 900 #4f0025 (skygge)     |
+| Oransje | #ff9344   | #ff6b00        | 700 #e25100                           |
+| Lilla   | #e1caff   | #8b51d6        | 700 #632aad                           |
+
+Kontrastregel: tekst har minst 4,5:1 mot bakgrunnen, store overskrifter (24 px fet og større) minst 3:1. Oransje 500 gir bare 2,8:1 på `paper` og brukes aldri til tekst der. Se [ADR-0163](adr/0163-leonardos-tema.md) for tallene.
+
+Det finnes ingen mørk modus.
+
+## Tekst
+
+Font: Helvetica (`font-sans`), med Arial som reserve. Overhørt-sitater bruker `font-mono` (Courier).
+
+| Klasse                                      | Størrelse | Brukes til                                                    |
+| ------------------------------------------- | --------- | ------------------------------------------------------------- |
+| `text-display text-6xl`                     | 60 px     | Seksjonsoverskrifter på forsiden («ARRANGEMENTER», «NYHETER») |
+| `text-3xl`                                  | 30 px     | Store ingresser, «Har du opplevd noe ugreit?»                 |
+| `text-2xl font-bold`                        | 24 px     | Sidetittel på sider uten Figma                                |
+| `text-lg font-bold`                         | 18 px     | Korttittel                                                    |
+| `text-base`                                 | 16 px     | Brødtekst, felt på mobil                                      |
+| `text-sm font-bold uppercase tracking-wide` | 14–15 px  | Menypunkter i header                                          |
+| `text-xs`                                   | 12 px     | Dato og små etiketter                                         |
+
+`text-display` er fet, skrå, med store bokstaver og 0,05em sperring. Skyggen settes med `--display-shadow`, for eksempel `[--display-shadow:var(--color-leo-pink-900)]` på rosa overskrift. På mobil skaleres overskriftene ned til `text-4xl`.
+
+## Avstand
+
+Målene er fra Figma på 1440 px bredde.
+
+| Hva                    | Mål                                       |
+| ---------------------- | ----------------------------------------- |
+| Header                 | 64 px høy, `primary` bakgrunn, logo 47 px |
+| Menypunkter i header   | 100 px mellomrom                          |
+| Sidemarg               | 72 px på desktop, 16 px på mobil          |
+| Arrangementskort       | 436 × 617 px, 14 px mellom                |
+| Pilleknapp («si fra!») | 60 px høy, skygge 8 px ned og til høyre   |
+| Knapp og felt i skjema | 40 px (`h-10`)                            |
+
+## Hjørner
+
+`--radius` er 0. Kort, header, bilder og felt har skarpe hjørner.
+
+| Klasse         | Brukes til                    |
+| -------------- | ----------------------------- |
+| (ingen)        | Kort, felt, bilder, header    |
+| `rounded-pill` | Pilleknapper, som «si fra!»   |
+| `rounded-full` | Avatarer og runde ikonknapper |
+
+## Bevegelse
+
+Felles easing ligger i `styles.css` (`--ease-out`, `--ease-in-out`, `--ease-drawer`), og inngangsanimasjon gjøres med `data-slot="reveal"` og `data-slot="stagger"`. Alt respekterer `prefers-reduced-motion`. Figma beskriver tre egne animasjoner, som lages når forsiden bygges:
+
+- logoen snur seg til en pil til toppen når man blar;
+- L-en i «les mer»-pila dyttes mot høyre ved hover;
+- «SEND INN»-båndet glir mot venstre.
+
+## Komponenter
+
+Komponentene i `packages/ui` er shadcn på Base UI. De arver fargene og hjørnene over. Leonardo-spesifikke komponenter (header, logo, arrangementskort, Overhørt-bånd) lages i egne PR-er når sidene trenger dem, og føres inn her.
