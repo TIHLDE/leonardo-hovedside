@@ -84,7 +84,7 @@ export function buildEventMessageNotification(
                 title: content.title,
                 body: content.body,
                 eventTitle: event.title,
-                senderName: event.organizer?.name ?? "TIHLDE",
+                senderName: event.organizer?.name ?? "Leonardo",
                 link: `${env.WEBSITE_URL}${link}`,
                 logoUrl: `${env.WEBSITE_URL}/logo512.png`,
             },

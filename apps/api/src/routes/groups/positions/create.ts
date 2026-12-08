@@ -88,7 +88,7 @@ export const createPositionRoute = route().post(
         ) {
             throw new HTTPException(403, {
                 message:
-                    "You can only grant TIHLDE-wide permissions you hold globally yourself",
+                    "You can only grant Leonardo-wide permissions you hold globally yourself",
             });
         }
 

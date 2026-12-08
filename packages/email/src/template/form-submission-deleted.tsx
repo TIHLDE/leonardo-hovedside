@@ -28,7 +28,7 @@ export const FormSubmissionDeletedEmail = ({
 FormSubmissionDeletedEmail.PreviewProps = {
     formTitle: "Påmelding til hytteturen",
     reason: "Svaret var registrert to ganger.",
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies FormSubmissionDeletedEmailProps;
 
 export default FormSubmissionDeletedEmail;

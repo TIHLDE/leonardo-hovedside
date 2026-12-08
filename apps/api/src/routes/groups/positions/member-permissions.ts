@@ -22,7 +22,7 @@ export const getMemberPermissionsRoute = route().get(
         summary: "Get the permissions held by every member of the group",
         operationId: "getGroupMemberPermissions",
         description:
-            "`permissions` is held by every member scoped to this group; `globalPermissions` is held by every member across all of TIHLDE. Requires the same rights as managing the group's verv.",
+            "`permissions` is held by every member scoped to this group; `globalPermissions` is held by every member across all of Leonardo. Requires the same rights as managing the group's verv.",
     })
         .schemaResponse({
             statusCode: 200,
@@ -73,7 +73,7 @@ export const updateMemberPermissionsRoute = route().patch(
         summary: "Set the permissions held by every member of the group",
         operationId: "updateGroupMemberPermissions",
         description:
-            "Replace both lists. `permissions` is granted scoped to this group; `globalPermissions` is granted across all of TIHLDE and therefore requires holding each of them globally yourself.",
+            "Replace both lists. `permissions` is granted scoped to this group; `globalPermissions` is granted across all of Leonardo and therefore requires holding each of them globally yourself.",
     })
         .schemaResponse({
             statusCode: 200,
@@ -141,7 +141,7 @@ export const updateMemberPermissionsRoute = route().patch(
         ) {
             throw new HTTPException(403, {
                 message:
-                    "You can only grant TIHLDE-wide permissions you hold globally yourself",
+                    "You can only grant Leonardo-wide permissions you hold globally yourself",
             });
         }
 

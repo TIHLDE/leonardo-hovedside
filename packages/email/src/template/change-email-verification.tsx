@@ -17,7 +17,7 @@ export const ChangeEmailVerificationEmail = ({
     logoUrl,
 }: ChangeEmailVerificationProps) => (
     <EmailLayout
-        preview="Bekreft din nye e-postadresse på TIHLDE."
+        preview="Bekreft din nye e-postadresse på Leonardo."
         logoUrl={logoUrl}
     >
         <Title>Bekreft din nye e-postadresse</Title>
@@ -34,8 +34,8 @@ export const ChangeEmailVerificationEmail = ({
 );
 
 ChangeEmailVerificationEmail.PreviewProps = {
-    url: "https://tihlde.org/bekreft-epost?token=abc",
-    logoUrl: "https://tihlde.org/logo512.png",
+    url: "https://industrielldesign.no/bekreft-epost?token=abc",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies ChangeEmailVerificationProps;
 
 export default ChangeEmailVerificationEmail;

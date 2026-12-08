@@ -9,7 +9,7 @@ export interface NotificationMailProps {
 }
 
 export const NotificationMail = ({
-    title = "Varsling fra TIHLDE",
+    title = "Varsling fra Leonardo",
     description = "Du har fått en ny varsling.",
     link,
     logoUrl,
@@ -25,8 +25,8 @@ NotificationMail.PreviewProps = {
     title: "Du har fått en prikk",
     description:
         "Du har fått en prikk for å ikke møte opp på Bedpres med Bedrift AS. Prikken varer i 20 dager.",
-    link: "https://tihlde.org/profil",
-    logoUrl: "https://tihlde.org/logo512.png",
+    link: "https://industrielldesign.no/profil",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies NotificationMailProps;
 
 export default NotificationMail;

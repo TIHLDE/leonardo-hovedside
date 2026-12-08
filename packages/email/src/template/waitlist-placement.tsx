@@ -16,7 +16,7 @@ export interface WaitlistPlacementEmailProps {
 
 export const WaitlistPlacementEmail = ({
     eventName = "Eksempel arrangement",
-    eventUrl = "https://tihlde.org/arrangementer/eksempel",
+    eventUrl = "https://industrielldesign.no/arrangementer/eksempel",
     position = 5,
     logoUrl,
 }: WaitlistPlacementEmailProps) => (
@@ -39,9 +39,9 @@ export const WaitlistPlacementEmail = ({
 
 WaitlistPlacementEmail.PreviewProps = {
     eventName: "Julebord",
-    eventUrl: "https://tihlde.org/arrangementer/1",
+    eventUrl: "https://industrielldesign.no/arrangementer/1",
     position: 5,
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies WaitlistPlacementEmailProps;
 
 export default WaitlistPlacementEmail;

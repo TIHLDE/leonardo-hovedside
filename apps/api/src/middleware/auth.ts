@@ -13,7 +13,7 @@ import type { AppContext } from "../lib/ctx";
 
 import { HTTPAppException } from "~/lib/errors";
 import type { LoggerType } from "./logger";
-import { getBearerTokenFromHeader, userFromClaims } from "~/lib/auth";
+import { getBearerTokenFromHeader, userFromToken } from "~/lib/auth";
 
 type AuthVariables = {
     user: AuthUser;
@@ -66,7 +66,7 @@ function setVerifiedOAuthClient(
     }
 }
 
-function assertApproved(user: AuthUser): void {
+export function assertApproved(user: AuthUser): void {
     if (user.approvalStatus === "pending") {
         throw HTTPAppException.Forbidden(
             "Kontoen din venter på godkjenning fra en administrator.",
@@ -113,10 +113,13 @@ const authMiddleware = (options: { allowPendingApproval: boolean }) =>
                 }
 
                 if (!verified.sessionId) {
-                    c.set(
-                        "user",
-                        userFromClaims(verified.sub, verified.payload),
+                    const user = await userFromToken(
+                        c.get("ctx"),
+                        verified.sub,
+                        verified.payload,
                     );
+                    guard(user);
+                    c.set("user", user);
                     setVerifiedOAuthClient(c, verified);
                     c.set(
                         "logger",
@@ -187,7 +190,14 @@ export const captureAuth = createMiddleware<{
         }
 
         if (!verified.sessionId) {
-            c.set("user", userFromClaims(verified.sub, verified.payload));
+            c.set(
+                "user",
+                await userFromToken(
+                    c.get("ctx"),
+                    verified.sub,
+                    verified.payload,
+                ),
+            );
             setVerifiedOAuthClient(c, verified);
             c.set("logger", c.get("logger").child({ userId: verified.sub }));
 

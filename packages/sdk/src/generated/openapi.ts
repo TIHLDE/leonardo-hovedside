@@ -1781,7 +1781,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a group
-         * @description Delete a group by its slug. Requires being the group's leader OR holding 'groups:delete' for all of TIHLDE, and repeating the slug in `confirm`. This action is irreversible and will remove all associated data, including memberships, fines (and their pictures), laws, forms and verv.
+         * @description Delete a group by its slug. Requires being the group's leader OR holding 'groups:delete' for all of Leonardo, and repeating the slug in `confirm`. This action is irreversible and will remove all associated data, including memberships, fines (and their pictures), laws, forms and verv.
          */
         delete: operations["deleteGroup"];
         options?: never;
@@ -2294,7 +2294,7 @@ export interface paths {
         };
         /**
          * Get the permissions held by every member of the group
-         * @description `permissions` is held by every member scoped to this group; `globalPermissions` is held by every member across all of TIHLDE. Requires the same rights as managing the group's verv.
+         * @description `permissions` is held by every member scoped to this group; `globalPermissions` is held by every member across all of Leonardo. Requires the same rights as managing the group's verv.
          */
         get: operations["getGroupMemberPermissions"];
         put?: never;
@@ -2304,7 +2304,7 @@ export interface paths {
         head?: never;
         /**
          * Set the permissions held by every member of the group
-         * @description Replace both lists. `permissions` is granted scoped to this group; `globalPermissions` is granted across all of TIHLDE and therefore requires holding each of them globally yourself.
+         * @description Replace both lists. `permissions` is granted scoped to this group; `globalPermissions` is granted across all of Leonardo and therefore requires holding each of them globally yourself.
          */
         patch: operations["updateGroupMemberPermissions"];
         trace?: never;
@@ -2342,7 +2342,7 @@ export interface paths {
         };
         /**
          * List institutes
-         * @description The NTNU institutes TIHLDE's study programmes run under. Used to pick which institute an event is reserved for. Reference data — public and unpaginated, since there are only ever a couple of them.
+         * @description The NTNU institutes Leonardo's study programmes run under. Used to pick which institute an event is reserved for. Reference data — public and unpaginated, since there are only ever a couple of them.
          */
         get: operations["listInstitutes"];
         put?: never;
@@ -2735,7 +2735,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register a member from another TIHLDE service
+         * Register a member from another Leonardo service
          * @description Creates an account the same way the website's sign-up does — verification mail sent — and enrols the member in a study programme. The username is derived from the @stud.ntnu.no address, unless the caller names one, which also lifts the requirement that the address be a stud one. Requires an API key with 'users:create'.
          */
         post: operations["registerUser"];
@@ -4168,7 +4168,7 @@ export interface components {
                 status: "registered" | "waitlisted" | "cancelled" | "attended" | "no_show" | "pending";
                 /** @description The user's position in the waitlist. Is null if not on the waitlist */
                 waitlistPosition: number | null;
-                /** @description When the user was registered as an attendee by TIHLDE for this event. Is null if not attended. */
+                /** @description When the user was registered as an attendee by Leonardo for this event. Is null if not attended. */
                 attendedAt: string | null;
                 /** @description Whether the user has a completed payment for this event. Always false on free events. A paid registration cannot be cancelled by the user. */
                 hasPaid: boolean;
@@ -5651,7 +5651,7 @@ export interface components {
              */
             scope: "group" | "global";
             /**
-             * @description Held across all of TIHLDE by holders of this group-scoped verv, e.g. job postings for NoKs Annonsør. Requires holding each of them globally yourself. Must be empty on a global verv.
+             * @description Held across all of Leonardo by holders of this group-scoped verv, e.g. job postings for NoKs Annonsør. Requires holding each of them globally yourself. Must be empty on a global verv.
              * @default []
              */
             globalPermissions: string[];
@@ -5663,7 +5663,7 @@ export interface components {
             permissions?: string[];
             /** @enum {string} */
             scope?: "group" | "global";
-            /** @description Held across all of TIHLDE by holders of this group-scoped verv, e.g. job postings for NoKs Annonsør. Requires holding each of them globally yourself. Must be empty on a global verv. */
+            /** @description Held across all of Leonardo by holders of this group-scoped verv, e.g. job postings for NoKs Annonsør. Requires holding each of them globally yourself. Must be empty on a global verv. */
             globalPermissions?: string[];
         };
         GroupPositionMessage: {
@@ -5676,7 +5676,7 @@ export interface components {
         GroupLeaderPermissions: {
             /** @description Permissions held by whoever currently leads this group, scoped to this group. */
             permissions: string[];
-            /** @description Permissions held by whoever currently leads this group across all of TIHLDE, unscoped. */
+            /** @description Permissions held by whoever currently leads this group across all of Leonardo, unscoped. */
             globalPermissions: string[];
             /** @description What this group calls its leader, e.g. 'President'. Null when the group has no custom title and the leader is simply «Leder». */
             title: string | null;
@@ -5684,7 +5684,7 @@ export interface components {
         UpdateGroupLeaderPermissions: {
             /** @description Permissions the group's leader holds, scoped to this group. Replaces the existing list. Only permissions that can apply to a single group are accepted. */
             permissions: string[];
-            /** @description Permissions the group's leader holds across all of TIHLDE. Replaces the existing list. Requires holding each permission globally yourself. Omit to leave unchanged. */
+            /** @description Permissions the group's leader holds across all of Leonardo. Replaces the existing list. Requires holding each permission globally yourself. Omit to leave unchanged. */
             globalPermissions?: string[];
             /** @description What this group calls its leader, e.g. 'President'. Null clears it back to 'Leder'. Omit to leave unchanged. */
             title?: string | null;
@@ -5692,13 +5692,13 @@ export interface components {
         GroupMemberPermissions: {
             /** @description Permissions held by every member of this group, scoped to this group. */
             permissions: string[];
-            /** @description Permissions held by every member of this group across all of TIHLDE, unscoped. */
+            /** @description Permissions held by every member of this group across all of Leonardo, unscoped. */
             globalPermissions: string[];
         };
         UpdateGroupMemberPermissions: {
             /** @description Permissions every member of this group holds, scoped to this group. Replaces the existing list. Only permissions that can apply to a single group are accepted. */
             permissions: string[];
-            /** @description Permissions every member of this group holds across all of TIHLDE. Replaces the existing list. Requires holding each permission globally yourself. */
+            /** @description Permissions every member of this group holds across all of Leonardo. Replaces the existing list. Requires holding each permission globally yourself. */
             globalPermissions: string[];
         };
         CreateGroupFormResponse: {
@@ -6323,7 +6323,7 @@ export interface components {
             username: string;
             email: string;
             /**
-             * @description Always true. A verification mail has been sent, and the account cannot sign in on tihlde.org until it is used.
+             * @description Always true. A verification mail has been sent, and the account cannot sign in on industrielldesign.no until it is used.
              * @constant
              */
             emailVerificationRequired: true;
@@ -7423,6 +7423,15 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPAppException"];
                 };
             };
+            /** @description Kontoen din venter på godkjenning fra en administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPAppException"];
+                };
+            };
             /** @description Insufficient Storage - the object store rejected the write because its quota is exhausted */
             507: {
                 headers: {
@@ -7490,7 +7499,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPAppException"];
                 };
             };
-            /** @description Du kan bare promotere filer du selv har lastet opp. */
+            /** @description Kontoen din venter på godkjenning fra en administrator. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14846,12 +14855,14 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPAppException"];
                 };
             };
-            /** @description Forbidden - Requires an API key with 'users:create' */
+            /** @description Kontoen din venter på godkjenning fra en administrator. */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HTTPAppException"];
+                };
             };
             /** @description Conflict - a member already holds this NTNU username or address; they should log in rather than register */
             409: {

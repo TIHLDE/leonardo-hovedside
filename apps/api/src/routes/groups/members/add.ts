@@ -107,7 +107,7 @@ export const addMemberRoute = route().post(
         ) {
             throw new HTTPException(403, {
                 message:
-                    "You can only add members to a group whose TIHLDE-wide permissions you hold yourself",
+                    "You can only add members to a group whose Leonardo-wide permissions you hold yourself",
             });
         }
 

@@ -227,7 +227,7 @@ export const registerUserResponseSchema = Schema(
         email: z.string(),
         emailVerificationRequired: z.literal(true).meta({
             description:
-                "Always true. A verification mail has been sent, and the account cannot sign in on tihlde.org until it is used.",
+                "Always true. A verification mail has been sent, and the account cannot sign in on industrielldesign.no until it is used.",
         }),
     }),
 );

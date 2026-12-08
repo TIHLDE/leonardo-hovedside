@@ -30,8 +30,8 @@ export const FormSubmissionEmail = ({
 FormSubmissionEmail.PreviewProps = {
     formTitle: "Påmelding til hytteturen",
     submitterName: "Ola Nordmann",
-    formUrl: "https://tihlde.org/sporreskjema/1",
-    logoUrl: "https://tihlde.org/logo512.png",
+    formUrl: "https://industrielldesign.no/sporreskjema/1",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies FormSubmissionEmailProps;
 
 export default FormSubmissionEmail;

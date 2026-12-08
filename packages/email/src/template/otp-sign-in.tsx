@@ -14,9 +14,9 @@ export interface OtpSignInProps {
 
 export const OtpSignInEmail = ({ otp = "123456", logoUrl }: OtpSignInProps) => (
     <EmailLayout preview={`Engangskoden din er ${otp}`} logoUrl={logoUrl}>
-        <Title>Logg inn på TIHLDE</Title>
+        <Title>Logg inn på Leonardo</Title>
         <Paragraph>
-            Skriv inn følgende kode for å logge inn på TIHLDE.
+            Skriv inn følgende kode for å logge inn på Leonardo.
         </Paragraph>
         <Highlight label="Engangskode" value={otp} monospace />
         <Divider />
@@ -29,7 +29,7 @@ export const OtpSignInEmail = ({ otp = "123456", logoUrl }: OtpSignInProps) => (
 
 OtpSignInEmail.PreviewProps = {
     otp: "483920",
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies OtpSignInProps;
 
 export default OtpSignInEmail;

@@ -5,10 +5,10 @@ import { SKIP, visit } from "unist-util-visit";
 
 import type { DirectiveRegistry } from "../directive";
 
-const ATTRS_PROP = "dataTihldeAttrs";
+const ATTRS_PROP = "dataLeonardoAttrs";
 
 export function tagFor(name: string): string {
-    return `tihlde-${name}`;
+    return `leonardo-${name}`;
 }
 
 export const ATTRS_PROPERTY = ATTRS_PROP;
@@ -16,7 +16,7 @@ export const ATTRS_PROPERTY = ATTRS_PROP;
 export function buildRemarkDirectivePlugin(
     registry: DirectiveRegistry,
 ): Plugin<[], Root> {
-    return function remarkTihldeDirective() {
+    return function remarkLeonardoDirective() {
         return (tree) => {
             visit(tree, (node, index, parent) => {
                 if (

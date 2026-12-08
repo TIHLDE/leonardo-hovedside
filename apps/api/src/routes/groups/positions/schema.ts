@@ -21,10 +21,10 @@ const permissionListSchema = z
     });
 
 export const GLOBAL_LIST_ON_GLOBAL_VERV =
-    "A global verv already applies across TIHLDE; put the permissions in its main list";
+    "A global verv already applies across Leonardo; put the permissions in its main list";
 
 export const NOT_GROUP_SCOPABLE =
-    "Only applies across all of TIHLDE and cannot be granted for a single group";
+    "Only applies across all of Leonardo and cannot be granted for a single group";
 
 const groupPermissionListSchema = z
     .array(
@@ -59,7 +59,7 @@ export const createPositionSchema = Schema(
             }),
             globalPermissions: permissionListSchema.default([]).meta({
                 description:
-                    "Held across all of TIHLDE by holders of this group-scoped verv, e.g. job postings for NoKs Annonsør. Requires holding each of them globally yourself. Must be empty on a global verv.",
+                    "Held across all of Leonardo by holders of this group-scoped verv, e.g. job postings for NoKs Annonsør. Requires holding each of them globally yourself. Must be empty on a global verv.",
             }),
         })
         .superRefine((body, issue) => {
@@ -94,7 +94,7 @@ export const updatePositionSchema = Schema(
         scope: z.enum(["group", "global"]).optional(),
         globalPermissions: permissionListSchema.optional().meta({
             description:
-                "Held across all of TIHLDE by holders of this group-scoped verv, e.g. job postings for NoKs Annonsør. Requires holding each of them globally yourself. Must be empty on a global verv.",
+                "Held across all of Leonardo by holders of this group-scoped verv, e.g. job postings for NoKs Annonsør. Requires holding each of them globally yourself. Must be empty on a global verv.",
         }),
     }),
 );
@@ -108,7 +108,7 @@ export const updateLeaderPermissionsSchema = Schema(
         }),
         globalPermissions: permissionListSchema.optional().meta({
             description:
-                "Permissions the group's leader holds across all of TIHLDE. Replaces the existing list. Requires holding each permission globally yourself. Omit to leave unchanged.",
+                "Permissions the group's leader holds across all of Leonardo. Replaces the existing list. Requires holding each permission globally yourself. Omit to leave unchanged.",
         }),
         title: z.string().min(1).max(128).nullable().optional().meta({
             description:
@@ -126,7 +126,7 @@ export const updateMemberPermissionsSchema = Schema(
         }),
         globalPermissions: permissionListSchema.meta({
             description:
-                "Permissions every member of this group holds across all of TIHLDE. Replaces the existing list. Requires holding each permission globally yourself.",
+                "Permissions every member of this group holds across all of Leonardo. Replaces the existing list. Requires holding each permission globally yourself.",
         }),
     }),
 );
@@ -186,7 +186,7 @@ export const leaderPermissionsSchema = Schema(
         }),
         globalPermissions: z.array(z.string()).meta({
             description:
-                "Permissions held by whoever currently leads this group across all of TIHLDE, unscoped.",
+                "Permissions held by whoever currently leads this group across all of Leonardo, unscoped.",
         }),
         title: z.string().nullable().meta({
             description:
@@ -204,7 +204,7 @@ export const memberPermissionsSchema = Schema(
         }),
         globalPermissions: z.array(z.string()).meta({
             description:
-                "Permissions held by every member of this group across all of TIHLDE, unscoped.",
+                "Permissions held by every member of this group across all of Leonardo, unscoped.",
         }),
     }),
 );

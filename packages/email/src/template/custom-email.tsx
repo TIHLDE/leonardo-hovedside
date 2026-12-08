@@ -48,12 +48,16 @@ CustomEmail.PreviewProps = {
         {
             type: "text",
             content:
-                "Det innkalles til ordinær generalforsamling i TIHLDE torsdag 3. desember kl. 18:00 i R1. Sakspapirer legges ut på nettsiden en uke før.",
+                "Det innkalles til ordinær generalforsamling i Leonardo torsdag 3. desember kl. 18:00 i R1. Sakspapirer legges ut på nettsiden en uke før.",
         },
-        { type: "button", text: "Les sakspapirene", url: "https://tihlde.org" },
+        {
+            type: "button",
+            text: "Les sakspapirene",
+            url: "https://industrielldesign.no",
+        },
         { type: "text", content: "Velkommen!" },
     ],
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies CustomEmailProps;
 
 export default CustomEmail;

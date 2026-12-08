@@ -50,8 +50,8 @@ ApplicationDecidedEmail.PreviewProps = {
     statusLabel: "Godkjent",
     approved: true,
     message: "Pengene blir overført innen fem virkedager.",
-    applicationsUrl: "https://tihlde.org/profil/soknader",
-    logoUrl: "https://tihlde.org/logo512.png",
+    applicationsUrl: "https://industrielldesign.no/profil/soknader",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies ApplicationDecidedEmailProps;
 
 export default ApplicationDecidedEmail;

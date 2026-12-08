@@ -44,8 +44,8 @@ ApplicationReceiptEmail.PreviewProps = {
         { label: "Beløp", value: "1 249,00 kr" },
         { label: "Dato", value: "12. november 2026" },
     ],
-    applicationsUrl: "https://tihlde.org/profil/soknader",
-    logoUrl: "https://tihlde.org/logo512.png",
+    applicationsUrl: "https://industrielldesign.no/profil/soknader",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies ApplicationReceiptEmailProps;
 
 export default ApplicationReceiptEmail;

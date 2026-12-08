@@ -9,7 +9,7 @@ export interface RegistrationConfirmedEmailProps {
 
 export const RegistrationConfirmedEmail = ({
     eventName = "Eksempel arrangement",
-    eventUrl = "https://tihlde.org/arrangementer/eksempel",
+    eventUrl = "https://industrielldesign.no/arrangementer/eksempel",
     logoUrl,
 }: RegistrationConfirmedEmailProps) => (
     <EmailLayout
@@ -28,8 +28,8 @@ export const RegistrationConfirmedEmail = ({
 
 RegistrationConfirmedEmail.PreviewProps = {
     eventName: "Julebord",
-    eventUrl: "https://tihlde.org/arrangementer/1",
-    logoUrl: "https://tihlde.org/logo512.png",
+    eventUrl: "https://industrielldesign.no/arrangementer/1",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies RegistrationConfirmedEmailProps;
 
 export default RegistrationConfirmedEmail;

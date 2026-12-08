@@ -4,16 +4,13 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 
 ## Før lansering (TIHLDE-verdier som må byttes)
 
-- `packages/auth/src/index.ts`: `cookiePrefix` er `tihlde`. Bytt før lansering, siden et senere bytte logger ut alle ([ADR-0085](adr/0085-sesjonscookie-paa-foreldredomene.md)).
-- `packages/auth/src/index.ts`: `OAUTH_CLIENT_REFERENCE` er `"tihlde"`. Bytt verdi og migrer radene samtidig ([ADR-0090](adr/0090-oauth-klienter-eies-av-organisasjonen.md)).
-- `packages/auth/src/index.ts`: token-prefiksene for OAuth er `tihlde_…`. Bytt før noen klient får tokens ([ADR-0091](adr/0091-oauth-tokens-scopes-og-claims.md)).
-- `apps/api/src/lib/event/ical.ts`: UID-en `<eventId>@tihlde.org` og navnet på strømmen. Bytt før noen abonnerer, ellers dupliseres arrangementene ([ADR-0159](adr/0159-ical-handskrevet.md)).
-- `packages/core/src/env.ts`: standardverdiene `PRODUCTION_WEBSITE_ORIGINS`, `WEBSITE_URL` (produksjon), `MAIL_FROM`, `COMPANY_CONTACT_EMAIL`, `ACCOUNT_APPROVAL_NOTIFY_EMAIL` og `ACCOUNT_HELP_EMAIL` peker på TIHLDE. Bruk rolleadresser, ikke personlige ([ADR-0056](adr/0056-miljovariabler.md)).
+- `packages/core/src/env.ts` og `.env.example`: `COMPANY_CONTACT_EMAIL`, `ACCOUNT_APPROVAL_NOTIFY_EMAIL` og `ACCOUNT_HELP_EMAIL` peker midlertidig på `webkom@industrielldesign.no`. Bytt til riktige rolleadresser når Leonardo har bestemt dem.
+- `packages/db/src/schema/org.ts`, `apps/api/src/lib/application/groups.ts` og `apps/api/src/lib/event/validate-priority-pools.ts`: gruppetypen `tihlde` (hele foreningen) bør få et nøytralt navn sammen med ny seed.
+
 - `apps/api/src/lib/application/recipients.ts` og `groups.ts`: mottakeradressene på `tihlde.org` og `okonomiansvarlig.<slug>@tihlde.org` må byttes eller gjøres konfigurerbare ([ADR-0122](adr/0122-soknader-mottakeradresser.md)).
 - `packages/email/src/components/theme.ts`: `colors.brand` er TIHLDE-blå (`#1c458a`) ([ADR-0134](adr/0134-epostmaler-rendring.md)).
 - `packages/ui/src/styles.css`: fargepaletten er bygget fra TIHLDE-logoen og må byttes når Leonardo har sitt design; mål kontrasten på nytt ([ADR-0002](adr/0002-tema-tokens.md)).
 - `.github/workflows/deploy.yml`: deploy-mål (`deploy-king.tihlde.org`), `TIHLDE/tihlde-workflows` og `DEPLOY_RECEIVER_TOKEN` hører til TIHLDEs infrastruktur ([ADR-0020](adr/0020-release-med-tag.md)).
-- `packages/ui/src/components/complex/markdown/internal/speller.ts`: `CUSTOM_WORDS` er TIHLDE-ord og må byttes til Leonardos ord ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
 - `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) ble fylt av et skript i den gamle frontenden. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
 - `apps/web`: må sette opp `@shadcn/lint` på nytt, ellers håndheves ikke regelen om at UI-pakken eier utseendet ([ADR-0001](adr/0001-ui-eier-utseendet.md)).
 - `apps/web`: OAuth-sidene `login` og `/oauth/consent` må finnes på nettsiden, fordi API-et peker dit ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
@@ -28,8 +25,6 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 ## Mulige feil funnet i gjennomgangen
 
 - `apps/api/src/db/seed/org.ts` (`backfillGroupData`): kommentaren sier at en liste som er tømt med vilje, får være i fred, men koden fyller den igjen ved neste oppstart. Bestem hva som er riktig ([ADR-0041](adr/0041-seed-backfill-hver-oppstart.md)).
-- `apps/api/src/middleware/auth-or-api-key.ts`: `requireAuthOrApiKey` kaller ikke `assertApproved`, så en `pending`-bruker slipper gjennom. Avgjør om det er tilsiktet ([ADR-0078](adr/0078-pending-sperres-sentralt.md)).
-- `apps/api/src/lib/auth.ts` (`userFromClaims`): setter `approvalStatus: null` for JWT uten sesjons-id, så en ventende konto kan se ut som godkjent via token ([ADR-0078](adr/0078-pending-sperres-sentralt.md)).
 - `apps/api/src/lib/event/payment.ts` og `apps/api/src/routes/event/update.ts`: `createPaymentObligations` legger timere i køen _inne i_ transaksjonen, mens kapasitetsøkningen kaller `promoteFromWaitlist` _utenfor_. Velg én regel og skriv den i én ADR ([ADR-0149](adr/0149-flere-betalingsrader-per-medlem.md), [ADR-0141](adr/0141-ledig-plass-gar-til-ventelista.md)).
 - `packages/ui/src/components/complex/markdown/internal/remark-spacer-paragraph.ts` (`isSpacer`): sjekker bare at `hProperties` finnes, ikke at `data-spacer`-nøkkelen er satt.
 - `packages/db/src/schema/asset.ts`: en tredje verdi i `assetVisibility` ble valgt bort på grunn av DROP TABLE-er i Drizzle-snapshotet. Etter re-baselinen kan grunnen være borte ([ADR-0047](adr/0047-asset-synlighet.md)).
@@ -50,7 +45,6 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `packages/auth/src/feide.ts` (`resolveCampus`): uten `membership.active` på emner stemmer alle emner, og uavgjort gir null.
 - `apps/api/src/routes/user/delete.ts`: sletting av en bruker som er botsjef lykkes og feiler ikke på fremmednøkkel (sjekk `user-delete.test.ts`).
 - `apps/api/src/lib/auth-cookies.ts`: `__Secure-`-navn får `Secure` i slette-headeren.
-- `apps/api/src/middleware/auth-or-api-key.ts`: test valget om `pending`-brukere når det er tatt.
 - `apps/api/src/lib/ctx.ts`: `createAppContext` setter aldri `DANGEROUSLY_SET_INSECURE_HASHING_ALGORITHM: true`.
 - `packages/db/src/index.ts` (`buildOptions`, `createDb`): `lock_timeout`, `statement_timeout` og `idle_in_transaction_session_timeout` settes, `max` er 25, og `DISABLED_TIMEOUTS` gir 0.
 - `packages/db/src/index.ts` (`watchSaturation`): med falske timere, ingen varsel under 10 s, varsel etter, og «recovered» bare etter et varsel.

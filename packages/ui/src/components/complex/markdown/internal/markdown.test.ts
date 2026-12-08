@@ -242,7 +242,7 @@ describe("buildRemarkDirectivePlugin", () => {
         const directive = tree.children[0];
         expect(directive?.type).toBe("containerDirective");
         if (directive?.type !== "containerDirective") return;
-        expect(directive.data?.hName).toBe("tihlde-callout");
+        expect(directive.data?.hName).toBe("leonardo-callout");
     });
 });
 

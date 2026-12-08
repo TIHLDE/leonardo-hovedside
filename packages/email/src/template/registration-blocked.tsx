@@ -33,7 +33,7 @@ export const RegistrationBlockedEmail = ({
 RegistrationBlockedEmail.PreviewProps = {
     eventName: "Bedpres med Bedrift AS",
     reason: "Du har for mange prikker og kan ikke melde deg på arrangementet enda.",
-    logoUrl: "https://tihlde.org/logo512.png",
+    logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies RegistrationBlockedEmailProps;
 
 export default RegistrationBlockedEmail;

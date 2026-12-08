@@ -107,7 +107,7 @@ export const approveJoinRequestRoute = route().post(
             ))
         ) {
             throw HTTPAppException.Forbidden(
-                "Du kan bare legge til medlemmer i en gruppe der du selv har de TIHLDE-omfattende rettighetene.",
+                "Du kan bare legge til medlemmer i en gruppe der du selv har de Leonardo-omfattende rettighetene.",
             );
         }
 

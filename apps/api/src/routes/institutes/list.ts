@@ -10,7 +10,7 @@ export const listRoute = route().get(
         summary: "List institutes",
         operationId: "listInstitutes",
         description:
-            "The NTNU institutes TIHLDE's study programmes run under. Used to pick which institute an event is reserved for. Reference data — public and unpaginated, since there are only ever a couple of them.",
+            "The NTNU institutes Leonardo's study programmes run under. Used to pick which institute an event is reserved for. Reference data — public and unpaginated, since there are only ever a couple of them.",
     })
         .schemaResponse({
             statusCode: 200,
