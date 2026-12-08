@@ -44,7 +44,7 @@ jobs:
               with:
                   fetch-depth: 1
             - name: Setup Tools
-              uses: tihlde/tihlde-workflows/.github/setup-bun@86297ca8bce65c80159645100f5e15c34cab76b9 # v1.1.4
+              uses: ./.github/actions/setup-bun
 
             - name: Check linting
               run: bun run lint
@@ -78,7 +78,7 @@ jobs:
               with:
                   fetch-depth: 1
             - name: Setup Tools
-              uses: tihlde/tihlde-workflows/.github/setup-bun@86297ca8bce65c80159645100f5e15c34cab76b9 # v1.1.4
+              uses: ./.github/actions/setup-bun
 
             - name: Run API test shard
               run: bun run test -- --filter=@leonardo/api --log-order=stream -- --shard=${{ matrix.shard }}
@@ -94,7 +94,7 @@ jobs:
               with:
                   fetch-depth: 1
             - name: Setup Tools
-              uses: tihlde/tihlde-workflows/.github/setup-bun@86297ca8bce65c80159645100f5e15c34cab76b9 # v1.1.4
+              uses: ./.github/actions/setup-bun
 
             - name: Run non-API tests
               run: bun run test -- --filter='!@leonardo/api' --log-order=stream

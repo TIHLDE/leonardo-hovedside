@@ -2,7 +2,7 @@
 
 Status: godtatt
 
-Når betalingsfristen går ut, spør vi Vipps hva som faktisk skjedde. Vi stoler ikke på vår egen rad, for webhooken kan komme for sent, bli borte, eller komme samtidig med sjekken. Å gjette feil betyr at vi kansellerer en plass noen har betalt for. Lepton gjør det samme (`reconcile_orders_from_vipps`). Svaret blir ett av fire:
+Når betalingsfristen går ut, spør vi Vipps hva som faktisk skjedde. Vi stoler ikke på vår egen rad, for webhooken kan komme for sent, bli borte, eller komme samtidig med sjekken. Å gjette feil betyr at vi kansellerer en plass noen har betalt for. Svaret blir ett av fire:
 
 - **paid**: Betalingen registreres, og medlemmet beholder plassen.
 - **live**: Det finnes en åpen checkout. Vipps lukker den selv etter 10 minutter.

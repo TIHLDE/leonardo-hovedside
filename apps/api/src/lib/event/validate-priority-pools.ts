@@ -14,7 +14,7 @@ const SELECTABLE_GROUP_TYPES = new Set([
     "COMMITTEE",
     "SUBGROUP",
     "BOARD",
-    "TIHLDE",
+    "ASSOCIATION",
     "SPORTSTEAM",
 ]);
 

@@ -8,4 +8,4 @@ Kode: `packages/auth/src/index.ts` (`emailAndPassword.onPasswordReset`), `packag
 
 ## Konsekvenser
 
-`passwordSource = 'migrated'` (et tilfeldig passord ingen kjenner) er TIHLDE-spesifikt og kan fjernes for Leonardo; selve verifiseringsregelen bør stå.
+`passwordSource = 'migrated'` (et tilfeldig passord ingen kjenner) gjelder bare kontoer flyttet fra et tidligere system, og kan fjernes. Selve verifiseringsregelen skal stå.

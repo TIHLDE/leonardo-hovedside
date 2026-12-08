@@ -167,7 +167,7 @@ export interface paths {
         put?: never;
         /**
          * Submit an expense claim
-         * @description Submit an utlegg. Any authenticated member may submit; the claim is handled by the Finansminister.
+         * @description Submit an utlegg. Any authenticated member may submit; the claim is handled by the økonomiansvarlig.
          */
         post: operations["createExpenseApplication"];
         delete?: never;
@@ -496,7 +496,7 @@ export interface paths {
         put?: never;
         /**
          * Ask a human to link a Feide login to an old account
-         * @description Last resort for a member migrated from Lepton whose stored username differs from their NTNU one and who no longer has the email the old account was registered with — nothing in the flow can verify them, so this notifies an admin to do it by hand. Rate limited per client.
+         * @description Last resort for a member imported from an earlier system whose stored username differs from their NTNU one and who no longer has the email the old account was registered with — nothing in the flow can verify them, so this notifies an admin to do it by hand. Rate limited per client.
          */
         post: operations["requestAccountLinkHelp"];
         delete?: never;
@@ -536,7 +536,7 @@ export interface paths {
         put?: never;
         /**
          * Submit company contact form
-         * @description Public endpoint used by the company landing page. Stores the enquiry as an application so the Næringslivsminister can handle it in /admin/kontaktskjema, and emails it to TIHLDE's business contact. Rate limited per client.
+         * @description Public endpoint used by the company landing page. Stores the enquiry as an application so the bedriftskontakt can handle it in /admin/kontaktskjema, and emails it to Leonardo's business contact. Rate limited per client.
          */
         post: operations["submitCompanyContact"];
         delete?: never;
@@ -1182,13 +1182,13 @@ export interface paths {
         };
         /**
          * List feedback comments
-         * @description Replies from Index and the author, oldest first. Visible to every logged-in member.
+         * @description Replies from Webba and the author, oldest first. Visible to every logged-in member.
          */
         get: operations["listFeedbackComments"];
         put?: never;
         /**
          * Comment on feedback
-         * @description Reply in a feedback thread. Requires 'feedback:update' or 'feedback:manage', or being the author. A reply from Index notifies the author; a reply from the author notifies the Index members in the thread.
+         * @description Reply in a feedback thread. Requires 'feedback:update' or 'feedback:manage', or being the author. A reply from Webba notifies the author; a reply from the author notifies the Webba members in the thread.
          */
         post: operations["createFeedbackComment"];
         delete?: never;
@@ -1742,7 +1742,7 @@ export interface paths {
         };
         /**
          * List fines for a group
-         * @description Retrieve a paginated list of fines for a group, newest first. Group members can view all fines in their own group (Lepton parity), as can the fines admin and root. A former member sees only the fines they are party to: the ones they received and the ones they handed out. Anyone who never belonged to the group is refused. Filter with 'status' and 'userId'.
+         * @description Retrieve a paginated list of fines for a group, newest first. Group members can view all fines in their own group, as can the fines admin and root. A former member sees only the fines they are party to: the ones they received and the ones they handed out. Anyone who never belonged to the group is refused. Filter with 'status' and 'userId'.
          */
         get: operations["listFines"];
         put?: never;
@@ -1832,7 +1832,7 @@ export interface paths {
         head?: never;
         /**
          * Update all of one member's fines
-         * @description Set the same status on every fine the member has in this group, regardless of any filter the caller is currently looking at (Lepton parity). Requires being the fines admin (botsjef) or the group's leader.
+         * @description Set the same status on every fine the member has in this group, regardless of any filter the caller is currently looking at. Requires being the fines admin (botsjef) or the group's leader.
          */
         patch: operations["batchUpdateUserFines"];
         trace?: never;
@@ -1902,7 +1902,7 @@ export interface paths {
         };
         /**
          * List a group's laws (lovverk)
-         * @description Retrieve the fine laws for a group, ordered by paragraph. Group members can view their own group's laws (Lepton parity), as can the fines admin and root.
+         * @description Retrieve the fine laws for a group, ordered by paragraph. Group members can view their own group's laws, as can the fines admin and root.
          */
         get: operations["listLaws"];
         put?: never;
@@ -3147,7 +3147,7 @@ export interface components {
             }[];
             budgetTypes: {
                 /** @enum {string} */
-                value: "social_budget" | "group_budget" | "approved_hs_application" | "approved_idkom_application";
+                value: "social_budget" | "group_budget" | "approved_board_application" | "approved_sports_application";
                 label: string;
             }[];
             caseTypes: {
@@ -3160,7 +3160,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "expense" | "support" | "sports_support" | "hs_case" | "company_contact";
+            type: "expense" | "support" | "sports_support" | "board_case" | "company_contact";
             /** @description Norwegian type label */
             typeLabel: string;
             /** @enum {string} */
@@ -3212,7 +3212,7 @@ export interface components {
              * @description Which budget the expense is drawn from
              * @enum {string}
              */
-            budgetType: "social_budget" | "group_budget" | "approved_hs_application" | "approved_idkom_application";
+            budgetType: "social_budget" | "group_budget" | "approved_board_application" | "approved_sports_application";
             /** @description What the expense is for */
             description: string;
             /** @description Norwegian account number, xxxx.xx.xxxxx */
@@ -3227,7 +3227,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "expense" | "support" | "sports_support" | "hs_case" | "company_contact";
+            type: "expense" | "support" | "sports_support" | "board_case" | "company_contact";
             /** @description Norwegian type label */
             typeLabel: string;
             /** @enum {string} */
@@ -3263,7 +3263,7 @@ export interface components {
                 amountNok: number;
                 expenseDate: string;
                 /** @enum {string} */
-                budgetType: "social_budget" | "group_budget" | "approved_hs_application" | "approved_idkom_application";
+                budgetType: "social_budget" | "group_budget" | "approved_board_application" | "approved_sports_application";
                 budgetTypeLabel: string;
                 description: string;
                 accountNumber: string;
@@ -3284,7 +3284,7 @@ export interface components {
                     name: string;
                 };
             } | null;
-            hsCase: {
+            boardCase: {
                 caseName: string;
                 /** @enum {string} */
                 caseType: "discussion" | "decision" | "orientation";
@@ -4226,7 +4226,7 @@ export interface components {
             /** @description Past the programme's length, on positive evidence. A separate field because `classYear` is null both for the member who has finished and for the one we cannot place at all. Only included for event admins. */
             isAlumni?: boolean;
             /**
-             * @description What Feide last said about the member's enrolment on the study programme shown. 'active' and 'inactive' are answers given within the last 120 days — enrolled, and explicitly not enrolled. 'stale' is an answer older than that, and 'unverified' means Feide has never answered: the study came from the Lepton migration, the fadderuka sign-up or an admin correction. Nothing is gated on this — priority pools still match on group membership, and nobody is turned away from an alumni-closed event on it. It tells the organizer how well the study behind a priority is known, and which participants cannot be confirmed as current students. Only included for event admins.
+             * @description What Feide last said about the member's enrolment on the study programme shown. 'active' and 'inactive' are answers given within the last 120 days — enrolled, and explicitly not enrolled. 'stale' is an answer older than that, and 'unverified' means Feide has never answered: the study came from an earlier system, the fadderuka sign-up or an admin correction. Nothing is gated on this — priority pools still match on group membership, and nobody is turned away from an alumni-closed event on it. It tells the organizer how well the study behind a priority is known, and which participants cannot be confirmed as current students. Only included for event admins.
              * @enum {string}
              */
             studyVerification?: "active" | "inactive" | "stale" | "unverified";
@@ -4576,7 +4576,7 @@ export interface components {
             isAnonymous?: boolean;
             /** @enum {string} */
             status?: "open" | "in_progress" | "closed" | "rejected";
-            /** @description Why Index rejected it. Only allowed with status 'rejected'; cleared when the status changes. */
+            /** @description Why Webba rejected it. Only allowed with status 'rejected'; cleared when the status changes. */
             rejectionReason?: string | null;
         };
         FeedbackMessageResponse: {
@@ -5277,9 +5277,9 @@ export interface components {
             createdAt: string;
             /** @description Last update timestamp */
             updatedAt: string;
-            /** @description What this group calls its leader, e.g. «President» or «Innovasjonsminister». Set per group on its own; a verv in Hovedstyret has its own name. Null means the plain «Leder». */
+            /** @description What this group calls its leader, e.g. «President» or «Websjef». Set per group on its own; a verv in Styret has its own name. Null means the plain «Leder». */
             leaderTitle: string | null;
-            /** @description Whether this group may be archived at all. False for Hovedstyret and for groups whose roster follows Feide. */
+            /** @description Whether this group may be archived at all. False for Styret and for groups whose roster follows Feide. */
             archivable: boolean;
             /** @description Whether a signed-in member can ask to join this group (POST /groups/{slug}/join). True for active interest groups. */
             acceptsJoinRequests: boolean;
@@ -5339,7 +5339,7 @@ export interface components {
             } | null;
             /** @description ID of the paragraph the fine was given under */
             lawId: string | null;
-            /** @description The paragraph in the group's lovverk. Null for fines migrated from Lepton and for fines given without one. */
+            /** @description The paragraph in the group's lovverk. Null for fines imported from an earlier system and for fines given without one. */
             law: {
                 /** @description Law ID */
                 id: string;
@@ -6020,7 +6020,7 @@ export interface components {
             contact?: string;
         };
         ToddelIssue: {
-            /** @description Lepton's running count, not the number on the cover */
+            /** @description Running count from the archive, not the number on the cover */
             edition: number;
             /** @description Title of the issue */
             title: string;
@@ -6457,7 +6457,7 @@ export interface components {
             isAlumni: boolean;
             /** @description False when the account is deactivated — the member cannot sign in. */
             isActive: boolean;
-            /** @description 'pending' for a self-registered account still waiting for an admin, 'approved' once one said yes. Null for accounts that never needed approving — Feide logins and members migrated from Lepton. */
+            /** @description 'pending' for a self-registered account still waiting for an admin, 'approved' once one said yes. Null for accounts that never needed approving — Feide logins and members imported from an earlier system. */
             approvalStatus: ("pending" | "approved") | null;
             /** @description The account's e-mail address. Shown to the admins who hold 'users:view', who need it both to judge a stranger waiting for approval and to get hold of an ordinary member. */
             email: string | null;
@@ -6600,7 +6600,7 @@ export interface components {
     };
     responses: never;
     parameters: {
-        ListApplicationsQuery: "expense" | "support" | "sports_support" | "hs_case" | "company_contact";
+        ListApplicationsQuery: "expense" | "support" | "sports_support" | "board_case" | "company_contact";
     };
     requestBodies: never;
     headers: never;
@@ -11433,7 +11433,7 @@ export interface operations {
                     "application/json": components["schemas"]["UpdateGroupResponse"];
                 };
             };
-            /** @description Bad Request - Hovedstyret and groups whose roster follows Feide cannot be archived */
+            /** @description Bad Request - Styret and groups whose roster follows Feide cannot be archived */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -15028,7 +15028,7 @@ export interface operations {
     listAllergies: {
         parameters: {
             query?: {
-                /** @description Only return the curated allergies we maintain ourselves. Use this for anything a member picks from: the full catalogue also holds the free-text answers the Lepton migration imported, which is hundreds of near-duplicate rows. */
+                /** @description Only return the curated allergies we maintain ourselves. Use this for anything a member picks from: the full catalogue also holds the free-text answers imported from an earlier system, which is hundreds of near-duplicate rows. */
                 curated?: string;
             };
             header?: never;

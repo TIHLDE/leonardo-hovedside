@@ -8,6 +8,6 @@ Status: godtatt
 - **`WEBSITE_URL` faller aldri tilbake til localhost i produksjon.** Den bestemmer CORS-opprinnelsene, så siden ville blitt blokkert fra sitt eget API.
 - **`WEBSITE_ORIGINS`** er `WEBSITE_URL` pluss ekstra opprinnelser. Bare `WEBSITE_URL` brukes til å _bygge_ lenker. De andre godtas bare på vei inn. Origin-formen fjerner `/` på slutten, så en skråstrek i konfigurasjonen ikke ødelegger sammenligningen.
 
-TIHLDE-spesifikt: vurder å fjerne. Standardverdiene peker på TIHLDE: `PRODUCTION_WEBSITE_ORIGINS` (byttet fra new.tihlde.org til tihlde.org), produksjonsverdien for `WEBSITE_URL`, `MAIL_FROM`, `COMPANY_CONTACT_EMAIL`, `ACCOUNT_APPROVAL_NOTIFY_EMAIL` og `ACCOUNT_HELP_EMAIL`. Prinsippet om å bruke rolleadresser (som følger vervet) i stedet for personlige adresser bør beholdes.
+Standardverdiene peker på `industrielldesign.no`: `PRODUCTION_WEBSITE_ORIGINS`, produksjonsverdien for `WEBSITE_URL`, `MAIL_FROM`, `COMPANY_CONTACT_EMAIL`, `ACCOUNT_APPROVAL_NOTIFY_EMAIL` og `ACCOUNT_HELP_EMAIL`. Bruk rolleadresser som følger vervet, ikke personlige adresser.
 
 Kode: `packages/core/src/env.ts` (`env`, `parseEnv`, `LEGACY_ENV_ALIASES`, `withLegacyAliases`, `PRODUCTION_WEBSITE_ORIGINS`, `toOrigin`), `apps/api/src/test/config/website-origins.test.ts`

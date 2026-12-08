@@ -38,9 +38,9 @@ export const ApplicationReceiptEmail = ({
 
 ApplicationReceiptEmail.PreviewProps = {
     typeLabel: "Utlegg",
-    handlerLabel: "Finansminister",
+    handlerLabel: "Økonomiansvarlig",
     details: [
-        { label: "Gruppe", value: "Index" },
+        { label: "Gruppe", value: "Webba" },
         { label: "Beløp", value: "1 249,00 kr" },
         { label: "Dato", value: "12. november 2026" },
     ],

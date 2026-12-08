@@ -207,7 +207,7 @@ describe("needsCampusFollowUp", () => {
         );
     });
 
-    test("does not flag a login with no TIHLDE programmes at all", () => {
+    test("does not flag a login with no Leonardo programmes at all", () => {
         assert.isFalse(needsCampusFollowUp([], null));
     });
 });

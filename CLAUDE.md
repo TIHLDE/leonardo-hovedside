@@ -1,6 +1,6 @@
 # Leonardo - Claude Code Guide
 
-The website and API for Leonardo, the student association for industrial design at NTNU. The API started as a copy of TIHLDE's Photon and is now maintained here on its own.
+The website and API for Leonardo, the student association for industrial design at NTNU.
 
 ## Project Overview
 
@@ -151,8 +151,9 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 - All work: feature branch → PR → `main`. CI runs on the PR.
 - A release is a **tag**, not a merge: `<YYYY-MM-DD>.release-<n>` (e.g. `2026-08-08.release-1`).
 - Cut a release with `bun run cut-release` — never `git tag` by hand. The script verifies you're on `main`, that the tree is clean, and that `main` is in sync with `origin/main`. It does **not** check CI — verify that yourself before tagging, because the merge commit on `main` usually still has tests running for several minutes after the PR went in.
-- The tag triggers `deploy.yml`: build → push to GHCR → notify Drift → publish a GitHub Release whose changelog is built from each PR's «For medlemmer» section (see Pull Requests). The release tag is also applied to the docker image so Drift can use it as a deploy marker.
-- **The deploy runs no migrations.** The container's entrypoint is `migrate.js && index.js`, so the schema changes when the new container boots — which is minutes after the workflow reports success. "Deploy: success" is not evidence that a migration ran; check the database. The ordering is what makes enum changes safe: the migration finishes before the new code serves a request.
+- The tag triggers `deploy.yml`: build → push to GHCR → publish a GitHub Release whose changelog is built from each PR's «For medlemmer» section (see Pull Requests). The release tag is also applied to the docker image, next to `latest` and the sha.
+- **Nothing deploys the image yet.** The workflow stops once the image is in GHCR. Pulling and running it on a server is Leonardo's own job, and that setup does not exist yet.
+- **The deploy runs no migrations.** The container's entrypoint is `migrate.js && index.js`, so the schema changes when the new container boots, not when the workflow reports success. A green workflow is not evidence that a migration ran; check the database. The ordering is what makes enum changes safe: the migration finishes before the new code serves a request.
 
 ### Commit Message Convention
 
@@ -209,7 +210,7 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 
 ### Frontend
 
-The website will live in `apps/web` (TanStack Start, Tailwind, `@leonardo/ui` on Base UI), built from Leonardo's own Figma design. Nothing visual is copied from TIHLDE. The design system is documented in `docs/design-system.md` once it exists; build pages from its components instead of one-off markup.
+The website will live in `apps/web` (TanStack Start, Tailwind, `@leonardo/ui` on Base UI), built from Leonardo's own Figma design. The design system is documented in `docs/design-system.md` once it exists; build pages from its components instead of one-off markup.
 
 ### Database
 

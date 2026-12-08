@@ -17,7 +17,7 @@ async function storeAsset(
         contentType: "image/webp",
         visibility,
     });
-    return `https://photon.tihlde.org/api/assets/${key}`;
+    return `https://api.industrielldesign.no/api/assets/${key}`;
 }
 
 describe("assets that require a session", () => {

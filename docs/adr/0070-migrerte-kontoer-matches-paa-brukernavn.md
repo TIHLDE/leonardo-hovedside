@@ -6,4 +6,4 @@ Better Auth matcher første OAuth-innlogging på e-post, men de fleste migrerte 
 
 Kode: `packages/auth/src/feide.ts` (resolveMigratedEmail, feideUsernameOf, createGetUserInfo), `packages/auth/src/index.ts` (`accountLinking.allowDifferentEmails`), `apps/api/src/routes/account-link/help.ts`
 
-TIHLDE-spesifikt: vurder å fjerne. Gjelder kontoer migrert fra Lepton.
+Gjelder bare kontoer som er flyttet fra et tidligere system.

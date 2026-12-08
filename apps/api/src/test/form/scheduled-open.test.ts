@@ -14,8 +14,8 @@ describe("Scheduled group forms", () => {
             await ctx.utils.setupGroups();
 
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: member.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: member.id, groupSlug: "webba", role: "member" },
             ]);
 
             const leaderClient = await ctx.utils.clientForUser(leader);
@@ -26,11 +26,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Planlagt skjema",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: false,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -75,13 +75,13 @@ describe("Scheduled group forms", () => {
 
             const memberListResponse = await memberClient.api.groups[
                 ":slug"
-            ].forms.$get({ param: { slug: "index" } });
+            ].forms.$get({ param: { slug: "webba" } });
             expect(memberListResponse.status).toBe(200);
             expect(await memberListResponse.json()).toHaveLength(0);
 
             const leaderListResponse = await leaderClient.api.groups[
                 ":slug"
-            ].forms.$get({ param: { slug: "index" } });
+            ].forms.$get({ param: { slug: "webba" } });
             const leaderList = await leaderListResponse.json();
             expect(leaderList).toHaveLength(1);
             expect(leaderList[0]?.is_open_for_submissions).toBe(true);
@@ -130,8 +130,8 @@ describe("Scheduled group forms", () => {
 
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: member.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: member.id, groupSlug: "webba", role: "member" },
             ]);
 
             const leaderClient = await ctx.utils.clientForUser(leader);
@@ -141,11 +141,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Planlagt, bryter av",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: false,
                     only_for_group_members: false,
@@ -184,7 +184,7 @@ describe("Scheduled group forms", () => {
 
             const listResponse = await memberClient.api.groups[
                 ":slug"
-            ].forms.$get({ param: { slug: "index" } });
+            ].forms.$get({ param: { slug: "webba" } });
             const list = await listResponse.json();
             expect(list[0]?.is_open_for_submissions).toBe(true);
             expect(list[0]?.is_open_now).toBe(true);
@@ -199,8 +199,8 @@ describe("Scheduled group forms", () => {
 
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: member.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: member.id, groupSlug: "webba", role: "member" },
             ]);
 
             const leaderClient = await ctx.utils.clientForUser(leader);
@@ -209,11 +209,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Åpnet av seg selv",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -268,7 +268,7 @@ describe("Scheduled group forms", () => {
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -277,11 +277,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Planlagt skjema",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -316,8 +316,8 @@ describe("Scheduled group forms", () => {
 
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: member.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: member.id, groupSlug: "webba", role: "member" },
             ]);
 
             const leaderClient = await ctx.utils.clientForUser(leader);
@@ -328,11 +328,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Skjema med frist",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -408,7 +408,7 @@ describe("Scheduled group forms", () => {
 
             const leaderList = await (
                 await leaderClient.api.groups[":slug"].forms.$get({
-                    param: { slug: "index" },
+                    param: { slug: "webba" },
                 })
             ).json();
             expect(leaderList[0]?.is_open_for_submissions).toBe(true);
@@ -417,7 +417,7 @@ describe("Scheduled group forms", () => {
 
             const memberList = await (
                 await memberClient.api.groups[":slug"].forms.$get({
-                    param: { slug: "index" },
+                    param: { slug: "webba" },
                 })
             ).json();
             expect(memberList).toHaveLength(0);
@@ -431,7 +431,7 @@ describe("Scheduled group forms", () => {
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -440,11 +440,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Utgått frist",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -477,7 +477,7 @@ describe("Scheduled group forms", () => {
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -486,11 +486,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Åpen med frist",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -519,7 +519,7 @@ describe("Scheduled group forms", () => {
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -528,11 +528,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Stenger før det åpner",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -546,11 +546,11 @@ describe("Scheduled group forms", () => {
             const okResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Planlagt skjema",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -575,7 +575,7 @@ describe("Scheduled group forms", () => {
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -584,11 +584,11 @@ describe("Scheduled group forms", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Vanlig skjema",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: true,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -601,7 +601,7 @@ describe("Scheduled group forms", () => {
 
             const listResponse = await leaderClient.api.groups[
                 ":slug"
-            ].forms.$get({ param: { slug: "index" } });
+            ].forms.$get({ param: { slug: "webba" } });
             const list = await listResponse.json();
             expect(list[0]?.is_open_now).toBe(true);
         },

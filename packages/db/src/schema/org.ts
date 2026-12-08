@@ -92,7 +92,7 @@ export const groupType = pgEnum("org_group_type", [
     "private",
     "board",
     "subgroup",
-    "tihlde",
+    "association",
 ]);
 
 export type GroupType = (typeof groupType)["enumValues"][number];

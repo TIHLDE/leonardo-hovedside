@@ -14,8 +14,8 @@ const testEnv = {
     ROOT_URL: "http://localhost:4000",
     WEBSITE_URL: "http://localhost:3000",
     MAX_TEST_WORKERS: "1",
-    MAIL_FROM: "no-reply@test.tihlde.org",
-    MAIL_ALLOWED_FROM: "hs@test.tihlde.org",
+    MAIL_FROM: "no-reply@test.industrielldesign.no",
+    MAIL_ALLOWED_FROM: "styret@test.industrielldesign.no",
     EMAIL_API_KEY: "test-email-api-key",
 } satisfies TestEnv;
 

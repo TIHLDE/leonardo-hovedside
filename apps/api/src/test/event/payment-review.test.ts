@@ -17,7 +17,7 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
                 capacity: 1,
                 isPaidEvent: true,
                 priceMinor: 7500,
-                organizerGroupSlug: "index",
+                organizerGroupSlug: "webba",
                 start: new Date(Date.now() - 60 * 1000),
                 end: new Date(Date.now() + 60 * 60 * 1000),
             });
@@ -25,7 +25,7 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
             const leader = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -102,7 +102,7 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
                 capacity: 5,
                 isPaidEvent: true,
                 priceMinor: 5000,
-                organizerGroupSlug: "index",
+                organizerGroupSlug: "webba",
                 start: new Date(Date.now() - 60 * 1000),
                 end: new Date(Date.now() + 60 * 60 * 1000),
             });
@@ -110,7 +110,7 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
             const leader = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -163,7 +163,7 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
                 capacity: 5,
                 isPaidEvent: true,
                 priceMinor: 5000,
-                organizerGroupSlug: "index",
+                organizerGroupSlug: "webba",
                 start: new Date(Date.now() - 60 * 1000),
                 end: new Date(Date.now() + 60 * 60 * 1000),
             });
@@ -171,7 +171,7 @@ describe("Betalinger uten plass — varsel til arrangør", () => {
             const leader = await ctx.utils.createTestUser();
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 

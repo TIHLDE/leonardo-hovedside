@@ -34,7 +34,7 @@ async function setup(ctx: IntegrationTestContext) {
 
     const event = await ctx.utils.createTestEvent({
         title: "Julebord",
-        organizerGroupSlug: "index",
+        organizerGroupSlug: "webba",
     });
 
     async function register(status: RegistrationStatus) {
@@ -221,15 +221,15 @@ describe("event messages", () => {
 
             await ctx.db
                 .update(schema.group)
-                .set({ contactEmail: "index@tihlde.org" })
-                .where(eq(schema.group.slug, "index"));
+                .set({ contactEmail: "webba@industrielldesign.no" })
+                .where(eq(schema.group.slug, "webba"));
 
             await client.api.event[":eventId"].messages.$post({
                 param: { eventId: event.id },
                 json: content,
             });
             expect((await emailJobs(ctx))[0]?.options.replyTo).toBe(
-                "index@tihlde.org",
+                "webba@industrielldesign.no",
             );
 
             const contact = await ctx.utils.createTestUser();

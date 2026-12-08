@@ -10,7 +10,7 @@ const querySchema = z.object({
         .stringbool()
         .optional()
         .describe(
-            "Only return the curated allergies we maintain ourselves. Use this for anything a member picks from: the full catalogue also holds the free-text answers the Lepton migration imported, which is hundreds of near-duplicate rows.",
+            "Only return the curated allergies we maintain ourselves. Use this for anything a member picks from: the full catalogue also holds the free-text answers imported from an earlier system, which is hundreds of near-duplicate rows.",
         ),
 });
 

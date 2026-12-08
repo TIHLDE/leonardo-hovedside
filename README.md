@@ -48,5 +48,3 @@ infra/docker      Docker Compose og Dockerfile
 ## Bidra
 
 Lag en branch fra `main` og åpne en pull request. CI må være grønn før noe merges.
-
-Bygget på [Photon](https://github.com/TIHLDE/Photon), API-et til TIHLDE.

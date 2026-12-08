@@ -13,7 +13,7 @@ function signRequest(
 ): VippsWebhookRequestParts {
     const method = overrides.method ?? "POST";
     const pathAndQuery = overrides.pathAndQuery ?? "/api/event/payment/webhook";
-    const host = overrides.host ?? "api.tihlde.org";
+    const host = overrides.host ?? "api.industrielldesign.no";
     const date = overrides.date ?? "Thu, 30 Mar 2023 08:38:32 GMT";
 
     const contentSha256 = createHash("sha256")

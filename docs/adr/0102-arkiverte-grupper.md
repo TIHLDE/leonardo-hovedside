@@ -6,7 +6,7 @@ Arkivering tar ut alle medlemmene, lederen også, på samme vei som når de fjer
 
 Alle skriveruter under `/groups/:slug/*` stoppes av én middleware (`blockWritesWhenArchived`) i stedet for en sjekk i hver handler, så nye ruter dekkes automatisk. Unntakene er de to veiene ut: `unarchive` og `DELETE /:slug`. Join-forespørsler som ble sendt før arkivering, kan ikke godkjennes etterpå.
 
-Hovedstyret kan ikke arkiveres (en arkivert gruppe gir ingen tilganger), og heller ikke grupper Feide holder ved like.
+Styret kan ikke arkiveres (en arkivert gruppe gir ingen tilganger), og heller ikke grupper Feide holder ved like.
 
 Kode: `apps/api/src/routes/groups/index.ts` (blockWritesWhenArchived), `apps/api/src/routes/groups/archive.ts` (unarchiveAccess), `apps/api/src/lib/group/index.ts` (isArchivableGroup, acceptsJoinRequests), `apps/api/src/routes/groups/members/join-requests.ts`
 

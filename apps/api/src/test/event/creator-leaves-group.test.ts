@@ -41,14 +41,14 @@ describe("The creator of a group's event", () => {
 
             await ctx.db.insert(schema.groupMembership).values({
                 userId: creator.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "member",
             });
 
             const client = await ctx.utils.clientForUser(creator);
 
             const created = await client.api.event.$post({
-                json: eventBody("index"),
+                json: eventBody("webba"),
             });
             expect(created.status).toBe(201);
             const { eventId } = await created.json();
@@ -64,7 +64,7 @@ describe("The creator of a group's event", () => {
                 .where(
                     and(
                         eq(schema.groupMembership.userId, creator.id),
-                        eq(schema.groupMembership.groupSlug, "index"),
+                        eq(schema.groupMembership.groupSlug, "webba"),
                     ),
                 );
 

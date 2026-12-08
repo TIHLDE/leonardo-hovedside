@@ -15,7 +15,7 @@ describe("Editing an event form that has answers", () => {
 
             await ctx.db.insert(schema.groupMembership).values({
                 userId: leader.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "leader",
             });
 
@@ -27,7 +27,7 @@ describe("Editing an event form that has answers", () => {
                     title: "Bedpres",
                     description: "Event with evaluation",
                     categorySlug: "bedpres",
-                    organizerGroupSlug: "index",
+                    organizerGroupSlug: "webba",
                     location: "Trondheim",
                     imageUrl: null,
                     start: "2025-12-01T18:00:00Z",

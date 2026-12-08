@@ -435,7 +435,7 @@ describe("Organizer registration resolution", () => {
             });
             const client = await ctx.utils.clientForUser(leader);
             const guest = await ctx.utils.createTestUser();
-            for (const organizerGroupSlug of [group.slug, "index"]) {
+            for (const organizerGroupSlug of [group.slug, "webba"]) {
                 const event = await ctx.utils.createTestEvent({
                     organizerGroupSlug,
                 });

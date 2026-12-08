@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b3fae5ff-23bf-420c-831f-dc42192e0736",
+  "prevIds": [
+    "077fa536-8db8-490f-a47e-c981ea0e6cdf"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "org_group_type"
+      ],
+      "writes": [
+        "s|enum|public.org_group_type",
+        "n|enum|public.org_group_type",
+        "e|enum|public.org_group_type",
+        "n|type|public.org_group_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ],
+      "sqlHash": "3e72e3c8a4d7e213"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"org_group_type\"]",
+      "set": {
+        "values": [
+          "studyyear",
+          "interestgroup",
+          "committee",
+          "study",
+          "private",
+          "board",
+          "subgroup",
+          "association"
+        ]
+      }
+    }
+  ]
+}

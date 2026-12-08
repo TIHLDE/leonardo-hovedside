@@ -6,7 +6,7 @@ En bruker kan ha en tillatelse fra åtte kilder: roller, direkte tildeling, verv
 
 ## Tilganger på grupperaden
 
-Før ble rollene `admin`, `hs` og `idkom` tildelt automatisk via `group.roleId`. Det gjorde det samme, men usynlig: at «alle i gruppen er administratorer» kunne bare leses og redigeres i databasen. Nå ligger det på grupperaden:
+Før ble roller tildelt automatisk via `group.roleId`. Det gjorde det samme, men usynlig: at «alle i gruppen er administratorer» kunne bare leses og redigeres i databasen. Nå ligger det på grupperaden:
 
 - `memberPermissions` (scopet til gruppa) og `memberGlobalPermissions` (hele organisasjonen) gjelder alle medlemmer.
 - `leaderPermissions` og `leaderGlobalPermissions` gjelder lederen, og leses fra hvem som er leder akkurat nå. De trenger derfor ingen synk når lederen byttes.

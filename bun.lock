@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "photon",
+      "name": "leonardo-hovedside",
       "devDependencies": {
         "@leonardo/sdk": "workspace:*",
         "@shadcn/lint": "^0.2.5",

@@ -11,8 +11,8 @@ describe("Editing a group form that has answers", () => {
 
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: member.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: member.id, groupSlug: "webba", role: "member" },
             ]);
 
             const leaderClient = await ctx.utils.clientForUser(leader);
@@ -21,11 +21,11 @@ describe("Editing a group form that has answers", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Påmelding",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: false,
                     is_open_for_submissions: true,
                     only_for_group_members: false,
@@ -188,8 +188,8 @@ describe("Editing a group form that has answers", () => {
 
             await ctx.utils.setupGroups();
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: leader.id, groupSlug: "index", role: "leader" },
-                { userId: member.id, groupSlug: "index", role: "member" },
+                { userId: leader.id, groupSlug: "webba", role: "leader" },
+                { userId: member.id, groupSlug: "webba", role: "member" },
             ]);
 
             const leaderClient = await ctx.utils.clientForUser(leader);
@@ -198,11 +198,11 @@ describe("Editing a group form that has answers", () => {
             const createResponse = await leaderClient.api.groups[
                 ":slug"
             ].forms.$post({
-                param: { slug: "index" },
+                param: { slug: "webba" },
                 json: {
                     title: "Påmelding",
                     template: false,
-                    group: "index",
+                    group: "webba",
                     can_submit_multiple: false,
                     is_open_for_submissions: true,
                     only_for_group_members: false,

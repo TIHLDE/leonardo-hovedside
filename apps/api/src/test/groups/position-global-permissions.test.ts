@@ -3,7 +3,7 @@ import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-describe("a group verv that also holds something for all of TIHLDE", () => {
+describe("a group verv that also holds something for all of Leonardo", () => {
     integrationTest(
         "its holder gets the global list globally, and only a global holder may hand it out",
         async ({ ctx }) => {
@@ -81,7 +81,7 @@ describe("a group verv that also holds something for all of TIHLDE", () => {
             ].positions.$post({
                 param: { groupSlug: group.slug },
                 json: {
-                    name: "Minister",
+                    name: "Sjef",
                     permissions: ["news:manage"],
                     scope: "global",
                     globalPermissions: ["jobs:create"],

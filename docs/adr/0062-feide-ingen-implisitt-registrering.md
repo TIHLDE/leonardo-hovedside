@@ -6,4 +6,4 @@ En Feide-innlogging som ikke treffer noen eksisterende bruker er tvetydig: det k
 
 Kode: `packages/auth/src/feide.ts` (feidePlugin, `disableImplicitSignUp`)
 
-TIHLDE-spesifikt: vurder å fjerne. Uten migrerte kontoer kan Leonardo trolig slå på implisitt registrering igjen, men da må frontendens «er du ny?»-steg fjernes samtidig.
+Uten migrerte kontoer kan Leonardo trolig slå på implisitt registrering igjen. Da må «er du ny?»-steget på nettsiden fjernes samtidig.

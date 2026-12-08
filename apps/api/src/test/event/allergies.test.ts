@@ -11,7 +11,7 @@ async function createEvent(ctx: any, slug: string) {
     return await ctx.utils.createTestEvent({
         title: "Immeball",
         slug,
-        organizerGroupSlug: "index",
+        organizerGroupSlug: "webba",
         capacity: 50,
     });
 }

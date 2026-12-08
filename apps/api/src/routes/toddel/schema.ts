@@ -5,7 +5,8 @@ export const toddelIssueSchema = Schema(
     "ToddelIssue",
     z.object({
         edition: z.number().int().meta({
-            description: "Lepton's running count, not the number on the cover",
+            description:
+                "Running count from the archive, not the number on the cover",
         }),
         title: z.string().meta({ description: "Title of the issue" }),
         imageUrl: z

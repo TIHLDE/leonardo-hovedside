@@ -162,7 +162,7 @@ export const fineSchema = Schema(
             .nullable()
             .meta({
                 description:
-                    "The paragraph in the group's lovverk. Null for fines migrated from Lepton and for fines given without one.",
+                    "The paragraph in the group's lovverk. Null for fines imported from an earlier system and for fines given without one.",
             }),
     }),
 );

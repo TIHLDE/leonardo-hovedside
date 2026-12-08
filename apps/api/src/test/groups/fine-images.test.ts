@@ -38,7 +38,7 @@ async function setupFine(
         visibility: "private",
     });
 
-    const image = `https://photon.tihlde.org/api/assets/${key}`;
+    const image = `https://api.industrielldesign.no/api/assets/${key}`;
     const [fine] = await ctx.db
         .insert(schema.fine)
         .values({
@@ -212,7 +212,7 @@ describe("fine images", () => {
                     groupSlug: group.slug,
                     reason: "Late to meeting",
                     amount: 1,
-                    image: `https://photon.tihlde.org/api/assets/${key}`,
+                    image: `https://api.industrielldesign.no/api/assets/${key}`,
                 },
             });
 
@@ -282,7 +282,7 @@ describe("deleting a fine releases its picture", () => {
                     userId: fined.id,
                     groupSlug: group.slug,
                     createdByUserId: giver.id,
-                    reason: "Migrated from Lepton",
+                    reason: "Migrated from an earlier system",
                     amount: 1,
                     image: external,
                     status: "pending",
@@ -367,7 +367,7 @@ describe("replacing a fine's picture", () => {
             ].$patch({
                 param: { groupSlug: group.slug, fineId: fine.id },
                 json: {
-                    image: `https://photon.tihlde.org/api/assets/${newKey}`,
+                    image: `https://api.industrielldesign.no/api/assets/${newKey}`,
                 },
             });
 

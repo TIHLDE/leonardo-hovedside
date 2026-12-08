@@ -4,7 +4,7 @@ Status: godtatt
 
 ## Ingen rad er normalen
 
-Ingenting oppretter `user_settings` ved registrering. Raden kommer bare fra onboarding, Lepton-migreringen eller en oppdatering, så de fleste migrerte medlemmene og alle som ikke har fullført onboarding har ingen rad. En vanlig UPDATE traff ingenting, så å godta arrangementsreglene så ut til å virke uten å endre noe. Vi valgte upsert med plassholderverdier (`IMPLICIT_SETTINGS_DEFAULTS`) i stedet for å opprette rader for alle.
+Ingenting oppretter `user_settings` ved registrering. Raden kommer bare fra onboarding, migreringen fra det gamle systemet eller en oppdatering, så de fleste migrerte medlemmene og alle som ikke har fullført onboarding har ingen rad. En vanlig UPDATE traff ingenting, så å godta arrangementsreglene så ut til å virke uten å endre noe. Vi valgte upsert med plassholderverdier (`IMPLICIT_SETTINGS_DEFAULTS`) i stedet for å opprette rader for alle.
 
 Fellene:
 

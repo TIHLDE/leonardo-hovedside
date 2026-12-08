@@ -2,7 +2,7 @@
 
 Status: godtatt
 
-Et arrangement tilhører gruppen som arrangerer det. Derfor sjekkes tilgang både globalt _og_ for den gruppen. Før fantes bare en global sjekk, og den åpnet alle gruppers arrangementer på én gang. En global tilgang treffer fortsatt alle grupper, så ingen mister tilgang. Har arrangementet ingen gruppe (eldre arrangementer fra Lepton), brukes den globale sjekken.
+Et arrangement tilhører gruppen som arrangerer det. Derfor sjekkes tilgang både globalt _og_ for den gruppen. Før fantes bare en global sjekk, og den åpnet alle gruppers arrangementer på én gang. En global tilgang treffer fortsatt alle grupper, så ingen mister tilgang. Har arrangementet ingen gruppe (eldre importerte arrangementer), brukes den globale sjekken.
 
 - De som kan redigere et arrangement, kan også se, gi og fjerne prikkene det gir (`EVENT_ARRANGER_PERMISSIONS`). Før krevdes en egen `events:strikes:*`. Ingen gruppeledere hadde den, så de som satte opp arrangementet fikk aldri behandlet prikkene. Lister over prikker vises bare for gruppene du har tilgang til. Har et arrangement ingen gruppe, vises ingenting, ikke alt.
 - Refusjon har ingen unntak for eier. Å flytte penger krever en egen tilgang.

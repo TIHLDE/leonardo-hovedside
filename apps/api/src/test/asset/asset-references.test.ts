@@ -69,7 +69,7 @@ describe("staged asset cleanup", () => {
                 title: "Forgot to promote",
                 header: "…",
                 body: "…",
-                imageUrl: `https://photon.tihlde.org/api/assets/${key}`,
+                imageUrl: `https://api.industrielldesign.no/api/assets/${key}`,
                 createdById: author.id,
             });
 

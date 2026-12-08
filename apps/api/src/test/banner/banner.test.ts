@@ -66,7 +66,7 @@ describe("Banner System", () => {
                 json: {
                     title: "Scheduled Banner",
                     description: "Visible in the future",
-                    url: "https://tihlde.org",
+                    url: "https://industrielldesign.no",
                     openInNewTab: false,
                     visibleFrom: new Date(now + HOUR).toISOString(),
                     visibleUntil: new Date(now + 2 * HOUR).toISOString(),
@@ -76,7 +76,7 @@ describe("Banner System", () => {
             expect(scheduledResponse.status).toBe(201);
             const scheduledBanner = await scheduledResponse.json();
             expect(scheduledBanner.isVisible).toBe(false);
-            expect(scheduledBanner.url).toBe("https://tihlde.org");
+            expect(scheduledBanner.url).toBe("https://industrielldesign.no");
             expect(scheduledBanner.openInNewTab).toBe(false);
 
             const listResponse = await editorClient.api.banners.$get();

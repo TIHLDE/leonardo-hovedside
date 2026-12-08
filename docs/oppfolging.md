@@ -2,12 +2,10 @@
 
 Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert punkt er én ting å gjøre eller avklare.
 
-## Før lansering (TIHLDE-verdier som må byttes)
+## Før lansering
 
-- `packages/db/src/schema/org.ts`, `apps/api/src/lib/application/groups.ts` og `apps/api/src/lib/event/validate-priority-pools.ts`: gruppetypen `tihlde` (hele foreningen) bør få et nøytralt navn sammen med ny seed.
-
-- `.github/workflows/deploy.yml`: deploy-mål (`deploy-king.tihlde.org`), `TIHLDE/tihlde-workflows` og `DEPLOY_RECEIVER_TOKEN` hører til TIHLDEs infrastruktur ([ADR-0020](adr/0020-release-med-tag.md)).
-- `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) ble fylt av et skript i den gamle frontenden. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
+- `.github/workflows/deploy.yml` bygger og pusher Docker-imaget til GHCR, men ingenting deployer det ennå. Leonardo må sette opp sin egen server ([ADR-0020](adr/0020-release-med-tag.md)).
+- `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) fylles ikke av noe i repoet. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
 - `apps/web`: `/oauth/consent` finnes ikke ennå, og `/login` fører ikke en OAuth-klient videre etter innlogging. Det trengs først når en ekstern app skal logge inn med Leonardo ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
 - Feide må være satt opp med `FEIDE_CLIENT_ID` og `FEIDE_CLIENT_SECRET` i prod, og callback-URL-en i Feide-kundeportalen må peke til API-et (`/api/auth/callback/feide`). Innloggingen er bare testet mot et mock-API.
 - `apps/web`: partnerlogoene i footeren lenker ingen steder, fordi Figma ikke har adresser.
@@ -18,15 +16,13 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `/thesign`: utgavene fra den gamle siden (2023–2026) må lastes opp på nytt via `POST /api/toddel` ([ADR-0166](adr/0166-thesign-bruker-toddel.md)).
 - `apps/web/src/routes/nyheter/index.tsx`: Figma har et toppbilde («(BILDE)») over «NYHETER». Det er utelatt til Leonardo sender et bilde.
 - `apps/web/src/components/events/page-banner.tsx`: Figma har «(BILDE)» i toppfeltet på arrangementssiden. Leonardo må sende et bilde.
-- `/arrangementsregler` er skrevet ut fra prikkreglene i API-et, som kommer fra TIHLDE. Styret må godkjenne teksten, og reglene i koden må endres hvis Leonardo vil ha andre ([ADR-0170](adr/0170-pamelding-pa-nettsiden.md)).
+- `/arrangementsregler` er skrevet ut fra prikkreglene i API-et. Styret må godkjenne teksten, og reglene i koden må endres hvis Leonardo vil ha andre ([ADR-0170](adr/0170-pamelding-pa-nettsiden.md)).
 - Vipps-betaling er bare testet mot et mock-API. Test et betalt arrangement i Vipps sitt testmiljø før det brukes.
-- `apps/web`: deploy på Drift trenger en server (Nitro eller tilsvarende) og en Docker-jobb for nettsiden.
+- `apps/web`: nettsiden trenger en server (Nitro eller tilsvarende) og en Docker-jobb før den kan deployes.
 - `apps/api/src/db/seed/org.ts`: grupper, verv og adresser er Leonardos (fra industrielldesign.no). Institutt (IPD) og studieprogram (MTDESIG) er også Leonardos ([ADR-0161](adr/0161-studieprogrammer-i-en-liste.md)). Sjekk med styret at tilgangene per verv stemmer ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
-- `packages/auth/src/de-eldstes-raad.ts`: De Eldstes Raad er en TIHLDE-ordning og opprettes ikke lenger i seeden. Fjern koden hvis Leonardo ikke vil ha den.
-- `apps/api/src/lib/asset/index.ts`: `MAX_FILE_SIZE` (50 MB) er valgt ut fra TÖDDEL. Vurder ut fra hva Leonardo laster opp, og hold nginx i takt ([ADR-0051](adr/0051-filstorrelse-og-nginx.md)).
-- `apps/api/src/lib/event/strikes.ts` og `no-show.ts`: frysperioder, ventetider og antall prikker er TIHLDEs regler ([ADR-0146](adr/0146-prikkenes-levetid-og-no-show.md)).
-- `packages/db/src/schema/event.ts`: `priority_pool_group` er et arkiv fra TIHLDE. En ny Leonardo-database har ingen rader å bevare ([ADR-0142](adr/0142-prioriteringspooler.md)).
-- `docs/adr/`: 39 ADR-er er merket «TIHLDE-spesifikt». Gå gjennom dem og marker dem som erstattet der koden fjernes.
+- `apps/api/src/lib/asset/index.ts`: `MAX_FILE_SIZE` (50 MB) er valgt ut fra store PDF-er. Vurder ut fra hva Leonardo laster opp, og hold nginx i takt ([ADR-0051](adr/0051-filstorrelse-og-nginx.md)).
+- `apps/api/src/lib/event/strikes.ts` og `no-show.ts`: frysperioder, ventetider og antall prikker må bekreftes av styret ([ADR-0146](adr/0146-prikkenes-levetid-og-no-show.md)).
+- `packages/db/src/schema/event.ts`: `priority_pool_group` er et arkiv over gamle pooler. En ny Leonardo-database har ingen rader å bevare, så tabellen kan fjernes ([ADR-0142](adr/0142-prioriteringspooler.md)).
 
 ## Mulige feil funnet i gjennomgangen
 
@@ -85,7 +81,7 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `apps/api/src/routes/news/get.ts`: `/news/302` gir 404, ikke 500.
 - `apps/api/src/routes/job/list.ts`: en annonse med frist i dag vises kl. 00:30 Oslo-tid, og `?expired=false` tolkes som false.
 - `apps/api/src/routes/feedback/update.ts`: forfatteren får 403 på statusendring, og innholdet er låst etter en annens stemme.
-- `apps/api/src/routes/application/create.ts`: et vedlegg lastet opp av en annen bruker avvises, og CC utenom `okonomiansvarlig.<slug>@…` avvises.
+- `apps/api/src/routes/application/create.ts`: et vedlegg lastet opp av en annen bruker avvises, og CC utenom adressen fra `financeEmailForGroup` avvises.
 - `packages/email/src/date.ts`: et arrangement kl. 23:30 Oslo-tid dateres til riktig dag.
 - `apps/api/src/lib/oslo-day.ts`: `startOfTodayInOslo` rett etter midnatt Oslo-tid, både sommer og vinter.
 - `apps/api/src/routes/event/payment/webhook.ts`: en refundert betaling med `capturedAmount > 0` går ikke tilbake til `paid` når webhooken kommer på nytt; ukjent referanse gir 2xx; `failed` fra en avbrutt referanse overskriver ikke raden med den nye checkouten.
@@ -115,7 +111,7 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 ## Bør få bedre navn
 
 - `packages/auth/src/feide.ts`: `syncFeideHook` → `syncFeideAfterSignInCallback`, `queueForApprovalIfUnresolved` → `queueForApprovalWhenFeideLeftNoBaselineRole`, `keepExistingMemberships` → `keepProgrammesConfirmedInTrondheim`, `confirmCampus` → `recordCampusOnce`, `hasFinishedProgramme` → `isProvablyPastProgrammeLength`, `inRegistrationWindow` → `inSemesterRegistrationWindowOslo`.
-- `packages/auth/src/feide.ts`: `TIHLDE_CAMPUS` → `HOME_CAMPUS`, `ALLOWED_PROGRAM_CODES` → `MEMBER_PROGRAM_CODES`, `revokedPasswords` / `noteRevokedPassword` → `pendingPasswordRevokedRedirects` / `rememberPasswordRevokedForRedirect`.
+- `packages/auth/src/feide.ts`: `revokedPasswords` / `noteRevokedPassword` → `pendingPasswordRevokedRedirects` / `rememberPasswordRevokedForRedirect`.
 - `packages/auth/src/index.ts`: `trustedSignUpStore` → `trustedServerSignUpContext`, `OAUTH_CLIENT_REFERENCE` → `ORGANISATION_OAUTH_CLIENT_OWNER`, `secondaryStorageFrom` → `secondaryStorageWithBoundMethods`.
 - `packages/auth/src/rbac/permissions/checker.ts:hasPermission` → `hasGlobalPermission`.
 - `apps/api/src/lib/auth.ts`: `isMemberAudience` → `canSeeMemberOnlyContent`, `userFromClaims` → `userFromTokenClaimsWithoutDb`.
@@ -164,13 +160,12 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `apps/api/src/lib/vipps.ts:pruneForeignWebhooks` → `pruneStaleWebhooksForOurUrl` (den sletter bare våre egne).
 - `packages/ui/src/components/complex/markdown/internal/remark-raw-html.ts`: `SKJULT_INNHOLD` → `TAGS_WITH_HIDDEN_CONTENT`, `skjuler` → `insideHiddenTag`, `lukkes` → `isClosingTag`, `lagtInn` → `insertedCount`, `resten` → `nonImageNodes`.
 - `packages/ui/src/components/complex/markdown/internal/remark-spacer-paragraph.ts`: `BLANK` → `INVISIBLE_ONLY`, `isSpacer` → `isSpacerParagraph`.
-- `packages/ui/src/components/complex/markdown/internal/components-map.ts` og `remark-directive-hast.ts`: hName-prefikset `tihlde-${name}` → `directive-${name}`.
 - `packages/ui/src/components/complex/markdown/internal/speller.ts:CUSTOM_WORDS` → `ASSOCIATION_WORDS`, og gjør lista til en prop eller konfig.
 - `packages/ui/src/styles.css:--logo` → `--brand` (styrer `--primary`, `--ring` og sidebar, ikke bare logoen).
 
 ## Utdaterte eller feil kommentarer som ble fjernet
 
-- `apps/api/src/lib/service/api-key.ts` og `apps/api/src/middleware/auth-or-api-key.ts`: sa `photon_`, men prefikset er `leonardo_`.
+- `apps/api/src/lib/service/api-key.ts` og `apps/api/src/middleware/auth-or-api-key.ts`: sa feil prefiks, men prefikset er `leonardo_`.
 - `apps/api/src/routes/user/register.ts` og `apps/api/src/routes/user/index.ts` (`requireLocalEmailVerified`): sa at registrering krever `@stud.ntnu.no`; det gjør den ikke lenger.
 - `apps/api/src/lib/auth.ts` (`userFromClaims`): sa «add it to `jwt.definePayload`», men ingen slik konfigurasjon finnes i `createAuth`.
 - `packages/auth/src/index.ts` (oauthProvider): nevnte «roles + groups embedded in JWT»; bare tillatelser legges i tokenet.
@@ -182,4 +177,4 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `packages/ui/src/components/ui/motion.tsx`: sa at stagger er «capped at 8 children»; CSS-en stopper på 5 steg.
 - `.github/workflows/deploy.yml`: viste til `scripts/cut-release.sh`; skriptet er `scripts/cut-release.ts`.
 - `packages/ui/src/components/complex/markdown/directive.ts`: JSDoc-en for `defineDirective` sto over `emptyRegistry`.
-- Flere kommentarer pekte på `apps/kvark` (`copy-dictionary.ts`, `HeroSectionBackground`), som ikke finnes i denne kopien.
+- Flere kommentarer pekte på en frontend-mappe (`copy-dictionary.ts`, `HeroSectionBackground`) som ikke finnes i repoet.

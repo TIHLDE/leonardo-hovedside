@@ -5,7 +5,7 @@ const baseEventBody = {
     title: "Event med kontaktperson",
     description: "Test av kontaktperson på arrangementsdetaljene",
     categorySlug: "bedpres",
-    organizerGroupSlug: "index",
+    organizerGroupSlug: "webba",
     location: "Trondheim",
     imageUrl: null,
     imageAlt: null,

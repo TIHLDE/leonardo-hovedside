@@ -61,7 +61,7 @@ export const listCommentsRoute = route().get(
         summary: "List feedback comments",
         operationId: "listFeedbackComments",
         description:
-            "Replies from Index and the author, oldest first. Visible to every logged-in member.",
+            "Replies from Webba and the author, oldest first. Visible to every logged-in member.",
     })
         .schemaResponse({
             statusCode: 200,
@@ -95,7 +95,7 @@ export const createCommentRoute = route().post(
         summary: "Comment on feedback",
         operationId: "createFeedbackComment",
         description:
-            "Reply in a feedback thread. Requires 'feedback:update' or 'feedback:manage', or being the author. A reply from Index notifies the author; a reply from the author notifies the Index members in the thread.",
+            "Reply in a feedback thread. Requires 'feedback:update' or 'feedback:manage', or being the author. A reply from Webba notifies the author; a reply from the author notifies the Webba members in the thread.",
     })
         .schemaResponse({
             statusCode: 201,
@@ -160,7 +160,7 @@ export const createCommentRoute = route().post(
                   description: `Innsenderen har svart: ${excerpt(body)}`,
               }
             : {
-                  title: "Index har svart på tilbakemeldingen din",
+                  title: "Webba har svart på tilbakemeldingen din",
                   description: `«${feedback.title}»: ${excerpt(body)}`,
               };
 

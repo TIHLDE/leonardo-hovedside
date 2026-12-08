@@ -18,7 +18,7 @@ export const applicationTypeVariants = [
     "expense",
     "support",
     "sports_support",
-    "hs_case",
+    "board_case",
     "company_contact",
 ] as const;
 
@@ -47,8 +47,8 @@ export type ApplicationStatus =
 export const applicationBudgetTypeVariants = [
     "social_budget",
     "group_budget",
-    "approved_hs_application",
-    "approved_idkom_application",
+    "approved_board_application",
+    "approved_sports_application",
 ] as const;
 
 export const applicationBudgetType = pgEnum(
@@ -155,7 +155,7 @@ export const applicationSupport = pgTable("application_support", {
     summary: text("summary"),
 });
 
-export const applicationHsCase = pgTable("application_hs_case", {
+export const applicationBoardCase = pgTable("application_board_case", {
     applicationId: uuid("application_id")
         .primaryKey()
         .references(() => application.id, {
@@ -203,7 +203,7 @@ export type Application = typeof application.$inferSelect;
 export type NewApplication = typeof application.$inferInsert;
 export type ApplicationExpense = typeof applicationExpense.$inferSelect;
 export type ApplicationSupport = typeof applicationSupport.$inferSelect;
-export type ApplicationHsCase = typeof applicationHsCase.$inferSelect;
+export type ApplicationBoardCase = typeof applicationBoardCase.$inferSelect;
 export type ApplicationCompanyContact =
     typeof applicationCompanyContact.$inferSelect;
 export type ApplicationAttachment = typeof applicationAttachment.$inferSelect;
@@ -213,7 +213,7 @@ export const applicationRelations = defineRelationsPart(
         application,
         applicationExpense,
         applicationSupport,
-        applicationHsCase,
+        applicationBoardCase,
         applicationCompanyContact,
         applicationAttachment,
         user,
@@ -239,9 +239,9 @@ export const applicationRelations = defineRelationsPart(
                 from: r.application.id,
                 to: r.applicationSupport.applicationId,
             }),
-            hsCase: r.one.applicationHsCase({
+            boardCase: r.one.applicationBoardCase({
                 from: r.application.id,
-                to: r.applicationHsCase.applicationId,
+                to: r.applicationBoardCase.applicationId,
             }),
             companyContact: r.one.applicationCompanyContact({
                 from: r.application.id,
@@ -276,9 +276,9 @@ export const applicationRelations = defineRelationsPart(
                 optional: false,
             }),
         },
-        applicationHsCase: {
+        applicationBoardCase: {
             application: r.one.application({
-                from: r.applicationHsCase.applicationId,
+                from: r.applicationBoardCase.applicationId,
                 to: r.application.id,
                 optional: false,
             }),

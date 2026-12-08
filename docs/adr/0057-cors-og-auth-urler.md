@@ -6,6 +6,6 @@ Status: godtatt
 - **Turnstile** brukes bare i produksjon, også hvis nøkkelen ligger i `.env` lokalt. Godkjente vertsnavn hentes fra `WEBSITE_ORIGINS`, aldri fra localhost.
 - **OAuth-sidene** (`login`, `consent`) er absolutte URL-er til _nettsiden_. Better Auth tolker en relativ sti ut fra sin egen origin. `/login` sendte folk til API-domenet, som ikke serverer sider, og ga 404. Det ble ikke oppdaget før den første OAuth-klienten fantes.
 
-Kommentaren peker på en Kvark-rute som er fjernet fra repoet. Stien `/oauth/consent` må finnes på Leonardos nettside.
+Stien `/oauth/consent` finnes ikke ennå på nettsiden. Den må lages før en ekstern app skal logge inn med Leonardo.
 
 Kode: `apps/api/src/app.ts` (`cors`), `apps/api/src/lib/ctx.ts` (`createAppContext`, `createTestAppContext`: `oauth.pages`, `turnstile`)

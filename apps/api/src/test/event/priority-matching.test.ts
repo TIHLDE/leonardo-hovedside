@@ -193,7 +193,7 @@ describe("findSupersededStudySlugs", () => {
     it("ignores groups that are not study programmes", () => {
         expect(
             findSupersededStudySlugs([
-                { slug: "index", name: "Index", type: "SUBGROUP" },
+                { slug: "webba", name: "Webba", type: "SUBGROUP" },
                 study("dataingenir", false),
                 study("digital-samhandling", true),
             ]),
@@ -216,9 +216,9 @@ describe("isUserPrioritized", () => {
         expect(
             isUserPrioritized({
                 ...base,
-                userGroupSlugs: new Set(["index"]),
+                userGroupSlugs: new Set(["webba"]),
                 userClassYear: null,
-                event: withPools([{ groupSlug: "index", classYear: null }]),
+                event: withPools([{ groupSlug: "webba", classYear: null }]),
             }),
         ).toBe(true);
     });
@@ -282,11 +282,11 @@ describe("isUserPrioritized", () => {
         expect(
             isUserPrioritized({
                 ...base,
-                userGroupSlugs: new Set(["index"]),
+                userGroupSlugs: new Set(["webba"]),
                 userClassYear: null,
                 event: withPools([
                     { groupSlug: null, classYear: 1 },
-                    { groupSlug: "index", classYear: null },
+                    { groupSlug: "webba", classYear: null },
                 ]),
             }),
         ).toBe(true);
@@ -348,10 +348,10 @@ describe("isUserPrioritized", () => {
         expect(
             isUserPrioritized({
                 ...base,
-                userGroupSlugs: new Set(["index", "dataingenir"]),
+                userGroupSlugs: new Set(["webba", "dataingenir"]),
                 userClassYear: null,
                 supersededStudySlugs: new Set(["dataingenir"]),
-                event: withPools([{ groupSlug: "index", classYear: null }]),
+                event: withPools([{ groupSlug: "webba", classYear: null }]),
             }),
         ).toBe(true);
     });
@@ -400,12 +400,12 @@ describe("isUserPrioritized", () => {
         expect(
             isUserPrioritized({
                 ...base,
-                userGroupSlugs: new Set(["dataingenir", "index"]),
+                userGroupSlugs: new Set(["dataingenir", "webba"]),
                 userClassYear: null,
                 supersededStudySlugs: new Set(["dataingenir"]),
                 event: withPools([
                     { groupSlug: "dataingenir", classYear: null },
-                    { groupSlug: "index", classYear: null },
+                    { groupSlug: "webba", classYear: null },
                 ]),
             }),
         ).toBe(true);
@@ -426,9 +426,9 @@ describe("isUserPrioritized", () => {
     it("keeps striking out members with three or more strikes", () => {
         expect(
             isUserPrioritized({
-                userGroupSlugs: new Set(["index"]),
+                userGroupSlugs: new Set(["webba"]),
                 userClassYear: null,
-                event: withPools([{ groupSlug: "index", classYear: null }]),
+                event: withPools([{ groupSlug: "webba", classYear: null }]),
                 strikeCount: 3,
                 enforcesPreviousStrikes: true,
                 isNamedIndividually: false,

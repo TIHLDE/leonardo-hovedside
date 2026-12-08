@@ -3,7 +3,7 @@ const SELECTABLE_GROUP_TYPES = new Set([
     "committee",
     "interestgroup",
     "board",
-    "tihlde",
+    "association",
 ]);
 
 export function isSelectableGroupType(type: string): boolean {

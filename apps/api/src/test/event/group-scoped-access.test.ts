@@ -58,7 +58,7 @@ describe("group-scoped event access", () => {
             expect(own.status).toBe(201);
 
             const other = await client.api.event.$post({
-                json: eventBody("index"),
+                json: eventBody("webba"),
             });
             expect(other.status).toBe(403);
         },
@@ -76,7 +76,7 @@ describe("group-scoped event access", () => {
             await ctx.utils.giveUserPermissions(user, ["events:create"]);
 
             const response = await client.api.event.$post({
-                json: eventBody("index"),
+                json: eventBody("webba"),
             });
 
             expect(response.status).toBe(201);
@@ -107,12 +107,12 @@ describe("group-scoped event access", () => {
             });
 
             const foreign = await ctx.utils.createTestEvent({
-                organizerGroupSlug: "index",
+                organizerGroupSlug: "webba",
             });
 
             const response = await client.api.event[":id"].$put({
                 param: { id: foreign.id },
-                json: eventBody("index"),
+                json: eventBody("webba"),
             });
 
             expect(response.status).toBe(403);
@@ -164,11 +164,11 @@ describe("group-scoped event access", () => {
             expect(updated.status).toBe(200);
 
             const foreign = await ctx.utils.createTestEvent({
-                organizerGroupSlug: "index",
+                organizerGroupSlug: "webba",
             });
             const foreignUpdate = await client.api.event[":id"].$put({
                 param: { id: foreign.id },
-                json: eventBody("index"),
+                json: eventBody("webba"),
             });
             expect(foreignUpdate.status).toBe(403);
 

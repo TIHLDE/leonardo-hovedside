@@ -169,11 +169,11 @@ export const groupDetailSchema = Schema(
     groupSchema.extend({
         leaderTitle: z.string().nullable().meta({
             description:
-                "What this group calls its leader, e.g. «President» or «Innovasjonsminister». Set per group on its own; a verv in Hovedstyret has its own name. Null means the plain «Leder».",
+                "What this group calls its leader, e.g. «President» or «Websjef». Set per group on its own; a verv in Styret has its own name. Null means the plain «Leder».",
         }),
         archivable: z.boolean().meta({
             description:
-                "Whether this group may be archived at all. False for Hovedstyret and for groups whose roster follows Feide.",
+                "Whether this group may be archived at all. False for Styret and for groups whose roster follows Feide.",
         }),
         acceptsJoinRequests: z.boolean().meta({
             description:

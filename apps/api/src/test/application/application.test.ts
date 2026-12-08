@@ -45,7 +45,7 @@ describe("Søknader", () => {
             const response = await client.api.applications.expense.$post({
                 json: {
                     contactName: "Test Testesen",
-                    contactEmail: "test@tihlde.org",
+                    contactEmail: "test@industrielldesign.no",
                     amountNok: 1250,
                     expenseDate: "2026-07-20",
                     groupSlug: group.slug,
@@ -94,7 +94,7 @@ describe("Søknader", () => {
                 client.api.applications.expense.$post({
                     json: {
                         contactName: "Test Testesen",
-                        contactEmail: "test@tihlde.org",
+                        contactEmail: "test@industrielldesign.no",
                         amountNok: 100,
                         expenseDate: "2026-07-20",
                         groupSlug: group.slug,
@@ -128,7 +128,7 @@ describe("Søknader", () => {
 
             const base = {
                 contactName: "Test Testesen",
-                contactEmail: "test@tihlde.org",
+                contactEmail: "test@industrielldesign.no",
                 expenseDate: "2026-07-20",
                 groupSlug: group.slug,
                 budgetType: "group_budget" as const,
@@ -172,7 +172,7 @@ describe("Søknader", () => {
     integrationTest(
         "only expense applications can be submitted for now",
         async ({ ctx }) => {
-            for (const path of ["support", "sports-support", "hs-case"]) {
+            for (const path of ["support", "sports-support", "board-case"]) {
                 const response = await ctx.app.request(
                     `/api/applications/${path}`,
                     { method: "POST" },
@@ -195,7 +195,7 @@ describe("Søknader", () => {
 
             const base = {
                 contactName: "Test Testesen",
-                contactEmail: "test@tihlde.org",
+                contactEmail: "test@industrielldesign.no",
                 amountNok: 100,
                 expenseDate: "2026-07-20",
                 groupSlug: group.slug,
@@ -237,7 +237,7 @@ describe("Søknader", () => {
             await memberClient.api.applications.expense.$post({
                 json: {
                     contactName: "Test Testesen",
-                    contactEmail: "test@tihlde.org",
+                    contactEmail: "test@industrielldesign.no",
                     amountNok: 100,
                     expenseDate: "2026-07-20",
                     groupSlug: group.slug,
@@ -331,7 +331,7 @@ describe("Søknader", () => {
                     .$post({
                         json: {
                             contactName: "Test Testesen",
-                            contactEmail: "test@tihlde.org",
+                            contactEmail: "test@industrielldesign.no",
                             amountNok: 100,
                             expenseDate: "2026-07-20",
                             groupSlug,
@@ -379,7 +379,7 @@ describe("Søknader", () => {
                 .$post({
                     json: {
                         contactName: "Eier",
-                        contactEmail: "eier@tihlde.org",
+                        contactEmail: "eier@industrielldesign.no",
                         amountNok: 100,
                         expenseDate: "2026-07-20",
                         groupSlug: group.slug,
@@ -425,7 +425,7 @@ describe("Søknader", () => {
                 .$post({
                     json: {
                         contactName: "Test Testesen",
-                        contactEmail: "test@tihlde.org",
+                        contactEmail: "test@industrielldesign.no",
                         amountNok: 100,
                         expenseDate: "2026-07-20",
                         groupSlug: group.slug,
@@ -488,7 +488,7 @@ describe("Søknader", () => {
             const group = await setupGroup(ctx);
             const interestGroup = await ctx.utils.createTestGroup({
                 slug: "volley",
-                name: "TIHLDE Volley",
+                name: "Leonardo Volley",
                 type: "INTERESTGROUP",
             });
             await ctx.utils.createTestGroup({
@@ -529,7 +529,7 @@ describe("Søknader", () => {
 
             const base = {
                 contactName: "Test Testesen",
-                contactEmail: "test@tihlde.org",
+                contactEmail: "test@industrielldesign.no",
                 amountNok: 100,
                 expenseDate: "2026-07-20",
                 groupSlug: group.slug,

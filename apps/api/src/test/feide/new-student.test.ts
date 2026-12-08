@@ -105,7 +105,7 @@ const rolesOf = async (db: NodePgDatabase<DbRelations>, userId: string) => {
     return rows.map((r) => r.name).sort();
 };
 
-describe("a student with no prior TIHLDE account", () => {
+describe("a student with no prior Leonardo account", () => {
     integrationTest(
         "lands in both the study and the cohort group when Feide gives a kull",
         async ({ ctx }) => {

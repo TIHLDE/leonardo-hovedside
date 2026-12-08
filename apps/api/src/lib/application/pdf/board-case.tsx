@@ -2,7 +2,7 @@ import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import { pdfStyles as styles } from "./styles";
 
-export type HsCasePdfProps = {
+export type BoardCasePdfProps = {
     contactName: string;
     contactEmail: string;
     caseName: string;
@@ -13,7 +13,7 @@ export type HsCasePdfProps = {
     images: string[];
 };
 
-export function HsCasePdf({
+export function BoardCasePdf({
     contactName,
     contactEmail,
     caseName,
@@ -22,12 +22,12 @@ export function HsCasePdf({
     assessment,
     recommendation,
     images,
-}: HsCasePdfProps) {
+}: BoardCasePdfProps) {
     return (
         <Document>
             <Page size="A4" style={styles.page}>
                 <Text style={styles.logo}>Leonardo</Text>
-                <Text style={styles.title}>Innmeldt sak til HS</Text>
+                <Text style={styles.title}>Innmeldt sak til styret</Text>
 
                 <View style={styles.row}>
                     <View style={styles.column}>

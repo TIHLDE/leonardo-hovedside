@@ -6,4 +6,4 @@ Noen NTNU-programmer har samme FS-kode på flere campus, og Feide har ikke noe c
 
 Kode: `packages/auth/src/feide.ts` (CAMPUS_COURSE_STEMS, MULTI_CAMPUS_PROGRAM_CODES, resolveCampus, partitionByCampus, confirmCampus, keepExistingMemberships)
 
-TIHLDE-spesifikt: vurder å fjerne. Trengs bare hvis Leonardos programkoder kjøres på flere campus.
+Trengs bare hvis et av Leonardos studieprogram går på flere campus.

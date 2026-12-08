@@ -20,7 +20,7 @@ export const EventMessageEmail = ({
     title = "Bussen går 17:00",
     body = "Vi samles utenfor hovedinngangen.\nHusk varme klær!",
     eventTitle = "Julebord",
-    senderName = "Index",
+    senderName = "Leonardo",
     link = "https://industrielldesign.no",
     logoUrl = "https://industrielldesign.no/logo512.png",
 }: EventMessageEmailProps) => (
@@ -40,7 +40,7 @@ EventMessageEmail.PreviewProps = {
     title: "Bussen går 17:00",
     body: "Vi samles utenfor hovedinngangen.\nHusk varme klær!",
     eventTitle: "Julebord",
-    senderName: "Index",
+    senderName: "Leonardo",
     link: "https://industrielldesign.no/arrangementer/1",
     logoUrl: "https://industrielldesign.no/logo512.png",
 } satisfies EventMessageEmailProps;

@@ -10,4 +10,4 @@ Middleware kan bare sjekke at brukeren ser _en eller annen_ type; typesjekken pe
 
 Kode: `apps/api/src/lib/application/access.ts` (permissionsByType, GROUP_OWNED_TYPES, visibleApplicationAccess, accessCovers), `apps/api/src/lib/application/service.ts` (groupSlugsByType), `apps/api/src/routes/application/get.ts` (authorizeApplicationRead), `list.ts`, `update-status.ts`, `serialize.ts`
 
-TIHLDE-spesifikt: vurder å fjerne (typene utlegg, støtte, idrettslagsstøtte, sak til HS og ministertitlene er TIHLDE sine; mønsteret per type kan beholdes).
+Leonardo kan bytte ut søknadstypene (utlegg, støtte, idrettslagsstøtte og sak til styret). Mønsteret med tilgang per type bør stå.

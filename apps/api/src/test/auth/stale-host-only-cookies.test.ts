@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { clearStaleHostOnlySessionCookies } from "~/lib/auth-cookies";
 
-const SECURE_TOKEN = "__Secure-tihlde.session_token";
-const SECURE_DATA = "__Secure-tihlde.session_data";
+const SECURE_TOKEN = "__Secure-leonardo.session_token";
+const SECURE_DATA = "__Secure-leonardo.session_data";
 
 function responseWith(setCookies: string[]): Response {
     const headers = new Headers();
@@ -20,7 +20,7 @@ describe("clearStaleHostOnlySessionCookies", () => {
     it("expires the host-only twin when a session cookie is set", () => {
         const response = clearStaleHostOnlySessionCookies(
             responseWith([
-                `${SECURE_TOKEN}=abc123; Path=/; Domain=.tihlde.org; HttpOnly; Secure; SameSite=Lax`,
+                `${SECURE_TOKEN}=abc123; Path=/; Domain=.industrielldesign.no; HttpOnly; Secure; SameSite=Lax`,
             ]),
         );
 
@@ -35,15 +35,15 @@ describe("clearStaleHostOnlySessionCookies", () => {
         expect(clearing).toContain("HttpOnly");
 
         expect(cookies).toContain(
-            `${SECURE_TOKEN}=abc123; Path=/; Domain=.tihlde.org; HttpOnly; Secure; SameSite=Lax`,
+            `${SECURE_TOKEN}=abc123; Path=/; Domain=.industrielldesign.no; HttpOnly; Secure; SameSite=Lax`,
         );
     });
 
     it("covers the cookie cache as well as the session token", () => {
         const response = clearStaleHostOnlySessionCookies(
             responseWith([
-                `${SECURE_TOKEN}=abc; Path=/; Domain=.tihlde.org; Secure`,
-                `${SECURE_DATA}=def; Path=/; Domain=.tihlde.org; Secure`,
+                `${SECURE_TOKEN}=abc; Path=/; Domain=.industrielldesign.no; Secure`,
+                `${SECURE_DATA}=def; Path=/; Domain=.industrielldesign.no; Secure`,
             ]),
         );
 
@@ -62,7 +62,7 @@ describe("clearStaleHostOnlySessionCookies", () => {
     it("cleans up on sign-out too, when the cookie is being cleared", () => {
         const response = clearStaleHostOnlySessionCookies(
             responseWith([
-                `${SECURE_TOKEN}=; Path=/; Domain=.tihlde.org; Max-Age=0; Secure`,
+                `${SECURE_TOKEN}=; Path=/; Domain=.industrielldesign.no; Max-Age=0; Secure`,
             ]),
         );
 
@@ -70,7 +70,7 @@ describe("clearStaleHostOnlySessionCookies", () => {
     });
 
     it("leaves a host-only setup alone", () => {
-        const setCookie = "tihlde.session_token=abc; Path=/; HttpOnly";
+        const setCookie = "leonardo.session_token=abc; Path=/; HttpOnly";
         const response = clearStaleHostOnlySessionCookies(
             responseWith([setCookie]),
         );
@@ -81,7 +81,7 @@ describe("clearStaleHostOnlySessionCookies", () => {
     it("omits Secure for an unprefixed cookie that did not ask for it", () => {
         const response = clearStaleHostOnlySessionCookies(
             responseWith([
-                "tihlde.session_token=abc; Path=/; Domain=.tihlde.test; HttpOnly",
+                "leonardo.session_token=abc; Path=/; Domain=.leonardo.test; HttpOnly",
             ]),
         );
 
@@ -105,7 +105,7 @@ describe("clearStaleHostOnlySessionCookies", () => {
         const headers = new Headers();
         headers.append(
             "set-cookie",
-            `${SECURE_TOKEN}=abc; Path=/; Domain=.tihlde.org; Secure`,
+            `${SECURE_TOKEN}=abc; Path=/; Domain=.industrielldesign.no; Secure`,
         );
         const original = new Response(JSON.stringify({ ok: true }), {
             status: 201,

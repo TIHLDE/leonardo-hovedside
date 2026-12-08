@@ -9,12 +9,13 @@ Leonardo-hovedside har **én branch: `main`**. Ingen dev-branch, ingen merge-str
 
 - Alt arbeid: feature-branch → PR → `main`. CI kjører på PR-en.
 - En release: en tag på `main` med formatet `<YYYY-MM-DD>.release-<n>` (f.eks. `2026-08-08.release-1`, `2026-08-08.release-2`, `2026-08-09.release-1`).
-- Taggen — ikke push til main — trigger [deploy.yml](.github/workflows/deploy.yml): bygg → push til GHCR → varsle Drift → publiser GitHub Release med generert changelog.
-- Imaget tagges med release-taggen i tillegg til `latest` og sha, så Drift kan bruke den som markør på containeren.
+- Taggen, ikke push til main, starter [deploy.yml](.github/workflows/deploy.yml): bygg Docker-imaget → push til GHCR → publiser GitHub Release med generert changelog.
+- Imaget tagges med release-taggen i tillegg til `latest` og sha. Da kan serveren kjøre en bestemt release.
+- **Ingenting deployer imaget ennå.** Workflowen stopper når imaget ligger i GHCR. Å hente det og starte det på serveren er Leonardos egen jobb, og det oppsettet finnes ikke ennå.
 
 ## Slippe en release
 
-Kjør skriptet — ikke lag taggen for hånd:
+Kjør skriptet. Ikke lag taggen for hånd:
 
 ```bash
 bun run cut-release
@@ -22,10 +23,10 @@ bun run cut-release
 
 Det sjekker at du står på `main`, at treet er rent, og at `main` er i synk med `origin/main`. Det regner ut neste nummer for dagen, viser hvilke commits som slippes siden forrige release, og spør før det pusher.
 
-**Skriptet sjekker ikke CI.** Det må du gjøre selv før du tagger. Merge-commiten på `main` har typisk fortsatt testene kjørende i flere minutter etter at PR-en gikk inn, og det er den commiten taggen peker på:
+**Skriptet sjekker ikke CI.** Det må du gjøre selv før du tagger. Merge-commiten på `main` har ofte testene kjørende i flere minutter etter at PR-en gikk inn, og det er den commiten taggen peker på:
 
 ```bash
-gh api "repos/TIHLDE/leonardo-hovedside/commits/<sha>/check-runs" \
+gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" \
   --jq '[.check_runs[] | "\(.name): \(.conclusion // .status)"] | join("\n")'
 ```
 
@@ -35,59 +36,57 @@ For å se hva som ville skjedd uten å slippe noe:
 bun run cut-release --dry-run
 ```
 
-Etterpå: følg kjøringen og **rapporter faktisk status**, ikke bare «deployet».
+Etterpå: følg kjøringen og **rapporter faktisk status**, ikke bare «ferdig».
 
 ```bash
 gh run list --limit 3
 ```
 
-### «Deploy: success» betyr ikke at migrasjonen har kjørt
+### «success» betyr bare at imaget er bygget
 
-`deploy.yml` har tre jobber — `build`, `release_notes`, `notify` — og ingen av dem rører databasen. Migrasjonen ligger i containerens entrypoint:
+`deploy.yml` har to jobber, `build` og `release_notes`. Ingen av dem starter en container eller rører databasen. Migrasjonen ligger i containerens entrypoint:
 
 ```
 ENTRYPOINT ["sh", "-c", "bun run ./apps/api/dist/migrate.js && bun run ./apps/api/dist/index.js"]
 ```
 
-Skjemaet endrer seg altså først når Drift har byttet container, som er minutter etter at workflowen melder `success`. Venter du på en migrasjon, poll databasen — ikke workflowen. Migratoren kan melde suksess uten å ha kjørt noe, når ingen migrasjon mangler. Verifiser mot databasen, ikke mot loggen.
+Skjemaet endrer seg altså først når serveren har startet det nye imaget. Venter du på en migrasjon, sjekk databasen, ikke workflowen. Migratoren kan melde suksess uten å ha kjørt noe, når ingen migrasjon mangler. Sjekk mot databasen, ikke mot loggen.
 
-Rekkefølgen i entrypointet er det som gjør skjemaendringer trygge: migrasjonen er ferdig før ny kode svarer på en eneste forespørsel. Et skript som må kjøre *etter* en migrasjon — en backfill som skriver en ny enum-verdi, for eksempel — kan derfor ikke kjøres før ny container faktisk har startet.
+Rekkefølgen i entrypointet gjør skjemaendringer trygge: migrasjonen er ferdig før ny kode svarer på en eneste forespørsel. Et skript som må kjøre *etter* en migrasjon, for eksempel en backfill som skriver en ny enum-verdi, kan derfor ikke kjøres før den nye containeren faktisk har startet.
 
 ## Ting å ikke gjøre
 
-- **Ikke lag taggen manuelt** med `git tag`. Skriptet finnes fordi sjekkene (i synk med origin, rent tre, riktig nummer for dagen) er lette å glemme, og en feil tag deployer rett i prod.
-- **Ikke gjenbruk eller flytt en tag.** En release-tag er en uforanderlig markør — Drift peker på den. Trenger du å fikse noe, lag en ny tag.
-- **Ikke gjenopprett en `dev`-branch.** Den ble bevisst fjernet: dobbel CI-venting (~20 min i stedet for ~10) og en merge-strategi nye i Index måtte lære. Kommer det en «vi burde ha en staging-branch»-diskusjon, er det en egen avgjørelse — ikke noe man gjør i forbifarten.
+- **Ikke lag taggen manuelt** med `git tag`. Skriptet finnes fordi sjekkene (i synk med origin, rent tre, riktig nummer for dagen) er lette å glemme, og en feil tag bygger et prod-image.
+- **Ikke gjenbruk eller flytt en tag.** En release-tag er en fast markør, og imaget har samme navn. Trenger du å fikse noe, lag en ny tag.
+- **Ikke gjenopprett en `dev`-branch.** Den ble fjernet med vilje: dobbel CI-venting (~20 min i stedet for ~10) og en merge-strategi nye utviklere måtte lære. Kommer det en «vi burde ha en staging-branch»-diskusjon, er det en egen avgjørelse.
 
 ## Rulle tilbake
 
-Ingen revert-commit nødvendig — Drift kan peke på et tidligere image, siden hver release har sin egen docker-tag.
+Ingen revert-commit trengs. Hver release har sin egen Docker-tag, så serveren kan kjøre et tidligere image.
 
 ```bash
 git tag --list '*.release-*' --sort=-creatordate | head -5
 ```
 
-Finn taggen som var grønn, og be Drift deploye `ghcr.io/tihlde/leonardo-hovedside:<tag>`. Er problemet i koden, fiks det på `main` som vanlig via PR og slipp en ny release oppå.
+Finn taggen som var grønn, og start `ghcr.io/<eier>/leonardo-hovedside:<tag>` på serveren. Er problemet i koden, fiks det på `main` som vanlig via PR og slipp en ny release oppå.
 
-### Rollback uten Drift-tilgang
+### Bygge en gammel release på nytt
 
-Å be Drift om et bestemt image krever `DEPLOY_RECEIVER_TOKEN`, som ligger som GitHub-secret. Har du bare `gh`, gjør dette samme jobben — `deploy.yml` har `workflow_dispatch`, og bygget følger ref-en du oppgir:
+`deploy.yml` har `workflow_dispatch`, og bygget følger ref-en du oppgir:
 
 ```bash
 gh workflow run deploy.yml --ref <forrige-grønne-tag>
 ```
 
-Det bygger den gamle commiten på nytt, gjør `latest` til den koden, og notify-steget får verten til å hente den. Bygget tar typisk under et minutt siden lagene allerede ligger i cache fra da taggen ble sluppet.
+Det bygger den gamle commiten på nytt og gjør `latest` til den koden. Bygget tar vanligvis under et minutt, siden lagene allerede ligger i cache.
 
 To ting å vite:
 
-- **`latest` peker nå på den gamle releasen.** Neste `cut-release` overskriver det som normalt, men deployer noen «latest» i mellomtiden, får de den gamle koden.
-- **Migrasjoner rulles ikke tilbake.** Basen blir stående på den nye releasens skjema mens koden er den gamle. Additive endringer (nye indekser, nye nullbare kolonner) er trygge — den gamle koden bryr seg ikke om at de finnes. En migrasjon som fjerner eller endrer noe den gamle koden leser, er det ikke: da må du fram, ikke tilbake.
-
-**Restart før rollback, for å skille de to feilene.** Kjør `gh run rerun --job <deploy-job-id>` på den siste deploy-kjøringen først — det sender samme image ut på nytt. Kommer den opp, var det en hengende container; er den nede fortsatt et par minutter etter, ligger feilen i koden og rollback er riktig medisin. Jobb-ID-en finner du med `gh run view <run-id> --json jobs -q '.jobs[] | "\(.databaseId) \(.name)"'`.
+- **`latest` peker nå på den gamle releasen.** Neste `cut-release` overskriver det, men starter noen «latest» i mellomtiden, får de den gamle koden.
+- **Migrasjoner rulles ikke tilbake.** Basen blir stående på den nye releasens skjema mens koden er den gamle. Endringer som bare legger til (nye indekser, nye kolonner som kan være tomme) er trygge. En migrasjon som fjerner eller endrer noe den gamle koden leser, er det ikke. Da må du fikse framover, ikke tilbake.
 
 ## Hvis noe skurrer
 
-- **Taggen ble pushet, men ingen deploy startet.** Sjekk at taggen matcher glob-en i [deploy.yml](.github/workflows/deploy.yml) (`[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].release-*`). En tag som `v1.2.3` trigger ingenting.
+- **Taggen ble pushet, men ingen bygg startet.** Sjekk at taggen matcher mønsteret i [deploy.yml](.github/workflows/deploy.yml) (`[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].release-*`). En tag som `v1.2.3` starter ingenting.
 - **Release-noten mangler.** `release_notes`-jobben krever at taggen finnes på remote (`--verify-tag`). Se jobbloggen i kjøringen.
-- **Docker-imaget mangler release-taggen.** Da er `extra_tags`-inputen i `TIHLDE/tihlde-workflows` sin `_ci_ghcr.yml` borte eller endret — den er forutsetningen for at Drift får markøren sin.
+- **Docker-imaget mangler release-taggen.** Sjekk `tags`-feltet i `docker/metadata-action`-steget i `deploy.yml`. Linja `type=ref,event=tag` er det som gir imaget release-taggen.

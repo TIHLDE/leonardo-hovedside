@@ -4,7 +4,7 @@ import { integrationTest } from "~/test/config/integration";
 
 describe("Group-scoped job permissions", () => {
     integrationTest(
-        "a group-scoped grant opens nothing, a TIHLDE-wide one opens every posting",
+        "a group-scoped grant opens nothing, an association-wide one opens every posting",
         async ({ ctx }) => {
             const admin = await ctx.utils.createTestUser();
             const scopedHolder = await ctx.utils.createTestUser();

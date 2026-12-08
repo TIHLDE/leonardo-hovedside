@@ -6,7 +6,7 @@ const baseEventBody = {
     title: "Field Test Event",
     description: "Event for testing imageAlt and onlyAllowPrioritized",
     categorySlug: "bedpres",
-    organizerGroupSlug: "index",
+    organizerGroupSlug: "webba",
     location: "Trondheim",
     imageUrl: "https://example.com/image.png",
     start: "2025-12-01T18:00:00Z",
@@ -92,7 +92,7 @@ describe("event imageAlt and onlyAllowPrioritized", () => {
                 param: { id: eventId },
                 json: {
                     imageAlt: "New alt text",
-                    priorityPools: [{ groupSlug: "index", classYear: null }],
+                    priorityPools: [{ groupSlug: "webba", classYear: null }],
                     onlyAllowPrioritized: true,
                 },
             });
@@ -296,7 +296,7 @@ describe("onlyAllowPrioritized sign-up enforcement", () => {
 
             await ctx.db.insert(schema.eventPriorityPool).values({
                 eventId: event.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 classYear: null,
             });
 
@@ -322,7 +322,7 @@ describe("onlyAllowPrioritized sign-up enforcement", () => {
             await ctx.utils.acceptEventRules(member.id);
             await ctx.db.insert(schema.groupMembership).values({
                 userId: member.id,
-                groupSlug: "index",
+                groupSlug: "webba",
                 role: "member",
             });
             const memberClient = await ctx.utils.clientForUser(member);

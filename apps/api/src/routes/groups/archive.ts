@@ -39,7 +39,7 @@ export const archiveRoute = route()
             })
             .badRequest({
                 description:
-                    "Hovedstyret and groups whose roster follows Feide cannot be archived",
+                    "Styret and groups whose roster follows Feide cannot be archived",
             })
             .forbidden({
                 description:

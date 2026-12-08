@@ -12,4 +12,4 @@ Taket er lengden på studieprogrammet, ikke et fast tall på fem. Med fem som ta
 
 Kode: `apps/api/src/lib/event/priority.ts` (`computeUserClassYear`, `computeClassStanding`, `ClassStanding`, `outranksForStudy`, `findSupersededStudySlugs`), `apps/api/src/routes/event/registration/list.ts` (serveren sender klassetrinnet, klienten regner det ikke ut)
 
-TIHLDE-spesifikt: vurder å fjerne (tallene og fallbacken til kullgrupper fra Lepton gjelder TIHLDE-data. Prinsippet om at det nåværende programmet og programmets egen lengde avgjør, gjelder fortsatt).
+Tallene over kommer fra en eldre database. Prinsippet om at det nåværende programmet og programmets egen lengde avgjør, gjelder fortsatt.

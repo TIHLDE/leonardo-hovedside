@@ -72,7 +72,7 @@ export const PERMISSION_REGISTRY = {
         "sports-support": {
             actions: ["view", "manage"],
         },
-        "hs-case": {
+        "board-case": {
             actions: ["view", "manage"],
         },
     },

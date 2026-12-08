@@ -15,7 +15,7 @@ export const listLawsRoute = route().get(
         summary: "List a group's laws (lovverk)",
         operationId: "listLaws",
         description:
-            "Retrieve the fine laws for a group, ordered by paragraph. Group members can view their own group's laws (Lepton parity), as can the fines admin and root.",
+            "Retrieve the fine laws for a group, ordered by paragraph. Group members can view their own group's laws, as can the fines admin and root.",
     })
         .schemaResponse({
             statusCode: 200,

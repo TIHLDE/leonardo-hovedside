@@ -223,7 +223,7 @@ async function main() {
     line(
         "referanser uten asset-rad",
         formatCount(danglingReferences.length),
-        "eksterne adresser (Lepton-bildene), eller en fil som har mistet raden sin",
+        "eksterne adresser (bilder fra et tidligere system), eller en fil som har mistet raden sin",
     );
 
     if (stranded.length > 0) {

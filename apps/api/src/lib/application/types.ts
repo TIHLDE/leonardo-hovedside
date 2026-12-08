@@ -16,7 +16,7 @@ export type ApplicationSupportDetail = schema.ApplicationSupport & {
 export type ApplicationWithDetails = schema.Application & {
     expense: ApplicationExpenseDetail | null;
     support: ApplicationSupportDetail | null;
-    hsCase: schema.ApplicationHsCase | null;
+    boardCase: schema.ApplicationBoardCase | null;
     companyContact: schema.ApplicationCompanyContact | null;
     attachments: schema.ApplicationAttachment[];
     submittedBy: { id: string; name: string } | null;

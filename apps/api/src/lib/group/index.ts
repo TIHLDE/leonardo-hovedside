@@ -1,4 +1,3 @@
-import { syncDeEldstesRaad } from "@leonardo/auth/de-eldstes-raad";
 import { hasPermission, hasScopedPermission } from "@leonardo/auth/rbac";
 import { type DbSchema, schema } from "@leonardo/db";
 import { type InferSelectModel, and, eq, inArray, ne } from "drizzle-orm";
@@ -146,8 +145,6 @@ export async function addUserToGroup(
         await demoteOtherLeaders(ctx, groupSlug, userId);
     }
 
-    await syncDeEldstesRaad(db, userId);
-
     return membership;
 }
 
@@ -250,8 +247,6 @@ export async function updateGroupMemberRole(
     if (newRole === "leader" && !(group && allowsMultipleLeaders(group.type))) {
         await demoteOtherLeaders(ctx, groupSlug, userId);
     }
-
-    await syncDeEldstesRaad(db, userId);
 }
 
 export const BOARD_GROUP_SLUG = "styret";

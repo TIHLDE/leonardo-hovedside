@@ -1029,14 +1029,14 @@ describe("group members", () => {
         );
 
         integrationTest(
-            "HS leadership can go to someone who is not a member yet",
+            "Board leadership can go to someone who is not a member yet",
             async ({ ctx }) => {
                 const president = await ctx.utils.createTestUser();
                 const client = await ctx.utils.clientForUser(president);
 
-                const hs = await ctx.utils.createTestGroup({
+                const board = await ctx.utils.createTestGroup({
                     slug: "styret",
-                    name: "Hovedstyret",
+                    name: "Styret",
                     type: "board",
                 });
                 const successor = await ctx.auth.api.createUser({
@@ -1049,14 +1049,14 @@ describe("group members", () => {
 
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: president.id,
-                    groupSlug: hs.slug,
+                    groupSlug: board.slug,
                     role: "leader",
                 });
 
                 const response = await client.api.groups[":groupSlug"].members[
                     ":userId"
                 ].$patch({
-                    param: { groupSlug: hs.slug, userId: successor.user.id },
+                    param: { groupSlug: board.slug, userId: successor.user.id },
                     json: { role: "leader" },
                 });
 
@@ -1064,7 +1064,7 @@ describe("group members", () => {
 
                 const memberships = await ctx.db.query.groupMembership.findMany(
                     {
-                        where: { groupSlug: hs.slug },
+                        where: { groupSlug: board.slug },
                     },
                 );
                 const roleByUser = new Map(
@@ -1077,14 +1077,14 @@ describe("group members", () => {
         );
 
         integrationTest(
-            "outgoing president keeps the HS seat when an AU verv warrants it",
+            "outgoing president keeps the board seat when an AU verv warrants it",
             async ({ ctx }) => {
                 const president = await ctx.utils.createTestUser();
                 const client = await ctx.utils.clientForUser(president);
 
-                const hs = await ctx.utils.createTestGroup({
+                const board = await ctx.utils.createTestGroup({
                     slug: "styret",
-                    name: "Hovedstyret",
+                    name: "Styret",
                     type: "board",
                 });
                 const successor = await ctx.auth.api.createUser({
@@ -1097,13 +1097,13 @@ describe("group members", () => {
 
                 await ctx.db.insert(schema.groupMembership).values({
                     userId: president.id,
-                    groupSlug: hs.slug,
+                    groupSlug: board.slug,
                     role: "leader",
                 });
 
                 const [position] = await ctx.db
                     .insert(schema.groupPosition)
-                    .values({ groupSlug: hs.slug, name: "Finansminister" })
+                    .values({ groupSlug: board.slug, name: "Økonomiansvarlig" })
                     .returning();
                 await ctx.db.insert(schema.groupPositionHolder).values({
                     positionId: position!.id,
@@ -1113,7 +1113,7 @@ describe("group members", () => {
                 const response = await client.api.groups[":groupSlug"].members[
                     ":userId"
                 ].$patch({
-                    param: { groupSlug: hs.slug, userId: successor.user.id },
+                    param: { groupSlug: board.slug, userId: successor.user.id },
                     json: { role: "leader" },
                 });
 
@@ -1121,7 +1121,7 @@ describe("group members", () => {
 
                 const memberships = await ctx.db.query.groupMembership.findMany(
                     {
-                        where: { groupSlug: hs.slug },
+                        where: { groupSlug: board.slug },
                     },
                 );
                 const roleByUser = new Map(

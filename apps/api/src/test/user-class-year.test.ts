@@ -17,7 +17,7 @@ describe("Klassetrinn i admin-listene", () => {
             const bachelorIntake = masterIntake - 3;
 
             await ctx.db.insert(schema.groupMembership).values([
-                { userId: master.id, groupSlug: "index", role: "member" },
+                { userId: master.id, groupSlug: "webba", role: "member" },
                 {
                     userId: master.id,
                     groupSlug: "digital-forretningsutvikling",
@@ -91,7 +91,7 @@ describe("Klassetrinn i admin-listene", () => {
 
             const membersResponse = await client.api.groups[
                 ":groupSlug"
-            ].members.$get({ param: { groupSlug: "index" } });
+            ].members.$get({ param: { groupSlug: "webba" } });
             expect(membersResponse.status).toBe(200);
             const members = await membersResponse.json();
             const member = members.find((m) => m.user.id === master.id);

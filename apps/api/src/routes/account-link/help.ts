@@ -23,7 +23,7 @@ export const accountLinkHelpRoute = route().post(
         summary: "Ask a human to link a Feide login to an old account",
         operationId: "requestAccountLinkHelp",
         description:
-            "Last resort for a member migrated from Lepton whose stored username differs from their NTNU one and who no longer has the email the old account was registered with — nothing in the flow can verify them, so this notifies an admin to do it by hand. Rate limited per client.",
+            "Last resort for a member imported from an earlier system whose stored username differs from their NTNU one and who no longer has the email the old account was registered with — nothing in the flow can verify them, so this notifies an admin to do it by hand. Rate limited per client.",
     })
         .schemaResponse({
             statusCode: 200,
