@@ -162,5 +162,6 @@ export const relations = {
     ...schema.jobRelations,
     ...schema.newsRelations,
     ...schema.orgRelations,
+    ...schema.overheardRelations,
     ...schema.userSettingsRelations,
 };

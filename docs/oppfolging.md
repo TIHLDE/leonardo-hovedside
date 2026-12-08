@@ -10,7 +10,9 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) ble fylt av et skript i den gamle frontenden. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
 - `apps/web`: `/login` er bare en plassholder, og `/oauth/consent` finnes ikke ennå. API-et peker til begge ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
 - `apps/web`: sidene bak lenkene i header og meny er plassholdere ([ADR-0164](adr/0164-nettsiden-i-apps-web.md)). Partnerlogoene i footeren lenker ingen steder, fordi Figma ikke har adresser.
-- `apps/web/src/lib/overhort.ts`: sitatene på forsiden er lorem ipsum fra Figma. Leonardo må sende inn ekte sitater.
+- Overhørt: sitater godkjennes bare via API-et. Lag en adminside for styret ([ADR-0165](adr/0165-overhort-anonymt-og-godkjent.md)).
+- `apps/api/src/db/seed/org.ts` (`backfillGroupData`): styret og Webba får den nye tilgangen `overheard` bare hvis gruppen ikke har tilganger fra før. I en database der de alt har tilganger, må `overheard` legges til for hånd.
+- `apps/api/src/routes/overheard/submit.ts`: mangler `x-forwarded-for`, deler alle innsendere samme grense på fem i timen. Sjekk at proxyen setter headeren i prod.
 - `apps/web/src/routes/nyheter/index.tsx`: Figma har et toppbilde («(BILDE)») over «NYHETER». Det er utelatt til Leonardo sender et bilde.
 - `apps/web/src/components/events/page-banner.tsx`: Figma har «(BILDE)» i toppfeltet på arrangementssiden. Leonardo må sende et bilde.
 - `apps/web/src/components/events/registration-info.tsx`: påmeldingsknappen sender til `/login`. Selve påmeldingen (og visning av egen påmelding) kommer når innlogging er på plass.

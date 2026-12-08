@@ -84,6 +84,10 @@ export const PERMISSION_REGISTRY = {
     "company-contact": {
         actions: ["view", "manage"],
     },
+
+    overheard: {
+        actions: ["view", "update", "delete", "manage"],
+    },
 } as const;
 
 export const SPECIAL_PERMISSIONS = ["root"] as const;

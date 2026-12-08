@@ -3,6 +3,7 @@
 
 @theme {
     --color-grid-line: #e05151;
+    --radius-portrait: 1.9375rem;
     --animate-bob-up: bob-up 1s ease-out infinite;
     --animate-bob-down: bob-down 1s ease-out infinite;
     --animate-bob-right: bob-right 1s linear infinite;
