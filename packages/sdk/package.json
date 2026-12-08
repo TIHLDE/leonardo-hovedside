@@ -9,6 +9,13 @@
         "./types": "./src/types.ts",
         "./*": "./*"
     },
+    "publishConfig": {
+        "exports": {
+            ".": "./dist/index.mjs",
+            "./types": "./dist/types.mjs",
+            "./*": "./*"
+        }
+    },
     "scripts": {
         "build": "tsdown",
         "dev": "tsdown --watch",
@@ -27,12 +34,5 @@
         "ts-morph": "^28.0.0",
         "tsdown": "catalog:",
         "typescript": "^5.9.0"
-    },
-    "publishConfig": {
-        "exports": {
-            ".": "./dist/index.mjs",
-            "./types": "./dist/types.mjs",
-            "./*": "./*"
-        }
     }
 }
