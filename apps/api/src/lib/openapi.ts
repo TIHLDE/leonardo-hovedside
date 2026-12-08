@@ -31,6 +31,7 @@ const tags = [
     "meta",
     "news",
     "notifications",
+    "overheard",
     "payments",
     "positions",
     "roles",

@@ -154,6 +154,7 @@ Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslis
 - [0134. E-postmaler rendres synkront, med Oslo-tid og bare inline-stiler](0134-epostmaler-rendring.md)
 - [0135. Album har lesbare slugs med suffiks ved kollisjon, og bilder vises eldst først](0135-galleri-slugs-og-rekkefolge.md)
 - [0162. Bare utlegg kan sendes inn foreløpig](0162-bare-utlegg-er-apent.md)
+- [0165. Overhørt: anonym innsending, og styret godkjenner før noe vises](0165-overhort-anonymt-og-godkjent.md)
 
 ## Arrangementer, påmelding og betaling
 

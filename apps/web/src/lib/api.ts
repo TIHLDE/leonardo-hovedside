@@ -80,3 +80,52 @@ export async function apiGet<P extends GetPath>(
     }
     return response.json() as Promise<ResponseOf<P>>;
 }
+
+type PostPath = {
+    [P in keyof paths]: paths[P] extends {
+        post: { requestBody?: { content: { "application/json": unknown } } };
+    }
+        ? P
+        : never;
+}[keyof paths];
+
+type PostOperation<P extends PostPath> = paths[P]["post"];
+
+type BodyOf<P extends PostPath> =
+    PostOperation<P> extends {
+        requestBody?: { content: { "application/json": infer B } };
+    }
+        ? B
+        : never;
+
+type PostResponseOf<P extends PostPath> =
+    PostOperation<P> extends {
+        responses: { 201: { content: { "application/json": infer R } } };
+    }
+        ? R
+        : PostOperation<P> extends {
+                responses: {
+                    200: { content: { "application/json": infer R } };
+                };
+            }
+          ? R
+          : never;
+
+export async function apiPost<P extends PostPath>(
+    path: P,
+    body: BodyOf<P>,
+): Promise<PostResponseOf<P>> {
+    const response = await fetch(new URL(path, API_URL), {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            accept: "application/json",
+            "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+        throw new ApiError(response.status, path);
+    }
+    return response.json() as Promise<PostResponseOf<P>>;
+}

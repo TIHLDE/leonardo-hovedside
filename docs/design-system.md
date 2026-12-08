@@ -107,6 +107,7 @@ Figma bruker harde, forskjøvne skygger.
 | `shadow-pink`       | 8 px 8 px 8 px, rosa 500      | Det øverste «SEND INN»-båndet                  |
 
 `rounded-frame` (50 px) brukes bare på Mona Lisa-rammen.
+`rounded-portrait` (31 px) brukes bare på Mona Lisa-portrettet på `/overhort`.
 
 ## Forsiden
 
@@ -136,6 +137,15 @@ Figma har listesiden («nyheter») med et tomt toppbilde («(BILDE)») og oversk
 - Toppbildet er utelatt til Leonardo har et bilde. Overskriften står øverst (`NewsHeading`).
 - Lista viser åtte nyheter om gangen, med bilde til venstre (512 × 361, som på forsiden) og dato, tittel og ingress til høyre. På mobil står bildet over teksten.
 - Detaljsiden har dato, tittel i samme stil som overskriften, bilde, ingress i kursiv og brødtekst som markdown.
+
+## Overhørt
+
+Figma har siden («overhørt»): overskrift, Mona Lisa til høyre og sitater på rutenett under.
+
+- Overskriften er blekk med skygge i rosa 600. Under står et skjema (`SubmitForm`): sitat (maks 500 tegn, med teller) og «Hvem sa det?» (valgfritt). Etter innsending tømmes feltene og en takk vises.
+- Mona Lisa (`/figma/mona-lisa.webp`, 390 × 582) har `rounded-portrait`, kantlinje og `shadow-card-soft`. På mobil står hun under skjemaet.
+- Sitatene vises tolv om gangen med «Vis flere» (`Quote`, `font-mono`). Forsiden viser de fire nyeste på de faste plassene fra Figma, og ingen når lista er tom.
+- Bare godkjente sitater vises ([ADR-0165](adr/0165-overhort-anonymt-og-godkjent.md)).
 
 ## Bevegelse
 

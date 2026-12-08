@@ -24,6 +24,7 @@ import { apiKeyRoutes } from "./routes/api-key";
 import { applicationRoutes } from "./routes/application";
 import { assetRoutes } from "./routes/asset";
 import { bannerRoutes } from "./routes/banner";
+import { overheardRoutes } from "./routes/overheard";
 import { adminRoutes } from "./routes/admin";
 import { accountLinkRoutes } from "./routes/account-link";
 import { companyRoutes } from "./routes/company";
@@ -88,6 +89,7 @@ export const createApp = async (variables?: Variables) => {
         .route("/groups", groupsRoutes)
         .route("/institutes", instituteRoutes)
         .route("/news", newsRoutes)
+        .route("/overheard", overheardRoutes)
         .route("/toddel", toddelRoutes)
         .route("/roles", rolesRoutes)
         .route("/jobs", jobRoutes)

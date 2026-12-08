@@ -2369,6 +2369,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/overheard/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List quotes for review
+         * @description Quotes by status, oldest submission first, so the board can work through the queue. Requires 'overheard:view' or 'overheard:manage'.
+         */
+        get: operations["listOverheardForReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/overheard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List approved quotes
+         * @description Public endpoint for the Overhørt page. Returns only quotes the board has approved, newest approval first.
+         */
+        get: operations["listOverheard"];
+        put?: never;
+        /**
+         * Submit a quote
+         * @description Public and anonymous: who sent the quote is not stored. The quote waits for the board to approve it before it is shown. Rate limited per client.
+         */
+        post: operations["submitOverheard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/overheard/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a quote
+         * @description Removes a quote for good, whatever its status. Requires 'overheard:delete' or 'overheard:manage'.
+         */
+        delete: operations["deleteOverheard"];
+        options?: never;
+        head?: never;
+        /**
+         * Approve or reject a quote
+         * @description Approved quotes are shown on the website; rejected ones are kept out of sight. Requires 'overheard:update' or 'overheard:manage'.
+         */
+        patch: operations["reviewOverheard"];
+        trace?: never;
+    };
     "/api/toddel": {
         parameters: {
             query?: never;
@@ -5816,6 +5884,62 @@ export interface components {
             emoji: string;
         };
         DeleteNewsReactionResponse: {
+            message: string;
+        };
+        OverheardReviewItem: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            saidBy: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
+            /** Format: date-time */
+            createdAt: string;
+            reviewedAt: string | null;
+        };
+        OverheardReviewList: {
+            /** @description Total number of items available */
+            totalCount: number;
+            /** @description Total number of pages available */
+            pages: number;
+            /** @description The next page number that can be fetched */
+            nextPage: number | null;
+            items: components["schemas"]["OverheardReviewItem"][];
+        };
+        OverheardQuote: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            saidBy: string | null;
+            /**
+             * Format: date-time
+             * @description When the board approved the quote
+             */
+            approvedAt: string;
+        };
+        OverheardList: {
+            /** @description Total number of items available */
+            totalCount: number;
+            /** @description Total number of pages available */
+            pages: number;
+            /** @description The next page number that can be fetched */
+            nextPage: number | null;
+            items: components["schemas"]["OverheardQuote"][];
+        };
+        SubmitOverheardResponse: {
+            message: string;
+        };
+        SubmitOverheard: {
+            /** @description What was overheard */
+            text: string;
+            /** @description Who said it, as it should be shown under the quote. Optional. */
+            saidBy?: string;
+        };
+        ReviewOverheard: {
+            /** @enum {string} */
+            status: "approved" | "rejected";
+        };
+        DeleteOverheardResponse: {
             message: string;
         };
         ToddelIssue: {
@@ -13632,6 +13756,214 @@ export interface operations {
                 };
             };
             /** @description Not Found - News article or reaction not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listOverheardForReview: {
+        parameters: {
+            query?: {
+                /** @description Number of items to return */
+                pageSize?: number;
+                /** @description Number of items to skip */
+                page?: number;
+                /** @description Which quotes to list. Defaults to those awaiting review. */
+                status?: "pending" | "approved" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverheardReviewList"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPAppException"];
+                };
+            };
+            /** @description Kontoen din venter på godkjenning fra en administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPAppException"];
+                };
+            };
+        };
+    };
+    listOverheard: {
+        parameters: {
+            query?: {
+                /** @description Number of items to return */
+                pageSize?: number;
+                /** @description Number of items to skip */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverheardList"];
+                };
+            };
+        };
+    };
+    submitOverheard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitOverheard"];
+            };
+        };
+        responses: {
+            /** @description Quote received and waiting for review */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitOverheardResponse"];
+                };
+            };
+            /** @description Bad Request - Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many submissions from this client */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteOverheard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Quote ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Quote deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteOverheardResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPAppException"];
+                };
+            };
+            /** @description Kontoen din venter på godkjenning fra en administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPAppException"];
+                };
+            };
+            /** @description Not Found - Quote not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reviewOverheard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Quote ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewOverheard"];
+            };
+        };
+        responses: {
+            /** @description Quote reviewed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverheardReviewItem"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPAppException"];
+                };
+            };
+            /** @description Kontoen din venter på godkjenning fra en administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPAppException"];
+                };
+            };
+            /** @description Not Found - Quote not found */
             404: {
                 headers: {
                     [name: string]: unknown;
