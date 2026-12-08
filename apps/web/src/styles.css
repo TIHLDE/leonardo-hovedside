@@ -1,2 +1,61 @@
 @import "@leonardo/ui/styles.css";
 @source "../../../packages/ui/src/**/*.{ts,tsx}";
+
+@theme {
+    --color-grid-line: #e05151;
+    --animate-bob-up: bob-up 1s ease-out infinite;
+    --animate-bob-down: bob-down 1s ease-out infinite;
+    --animate-bob-right: bob-right 1s linear infinite;
+    --animate-bob-diagonal: bob-diagonal 1s linear infinite;
+    --animate-marquee: marquee 18s linear infinite;
+
+    @keyframes bob-up {
+        50% {
+            transform: translate(0, -5px);
+        }
+    }
+    @keyframes bob-down {
+        50% {
+            transform: translate(0, 5px);
+        }
+    }
+    @keyframes bob-right {
+        50% {
+            transform: translate(5px, 0);
+        }
+    }
+    @keyframes bob-diagonal {
+        50% {
+            transform: translate(-5px, 5px);
+        }
+    }
+    @keyframes marquee {
+        to {
+            translate: -50% 0;
+        }
+    }
+}
+
+@utility graph-paper {
+    background-color: var(--background);
+    background-image:
+        linear-gradient(
+            to right,
+            color-mix(in oklab, var(--color-grid-line) 45%, transparent) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in oklab, var(--color-grid-line) 45%, transparent) 1px,
+            transparent 1px
+        );
+    background-size: 72px 72px;
+}
+
+@utility rotate-arrow-right {
+    rotate: -134.51deg;
+}
+
+@utility rotate-arrow-up {
+    rotate: 135.49deg;
+}

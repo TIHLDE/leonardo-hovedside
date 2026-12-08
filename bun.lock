@@ -71,6 +71,7 @@
       "name": "@leonardo/web",
       "dependencies": {
         "@base-ui/react": "^1.4.1",
+        "@leonardo/sdk": "workspace:*",
         "@leonardo/ui": "workspace:*",
         "@tailwindcss/vite": "catalog:frontend",
         "@tanstack/react-router": "catalog:frontend",
@@ -88,6 +89,7 @@
         "@vitejs/plugin-react": "^6.0.1",
         "typescript": "catalog:",
         "vite": "^8.0.0",
+        "vitest": "catalog:testing",
       },
     },
     "infra/docker": {
