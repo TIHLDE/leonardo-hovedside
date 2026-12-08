@@ -12,13 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ForBedrifterRouteImport } from './routes/for-bedrifter'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as NyheterRouteImport } from './routes/nyheter'
 import { Route as OverhortRouteImport } from './routes/overhort'
 import { Route as SiFraRouteImport } from './routes/si-fra'
 import { Route as StillingsannonserRouteImport } from './routes/stillingsannonser'
 import { Route as ThesignRouteImport } from './routes/thesign'
 import { Route as ArrangementerIndexRouteImport } from './routes/arrangementer/index'
 import { Route as ArrangementerSlugRouteImport } from './routes/arrangementer/$slug'
+import { Route as NyheterIndexRouteImport } from './routes/nyheter/index'
+import { Route as NyheterIdRouteImport } from './routes/nyheter/$id'
 import { Route as OmLeonardoIndexRouteImport } from './routes/om-leonardo/index'
 import { Route as OmLeonardoKomiteerRouteImport } from './routes/om-leonardo/komiteer'
 import { Route as OmLeonardoStyretRouteImport } from './routes/om-leonardo/styret'
@@ -36,11 +37,6 @@ const ForBedrifterRoute = ForBedrifterRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NyheterRoute = NyheterRouteImport.update({
-  id: '/nyheter',
-  path: '/nyheter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OverhortRoute = OverhortRouteImport.update({
@@ -73,6 +69,16 @@ const ArrangementerSlugRoute = ArrangementerSlugRouteImport.update({
   path: '/arrangementer/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NyheterIndexRoute = NyheterIndexRouteImport.update({
+  id: '/nyheter/',
+  path: '/nyheter/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NyheterIdRoute = NyheterIdRouteImport.update({
+  id: '/nyheter/$id',
+  path: '/nyheter/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OmLeonardoIndexRoute = OmLeonardoIndexRouteImport.update({
   id: '/om-leonardo/',
   path: '/om-leonardo/',
@@ -93,30 +99,32 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/for-bedrifter': typeof ForBedrifterRoute
   '/login': typeof LoginRoute
-  '/nyheter': typeof NyheterRoute
   '/overhort': typeof OverhortRoute
   '/si-fra': typeof SiFraRoute
   '/stillingsannonser': typeof StillingsannonserRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
+  '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
   '/arrangementer/': typeof ArrangementerIndexRoute
+  '/nyheter/': typeof NyheterIndexRoute
   '/om-leonardo/': typeof OmLeonardoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/for-bedrifter': typeof ForBedrifterRoute
   '/login': typeof LoginRoute
-  '/nyheter': typeof NyheterRoute
   '/overhort': typeof OverhortRoute
   '/si-fra': typeof SiFraRoute
   '/stillingsannonser': typeof StillingsannonserRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
+  '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
   '/arrangementer': typeof ArrangementerIndexRoute
+  '/nyheter': typeof NyheterIndexRoute
   '/om-leonardo': typeof OmLeonardoIndexRoute
 }
 export interface FileRoutesById {
@@ -124,15 +132,16 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/for-bedrifter': typeof ForBedrifterRoute
   '/login': typeof LoginRoute
-  '/nyheter': typeof NyheterRoute
   '/overhort': typeof OverhortRoute
   '/si-fra': typeof SiFraRoute
   '/stillingsannonser': typeof StillingsannonserRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
+  '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
   '/arrangementer/': typeof ArrangementerIndexRoute
+  '/nyheter/': typeof NyheterIndexRoute
   '/om-leonardo/': typeof OmLeonardoIndexRoute
 }
 export interface FileRouteTypes {
@@ -141,45 +150,48 @@ export interface FileRouteTypes {
     | '/'
     | '/for-bedrifter'
     | '/login'
-    | '/nyheter'
     | '/overhort'
     | '/si-fra'
     | '/stillingsannonser'
     | '/thesign'
     | '/arrangementer/$slug'
+    | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
     | '/arrangementer/'
+    | '/nyheter/'
     | '/om-leonardo/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/for-bedrifter'
     | '/login'
-    | '/nyheter'
     | '/overhort'
     | '/si-fra'
     | '/stillingsannonser'
     | '/thesign'
     | '/arrangementer/$slug'
+    | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
     | '/arrangementer'
+    | '/nyheter'
     | '/om-leonardo'
   id:
     | '__root__'
     | '/'
     | '/for-bedrifter'
     | '/login'
-    | '/nyheter'
     | '/overhort'
     | '/si-fra'
     | '/stillingsannonser'
     | '/thesign'
     | '/arrangementer/$slug'
+    | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
     | '/arrangementer/'
+    | '/nyheter/'
     | '/om-leonardo/'
   fileRoutesById: FileRoutesById
 }
@@ -187,15 +199,16 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ForBedrifterRoute: typeof ForBedrifterRoute
   LoginRoute: typeof LoginRoute
-  NyheterRoute: typeof NyheterRoute
   OverhortRoute: typeof OverhortRoute
   SiFraRoute: typeof SiFraRoute
   StillingsannonserRoute: typeof StillingsannonserRoute
   ThesignRoute: typeof ThesignRoute
   ArrangementerSlugRoute: typeof ArrangementerSlugRoute
+  NyheterIdRoute: typeof NyheterIdRoute
   OmLeonardoKomiteerRoute: typeof OmLeonardoKomiteerRoute
   OmLeonardoStyretRoute: typeof OmLeonardoStyretRoute
   ArrangementerIndexRoute: typeof ArrangementerIndexRoute
+  NyheterIndexRoute: typeof NyheterIndexRoute
   OmLeonardoIndexRoute: typeof OmLeonardoIndexRoute
 }
 
@@ -220,13 +233,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nyheter': {
-      id: '/nyheter'
-      path: '/nyheter'
-      fullPath: '/nyheter'
-      preLoaderRoute: typeof NyheterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/overhort': {
@@ -271,6 +277,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArrangementerSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nyheter/': {
+      id: '/nyheter/'
+      path: '/nyheter'
+      fullPath: '/nyheter/'
+      preLoaderRoute: typeof NyheterIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nyheter/$id': {
+      id: '/nyheter/$id'
+      path: '/nyheter/$id'
+      fullPath: '/nyheter/$id'
+      preLoaderRoute: typeof NyheterIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/om-leonardo/': {
       id: '/om-leonardo/'
       path: '/om-leonardo'
@@ -299,15 +319,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ForBedrifterRoute: ForBedrifterRoute,
   LoginRoute: LoginRoute,
-  NyheterRoute: NyheterRoute,
   OverhortRoute: OverhortRoute,
   SiFraRoute: SiFraRoute,
   StillingsannonserRoute: StillingsannonserRoute,
   ThesignRoute: ThesignRoute,
   ArrangementerSlugRoute: ArrangementerSlugRoute,
+  NyheterIdRoute: NyheterIdRoute,
   OmLeonardoKomiteerRoute: OmLeonardoKomiteerRoute,
   OmLeonardoStyretRoute: OmLeonardoStyretRoute,
   ArrangementerIndexRoute: ArrangementerIndexRoute,
+  NyheterIndexRoute: NyheterIndexRoute,
   OmLeonardoIndexRoute: OmLeonardoIndexRoute,
 }
 export const routeTree = rootRouteImport

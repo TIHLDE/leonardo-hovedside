@@ -1,5 +1,6 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { emptyRegistry, MarkdownView } from "@leonardo/ui/complex/markdown";
+import { BackLink } from "#/components/site/back-link";
 import { RegistrationInfo } from "#/components/events/registration-info";
 import { ApiError, apiGet } from "#/lib/api";
 import { formatEventTime } from "#/lib/date";
@@ -61,7 +62,7 @@ function EventPage() {
 
     return (
         <article className="mx-auto w-full max-w-360 px-4 pt-10 pb-30 md:px-18 md:pt-14">
-            <BackLink />
+            <BackLink to="/arrangementer">Alle arrangementer</BackLink>
             <div className="mt-8 flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-18">
                 <div className="aspect-349/496 overflow-hidden border-2 border-ink bg-muted shadow-card lg:w-109 lg:shrink-0">
                     {event.image ? (
@@ -104,17 +105,6 @@ function EventPage() {
     );
 }
 
-function BackLink() {
-    return (
-        <Link
-            to="/arrangementer"
-            className="text-lg tracking-nav italic underline-offset-4 hover:underline"
-        >
-            ← Alle arrangementer
-        </Link>
-    );
-}
-
 function EventNotFound() {
     return (
         <section className="mx-auto w-full max-w-324 px-4 py-24 md:px-18">
@@ -128,7 +118,7 @@ function EventNotFound() {
                 logg inn og prøv igjen.
             </p>
             <div className="mt-4">
-                <BackLink />
+                <BackLink to="/arrangementer">Alle arrangementer</BackLink>
             </div>
         </section>
     );
@@ -142,7 +132,7 @@ function EventError() {
                 litt.
             </p>
             <div className="mt-4">
-                <BackLink />
+                <BackLink to="/arrangementer">Alle arrangementer</BackLink>
             </div>
         </section>
     );
