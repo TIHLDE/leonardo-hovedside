@@ -6,8 +6,6 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 
 - `packages/db/src/schema/org.ts`, `apps/api/src/lib/application/groups.ts` og `apps/api/src/lib/event/validate-priority-pools.ts`: gruppetypen `tihlde` (hele foreningen) bør få et nøytralt navn sammen med ny seed.
 
-- `packages/email/src/components/theme.ts`: `colors.brand` er TIHLDE-blå (`#1c458a`) ([ADR-0134](adr/0134-epostmaler-rendring.md)).
-- `packages/ui/src/styles.css`: fargepaletten er bygget fra TIHLDE-logoen og må byttes når Leonardo har sitt design; mål kontrasten på nytt ([ADR-0002](adr/0002-tema-tokens.md)).
 - `.github/workflows/deploy.yml`: deploy-mål (`deploy-king.tihlde.org`), `TIHLDE/tihlde-workflows` og `DEPLOY_RECEIVER_TOKEN` hører til TIHLDEs infrastruktur ([ADR-0020](adr/0020-release-med-tag.md)).
 - `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) ble fylt av et skript i den gamle frontenden. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
 - `apps/web`: må sette opp `@shadcn/lint` på nytt, ellers håndheves ikke regelen om at UI-pakken eier utseendet ([ADR-0001](adr/0001-ui-eier-utseendet.md)).
