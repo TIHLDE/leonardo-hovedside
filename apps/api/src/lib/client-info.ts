@@ -91,3 +91,7 @@ export function getClientInfo(
         ua,
     };
 }
+
+export function rateLimitClientKey(c: Context): string {
+    return getClientInfo(c).ip ?? "unknown";
+}

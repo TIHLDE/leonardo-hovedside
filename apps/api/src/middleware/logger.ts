@@ -7,6 +7,9 @@ import { getClientInfo } from "~/lib/client-info";
 import { logger as rootLogger, type LoggerType } from "~/lib/logger";
 export type { LoggerType } from "~/lib/logger";
 
+const isAnonymousReportPath = (path: string) =>
+    path === "/api/whistleblowing" || path.startsWith("/api/whistleblowing/");
+
 export const pinoLoggerMiddleware = every(
     requestIdMiddleware(),
     async (c, next) => {
@@ -23,7 +26,7 @@ export const pinoLoggerMiddleware = every(
                 url,
                 route,
             },
-            client: getClientInfo(c),
+            ...(isAnonymousReportPath(url) ? {} : { client: getClientInfo(c) }),
         });
         c.set("logger", logger);
 
