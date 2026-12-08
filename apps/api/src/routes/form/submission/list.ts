@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { HTTPException } from "hono/http-exception";
 import { canManageForm, submissionSpotHolders } from "~/lib/form/service";
 import { computeClassStanding } from "~/lib/event/priority";

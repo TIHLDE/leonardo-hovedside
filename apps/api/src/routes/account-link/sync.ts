@@ -1,4 +1,4 @@
-import { NoFeideAccountError, syncFeideForUser } from "@photon/auth/feide";
+import { NoFeideAccountError, syncFeideForUser } from "@leonardo/auth/feide";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";

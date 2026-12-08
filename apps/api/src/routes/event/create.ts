@@ -1,4 +1,4 @@
-import { type DbSchema, schema } from "@photon/db";
+import { type DbSchema, schema } from "@leonardo/db";
 import { validatePriorityPools } from "~/lib/event/validate-priority-pools";
 import { type InferInsertModel, eq } from "drizzle-orm";
 import { validator } from "hono-openapi";

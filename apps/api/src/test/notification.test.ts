@@ -1,5 +1,5 @@
-import { PUSH_QUEUE_NAME } from "@photon/core/services/queue";
-import { schema } from "@photon/db";
+import { PUSH_QUEUE_NAME } from "@leonardo/core/services/queue";
+import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { sendNotification } from "~/lib/notification";
 import {

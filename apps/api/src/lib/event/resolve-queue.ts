@@ -2,7 +2,7 @@ import {
     REGISTRATION_QUEUE_NAME,
     type QueueJob,
     type WorkerLike,
-} from "@photon/core/services/queue";
+} from "@leonardo/core/services/queue";
 import type { AppContext } from "../ctx";
 import { resolveRegistrationsForEvent } from "./resolve-registration";
 

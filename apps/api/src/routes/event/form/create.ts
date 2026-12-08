@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { canActOnEvent } from "~/lib/event/access";

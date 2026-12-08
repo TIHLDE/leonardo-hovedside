@@ -1,7 +1,7 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { and, eq, inArray } from "drizzle-orm";
 import type z from "zod";
-import { hasPermission, hasScopedPermission } from "@photon/auth/rbac";
+import { hasPermission, hasScopedPermission } from "@leonardo/auth/rbac";
 import { isMemberAudience } from "~/lib/auth";
 import { DEFAULT_PAYMENT_GRACE_MINUTES } from "~/lib/event/payment";
 import { describeRoute } from "~/lib/openapi";

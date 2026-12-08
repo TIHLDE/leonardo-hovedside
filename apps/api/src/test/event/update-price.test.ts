@@ -1,5 +1,5 @@
 import { delay } from "es-toolkit";
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { and, eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";

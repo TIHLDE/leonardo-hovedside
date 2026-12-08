@@ -1,9 +1,9 @@
 import {
     MASTER_CLASS_OFFSET,
     isMasterStudySlug,
-} from "@photon/auth/academic-year";
-import type { DbRelations } from "@photon/db";
-import { schema } from "@photon/db";
+} from "@leonardo/auth/academic-year";
+import type { DbRelations } from "@leonardo/db";
+import { schema } from "@leonardo/db";
 import { uniq } from "es-toolkit";
 import { inArray } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";

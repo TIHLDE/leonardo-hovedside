@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { EmptyFilter, count } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { canViewGroup } from "~/lib/group";

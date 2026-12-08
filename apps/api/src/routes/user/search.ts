@@ -2,8 +2,8 @@ import {
     hasPermission,
     hasPermissionInAnyGroupScope,
     hasScopedPermission,
-} from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+} from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { ilike, or } from "drizzle-orm";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";

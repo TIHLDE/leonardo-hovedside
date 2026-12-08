@@ -1,4 +1,7 @@
-import { currentAcademicYear, osloDateParts } from "@photon/auth/academic-year";
+import {
+    currentAcademicYear,
+    osloDateParts,
+} from "@leonardo/auth/academic-year";
 import { describe, expect, test } from "vitest";
 import {
     formatOsloDate,

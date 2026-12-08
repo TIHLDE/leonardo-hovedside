@@ -1,5 +1,5 @@
-import { getPermissionGroupScopes } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { getPermissionGroupScopes } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { EmptyFilter, and, eq, gte, inArray, sql } from "drizzle-orm";
 import { createMiddleware } from "hono/factory";
 import { validator } from "hono-openapi";

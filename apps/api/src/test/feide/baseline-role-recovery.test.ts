@@ -1,5 +1,5 @@
-import { recoverMissingBaselineRole } from "@photon/auth/feide";
-import { schema } from "@photon/db";
+import { recoverMissingBaselineRole } from "@leonardo/auth/feide";
+import { schema } from "@leonardo/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";

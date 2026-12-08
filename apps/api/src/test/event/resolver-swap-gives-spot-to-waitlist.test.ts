@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { describe, expect, vi } from "vitest";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import {

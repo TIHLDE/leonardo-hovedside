@@ -1,7 +1,7 @@
 import {
     eventVisibilityVariants,
     registrationStatusVariants,
-} from "@photon/db/schema";
+} from "@leonardo/db/schema";
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 import {

@@ -1,4 +1,4 @@
-import { REGISTRATION_QUEUE_NAME } from "@photon/core/services/queue";
+import { REGISTRATION_QUEUE_NAME } from "@leonardo/core/services/queue";
 import { describe, expect } from "vitest";
 import type { RegistrationResolveJobData } from "~/lib/event/resolve-queue";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";

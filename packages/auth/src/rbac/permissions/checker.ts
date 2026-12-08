@@ -16,8 +16,8 @@ import {
     role,
     userPermission,
     userRole,
-} from "@photon/db/schema";
-import type { DbRelations } from "@photon/db";
+} from "@leonardo/db/schema";
+import type { DbRelations } from "@leonardo/db";
 import {
     GLOBAL_SCOPE,
     formatPermission,

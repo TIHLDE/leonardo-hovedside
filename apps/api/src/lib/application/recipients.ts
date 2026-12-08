@@ -1,4 +1,4 @@
-import type { ApplicationType } from "@photon/db/schema";
+import type { ApplicationType } from "@leonardo/db/schema";
 
 /**
  * Where each søknad type is sent, carried over from the standalone portal.

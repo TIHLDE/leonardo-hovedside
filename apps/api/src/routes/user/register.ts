@@ -1,10 +1,10 @@
-import { runTrustedSignUp, usernameFromStudentEmail } from "@photon/auth";
+import { runTrustedSignUp, usernameFromStudentEmail } from "@leonardo/auth";
 import {
     currentAcademicYear,
     syncBaselineRoles,
     syncDerivedStudyGroups,
-} from "@photon/auth/feide";
-import { schema } from "@photon/db";
+} from "@leonardo/auth/feide";
+import { schema } from "@leonardo/db";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";

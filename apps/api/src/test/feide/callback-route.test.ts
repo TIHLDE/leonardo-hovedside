@@ -1,4 +1,4 @@
-import { isFeideCallback } from "@photon/auth/feide";
+import { isFeideCallback } from "@leonardo/auth/feide";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 

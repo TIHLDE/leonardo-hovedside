@@ -1,5 +1,5 @@
-import { env } from "@photon/core/env";
-import { schema } from "@photon/db";
+import { env } from "@leonardo/core/env";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";

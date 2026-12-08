@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { expect } from "vitest";
 import seed from "~/db/seed";
 import { integrationTest } from "./config/integration";

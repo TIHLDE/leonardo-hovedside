@@ -1,6 +1,6 @@
-import { hasPermission, hasScopedPermission } from "@photon/auth/rbac";
-import type { DbRelations } from "@photon/db";
-import { schema } from "@photon/db";
+import { hasPermission, hasScopedPermission } from "@leonardo/auth/rbac";
+import type { DbRelations } from "@leonardo/db";
+import { schema } from "@leonardo/db";
 import { and, count, eq, inArray } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { HTTPException } from "hono/http-exception";

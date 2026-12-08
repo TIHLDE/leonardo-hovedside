@@ -35,8 +35,8 @@
  */
 
 import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
-import { env } from "@photon/core/env";
-import { DISABLED_TIMEOUTS, createDb, schema } from "@photon/db";
+import { env } from "@leonardo/core/env";
+import { DISABLED_TIMEOUTS, createDb, schema } from "@leonardo/db";
 import { asc, gt } from "drizzle-orm";
 import { collectReferencedAssetKeys } from "~/lib/asset/references";
 

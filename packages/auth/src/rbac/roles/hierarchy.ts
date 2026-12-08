@@ -8,8 +8,8 @@
 
 import { desc, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { role, userRole } from "@photon/db/schema";
-import type { DbRelations } from "@photon/db";
+import { role, userRole } from "@leonardo/db/schema";
+import type { DbRelations } from "@leonardo/db";
 import { getUserPermissions } from "../permissions/checker";
 
 type DbCtx = { db: NodePgDatabase<DbRelations> };

@@ -2,11 +2,11 @@ import {
     type AuthSession,
     type AuthUser,
     sessionUserFields,
-} from "@photon/auth";
+} from "@leonardo/auth";
 import {
     type VerifiedAccessToken,
     verifyJWTAccessToken,
-} from "@photon/auth/oauth-verify";
+} from "@leonardo/auth/oauth-verify";
 import { createMiddleware } from "hono/factory";
 import { describeMiddleware, describeMiddlewareRoute } from "~/lib/openapi";
 import type { AppContext } from "../lib/ctx";

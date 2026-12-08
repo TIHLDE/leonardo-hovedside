@@ -5,7 +5,7 @@ WORKDIR /usr/src/app
 FROM base AS prune
 RUN bun install --global turbo@2.10.13
 COPY . .
-RUN turbo prune @photon/api --docker
+RUN turbo prune @leonardo/api --docker
 
 # Install stage - uses the pruned lockfile
 FROM base AS install
@@ -27,7 +27,7 @@ COPY --from=prune /usr/src/app/out/full/ .
 # Copy the lockfile so turbo can resolve workspaces
 COPY --from=prune /usr/src/app/out/bun.lock ./bun.lock
 ENV NODE_ENV=production
-RUN bun run build --filter=@photon/api
+RUN bun run build --filter=@leonardo/api
 
 # Final image
 FROM oven/bun:1.4.0-slim AS release

@@ -1,4 +1,4 @@
-import { hasPermission } from "@photon/auth/rbac";
+import { hasPermission } from "@leonardo/auth/rbac";
 import { isGroupLeader } from "~/lib/group";
 import type { AppContext } from "~/lib/ctx";
 

@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { env } from "@photon/core/env";
+import { env } from "@leonardo/core/env";
 import { describe, expect } from "vitest";
 import {
     type IntegrationTestContext,

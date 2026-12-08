@@ -1,4 +1,4 @@
-import { type DbSchema, schema } from "@photon/db";
+import { type DbSchema, schema } from "@leonardo/db";
 import type { InferInsertModel } from "drizzle-orm";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
@@ -39,7 +39,7 @@ const HS_EXCLUDED = new Set([
 async function groupMemberGlobalPermissions(): Promise<
     Record<string, string[]>
 > {
-    const { PERMISSIONS } = await import("@photon/auth/rbac");
+    const { PERMISSIONS } = await import("@leonardo/auth/rbac");
 
     return {
         index: Array.from(PERMISSIONS).filter((p) => p !== "root"),

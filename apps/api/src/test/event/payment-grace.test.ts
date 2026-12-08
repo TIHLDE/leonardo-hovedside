@@ -1,4 +1,4 @@
-import { PAYMENT_QUEUE_NAME } from "@photon/core/services/queue";
+import { PAYMENT_QUEUE_NAME } from "@leonardo/core/services/queue";
 import { describe, expect } from "vitest";
 import { DEFAULT_PAYMENT_GRACE_MINUTES } from "~/lib/event/payment";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";

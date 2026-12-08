@@ -1,8 +1,8 @@
 /**
- * Extracts the resolved `ExtendedSession` type from @photon/auth and writes it
+ * Extracts the resolved `ExtendedSession` type from @leonardo/auth and writes it
  * as a standalone type to src/generated/session-types.ts.
  *
- * This keeps @photon/auth as the single source of truth while producing a type
+ * This keeps @leonardo/auth as the single source of truth while producing a type
  * that has zero workspace-package dependencies — so tsdown's DTS bundler can
  * inline it into the published declaration files.
  */
@@ -63,7 +63,7 @@ function formatType(raw: string): string {
 const outputFile = project.createSourceFile(
     OUTPUT,
     [
-        "// Auto-generated from @photon/auth — do not edit manually.",
+        "// Auto-generated from @leonardo/auth — do not edit manually.",
         "// Source of truth: packages/auth/src/index.ts (customSession plugin)",
         "// Regenerate: bun run scripts/generate-session-types.ts",
         "",

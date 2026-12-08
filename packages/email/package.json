@@ -1,5 +1,5 @@
 {
-    "name": "@photon/email",
+    "name": "@leonardo/email",
     "version": "0.0.0",
     "private": true,
     "type": "module",
@@ -24,7 +24,7 @@
         "zod": "catalog:"
     },
     "devDependencies": {
-        "@photon/tsconfig": "workspace:*",
+        "@leonardo/tsconfig": "workspace:*",
         "@react-email/preview-server": "4.2.8",
         "@types/node": "catalog:",
         "@types/react": "catalog:frontend",

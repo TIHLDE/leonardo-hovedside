@@ -1,11 +1,11 @@
 import {
     type EmailQueueJobData,
     QueuedEmailService,
-} from "@photon/core/services/email";
+} from "@leonardo/core/services/email";
 import type {
     QueueAddOptions,
     QueueService,
-} from "@photon/core/services/queue";
+} from "@leonardo/core/services/queue";
 import { describe, expect, it, vi } from "vitest";
 
 const EXPECTED: QueueAddOptions = {

@@ -1,5 +1,5 @@
-import { getUserPermissions } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { getUserPermissions } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 

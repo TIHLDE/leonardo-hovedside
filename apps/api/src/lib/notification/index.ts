@@ -1,8 +1,8 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import type {
     EmailTemplateName,
     EmailTemplateOptions,
-} from "@photon/email/templates";
+} from "@leonardo/email/templates";
 import type { AppContext } from "../ctx";
 import { env } from "../env";
 import { enqueuePushNotification } from "./push";

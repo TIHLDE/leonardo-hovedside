@@ -1,4 +1,4 @@
-import { type DbSchema, schema } from "@photon/db";
+import { type DbSchema, schema } from "@leonardo/db";
 import type { InferInsertModel } from "drizzle-orm";
 import { eq } from "drizzle-orm";
 import type { TestUtilContext } from ".";

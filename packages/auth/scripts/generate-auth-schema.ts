@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { relations as dbRelations } from "@photon/db";
+import { relations as dbRelations } from "@leonardo/db";
 import { Project, SyntaxKind } from "ts-morph";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));

@@ -1,5 +1,5 @@
 {
-    "name": "photon",
+    "name": "leonardo-hovedside",
     "private": true,
     "workspaces": {
         "packages": [
@@ -83,23 +83,17 @@
         "db:migrate": "turbo db:migrate",
         "db:studio": "turbo db:studio",
         "email": "turbo email",
-        "docker:dev": "turbo dev:up --filter=@photon/docker",
-        "docker:dev:down": "turbo dev:down --filter=@photon/docker",
-        "docker:fresh": "turbo dev:fresh --filter=@photon/docker",
-        "docker:prod": "turbo prod:up --filter=@photon/docker",
-        "docker:prod:down": "turbo prod:down --filter=@photon/docker",
-        "sdk:generate": "turbo codegen --filter=@tihlde/sdk",
-        "sdk:update": "turbo build --filter=@tihlde/sdk && changeset",
-        "changeset": "changeset",
-        "version-packages": "changeset version",
-        "release": "turbo build --filter=@tihlde/sdk && changeset publish",
+        "docker:dev": "turbo dev:up --filter=@leonardo/docker",
+        "docker:dev:down": "turbo dev:down --filter=@leonardo/docker",
+        "docker:fresh": "turbo dev:fresh --filter=@leonardo/docker",
+        "docker:prod": "turbo prod:up --filter=@leonardo/docker",
+        "docker:prod:down": "turbo prod:down --filter=@leonardo/docker",
+        "sdk:generate": "turbo codegen --filter=@leonardo/sdk",
         "cut-release": "bun scripts/cut-release.ts"
     },
     "devDependencies": {
-        "@changesets/changelog-github": "^0.5.2",
-        "@changesets/cli": "^2.31.1",
+        "@leonardo/sdk": "workspace:*",
         "@shadcn/lint": "^0.2.5",
-        "@tihlde/sdk": "workspace:*",
         "@types/bun": "catalog:",
         "oxfmt": "catalog:",
         "oxlint": "catalog:",

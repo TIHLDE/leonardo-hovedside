@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, vi } from "vitest";
 import { sendNotification } from "~/lib/notification";

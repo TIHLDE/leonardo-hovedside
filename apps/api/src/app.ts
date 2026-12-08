@@ -1,8 +1,8 @@
-import { env } from "@photon/core/env";
+import { env } from "@leonardo/core/env";
 import {
     createOAuthOpenIDConfigMetadata,
     createOAuthServerMetadata,
-} from "@photon/auth";
+} from "@leonardo/auth";
 import { Scalar } from "@scalar/hono-api-reference";
 import { Hono } from "hono";
 import { openAPIRouteHandler } from "hono-openapi";
@@ -169,7 +169,7 @@ export const createApp = async (variables?: Variables) => {
             openAPIRouteHandler(api, {
                 documentation: {
                     info: {
-                        title: "Photon API",
+                        title: "Leonardo API",
                         version: "1.0.0",
                         description: "TIHLDEs nye backend",
                     },

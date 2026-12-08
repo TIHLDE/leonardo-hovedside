@@ -1,4 +1,4 @@
-import { env } from "@photon/core/env";
+import { env } from "@leonardo/core/env";
 import { installErrorInterceptors } from "./lib/logger";
 
 export { createApp } from "./app";

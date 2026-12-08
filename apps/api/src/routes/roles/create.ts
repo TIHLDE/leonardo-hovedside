@@ -1,5 +1,5 @@
-import { hasPermission } from "@photon/auth/rbac";
-import { createRole } from "@photon/auth/roles";
+import { hasPermission } from "@leonardo/auth/rbac";
+import { createRole } from "@leonardo/auth/roles";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";

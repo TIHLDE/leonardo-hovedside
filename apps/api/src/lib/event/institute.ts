@@ -1,4 +1,4 @@
-import { type DbRelations, schema } from "@photon/db";
+import { type DbRelations, schema } from "@leonardo/db";
 import { and, eq, isNotNull } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 

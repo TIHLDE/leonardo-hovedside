@@ -1,5 +1,5 @@
-import { createTestingRole, getUserRoles } from "@photon/auth/roles";
-import { schema } from "@photon/db";
+import { createTestingRole, getUserRoles } from "@leonardo/auth/roles";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import {

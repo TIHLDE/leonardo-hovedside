@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { findAlbumBySlugOrId, isAlbumCreator } from "~/lib/gallery";

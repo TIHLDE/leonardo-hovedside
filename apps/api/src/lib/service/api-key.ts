@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { managedApiKey as apiKeyTable } from "@photon/db/schema";
+import { managedApiKey as apiKeyTable } from "@leonardo/db/schema";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "../ctx";
 import { ValidationError } from "../errors";
@@ -105,9 +105,9 @@ export function validateApiKeyPermissions(
 // Crypto Utilities - Key generation, hashing, and prefix extraction
 // ============================================================================
 
-const API_KEY_PREFIX = "photon_";
+const API_KEY_PREFIX = "leonardo_";
 const API_KEY_LENGTH = 32; // bytes (will be 43 chars in base64url)
-const PREFIX_DISPLAY_LENGTH = 12; // "photon_abc12"
+const PREFIX_DISPLAY_LENGTH = 14;
 
 /**
  * Generates a new API key with the format: photon_<random_base64url>

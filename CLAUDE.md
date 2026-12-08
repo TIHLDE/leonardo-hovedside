@@ -1,4 +1,4 @@
-# Photon - Claude Code Guide
+# Leonardo-hovedside - Claude Code Guide
 
 This is a TypeScript backend project for Kvark, porting and improving the Python-based [TIHLDE/Lepton](https://github.com/TIHLDE/Lepton) to a modern, type-safe API server built with Hono.
 
@@ -6,7 +6,7 @@ This is a TypeScript backend project for Kvark, porting and improving the Python
 
 ## Project Overview
 
-Photon is a complete backend solution featuring:
+Leonardo-hovedside is a complete backend solution featuring:
 
 - Feide OAuth2 authentication via Better Auth
 - Event management with registration and payment handling
@@ -21,9 +21,9 @@ Photon is a complete backend solution featuring:
 This is a **Turborepo monorepo** using **Bun** as the package manager and runtime.
 
 ```
-Photon/
+Leonardo-hovedside/
 ├── apps/
-│   └── api/                     # Hono API server (@photon/api)
+│   └── api/                     # Hono API server (@leonardo/api)
 │       ├── src/
 │       │   ├── routes/          # API route handlers
 │       │   ├── middleware/      # Hono middleware (auth, pagination, etc.)
@@ -32,13 +32,13 @@ Photon/
 │       │   └── test/            # Integration & unit tests
 │       └── vitest.config.ts
 ├── packages/
-│   ├── auth/                    # Authentication & RBAC (@photon/auth)
+│   ├── auth/                    # Authentication & RBAC (@leonardo/auth)
 │   │   └── src/rbac/           # Permission parser, checker, grants, roles
-│   ├── core/                    # Env config, Redis, BullMQ (@photon/core)
-│   ├── db/                      # Drizzle ORM schema & migrations (@photon/db)
+│   ├── core/                    # Env config, Redis, BullMQ (@leonardo/core)
+│   ├── db/                      # Drizzle ORM schema & migrations (@leonardo/db)
 │   │   ├── src/schema/          # All Drizzle schema definitions
 │   │   └── drizzle/             # Generated migrations
-│   ├── email/                   # React Email templates & mailer (@photon/email)
+│   ├── email/                   # React Email templates & mailer (@leonardo/email)
 │   │   └── src/template/        # Email templates (.tsx)
 │   └── tsconfig/                # Shared TypeScript configs
 ├── infra/
@@ -127,9 +127,9 @@ bun run docker:prod:down # Stop production environment
 
 Key dependency chain in `turbo.json`:
 
-- `dev` depends on `@photon/docker#dev:up` then `@photon/db#db:push`
+- `dev` depends on `@leonardo/docker#dev:up` then `@leonardo/db#db:push`
 - `build` depends on upstream `^build`
-- `db:push` depends on `@photon/docker#dev:up`
+- `db:push` depends on `@leonardo/docker#dev:up`
 - `typecheck` depends on upstream `^typecheck`
 - `lint`, `lint:fix`, `format`, `format:fix` are root tasks (oxlint/oxfmt run at repo root)
 - `quality` runs `lint` + `format` in parallel; `quality:fix` runs both fix tasks
@@ -149,7 +149,6 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 - Cut a release with `bun run cut-release` — never `git tag` by hand. The script verifies you're on `main`, that the tree is clean, and that `main` is in sync with `origin/main`. It does **not** check CI — verify that yourself before tagging, because the merge commit on `main` usually still has tests running for several minutes after the PR went in.
 - The tag triggers `deploy.yml`: build → push to GHCR → notify Drift → publish a GitHub Release whose changelog is built from each PR's «For medlemmer» section (see Pull Requests). The release tag is also applied to the docker image so Drift can use it as a deploy marker.
 - **The deploy runs no migrations.** The container's entrypoint is `migrate.js && index.js`, so the schema changes when the new container boots — which is minutes after the workflow reports success. "Deploy: success" is not evidence that a migration ran; check the database. The ordering is what makes enum changes safe: the migration finishes before the new code serves a request.
-- `bun run release` is something else — changesets' npm publish of `@tihlde/sdk`. Don't confuse the two.
 
 ### Commit Message Convention
 
@@ -177,7 +176,7 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 
 - **Module System**: ESM only (`type: "module"`)
 - **Formatting**: oxfmt — 4-space indent, double quotes, LF line endings
-- **Imports**: Prefer named imports. Use `@photon/*` for cross-package imports, `~/` path alias within `apps/api`
+- **Imports**: Prefer named imports. Use `@leonardo/*` for cross-package imports, `~/` path alias within `apps/api`
 - **File naming**: kebab-case for files, PascalCase for types/classes
 
 ### TypeScript
@@ -198,9 +197,9 @@ The repo has **one long-lived branch: `main`**. There is no `dev` branch.
 
 ### Frontend (apps/kvark)
 
-**Components come from `@tihlde/ui`, and kvark never restyles them.** The rules are enforced by [`@shadcn/lint`](https://github.com/shadcn-ui/lint), configured in `apps/kvark/.oxlintrc.json` and run by `bun run lint`.
+**Components come from `@leonardo/ui`, and kvark never restyles them.** The rules are enforced by [`@shadcn/lint`](https://github.com/shadcn-ui/lint), configured in `apps/kvark/.oxlintrc.json` and run by `bun run lint`.
 
-- `className` on a `@tihlde/ui` component may only set layout and spacing. For anything else, use a variant, or add one in `packages/ui`.
+- `className` on a `@leonardo/ui` component may only set layout and spacing. For anything else, use a variant, or add one in `packages/ui`.
 - Colors must be theme tokens (`text-muted-foreground`, `bg-destructive`), never the raw palette (`bg-red-500`).
 - Theme tokens such as `text-sm` and `text-muted-foreground` are fine on plain elements.
 - No arbitrary values (`p-[13px]`), no inline `style`, no classes Tailwind cannot generate.
@@ -265,7 +264,7 @@ zone is two hours off for half the day, and differs between server and client.
 **IMPORTANT**: Always use the database instance from Hono context (`c.get('ctx').db`), NOT a direct import. This is required for the testing setup, which swaps in an in-memory database.
 
 ```typescript
-import { schema } from "@photon/db/schema";
+import { schema } from "@leonardo/db/schema";
 import { eq } from "drizzle-orm";
 
 export default route().post("/", async (c) => {
@@ -291,16 +290,16 @@ export default route().post("/", async (c) => {
 
 ```typescript
 // WRONG: Do NOT import db directly in routes
-import { db } from "@photon/db"; // DON'T DO THIS
+import { db } from "@leonardo/db"; // DON'T DO THIS
 ```
 
 ### Cross-Package Imports
 
 ```typescript
 // Use workspace package names
-import { schema } from "@photon/db/schema";
-import { env } from "@photon/core/env";
-import { auth } from "@photon/auth";
+import { schema } from "@leonardo/db/schema";
+import { env } from "@leonardo/core/env";
+import { auth } from "@leonardo/auth";
 
 // Within apps/api, use path alias
 import { someUtil } from "~/lib/utils";
@@ -311,7 +310,7 @@ import { someUtil } from "~/lib/utils";
 All env vars are validated via Zod in `packages/core/src/env.ts`. See `.env.example` for required variables:
 
 ```env
-DATABASE_URL=postgresql://postgres:password@localhost:5432/photon_db
+DATABASE_URL=postgresql://postgres:password@localhost:5432/leonardo_db
 BETTER_AUTH_SECRET=<generate-random-secret>
 BETTER_AUTH_URL=http://localhost:4000
 FEIDE_CLIENT_ID=<feide-client-id>
@@ -369,7 +368,7 @@ When server is running:
 9. **Follow existing patterns** in the codebase
 10. **Create migrations** for schema changes (`bun run db:generate`)
 11. **Use GitHub CLI (`gh`)** for GitHub operations
-12. **Never restyle `@tihlde/ui` components** - `bun run lint` checks kvark with `@shadcn/lint` (see Frontend above)
+12. **Never restyle `@leonardo/ui` components** - `bun run lint` checks kvark with `@shadcn/lint` (see Frontend above)
 
 ## Quick Start for Claude
 

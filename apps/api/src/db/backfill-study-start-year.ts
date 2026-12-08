@@ -43,9 +43,9 @@
 import {
     currentAcademicYear,
     isMasterStudySlug,
-} from "@photon/auth/academic-year";
+} from "@leonardo/auth/academic-year";
 import { countBy } from "es-toolkit";
-import { DISABLED_TIMEOUTS, createDb, schema } from "@photon/db";
+import { DISABLED_TIMEOUTS, createDb, schema } from "@leonardo/db";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { env } from "~/lib/env";
 

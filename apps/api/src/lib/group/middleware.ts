@@ -13,7 +13,7 @@
  * );
  */
 
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { isValidUUID } from "~/lib/validation/uuid";
 import type { OwnershipChecker } from "~/middleware/access";

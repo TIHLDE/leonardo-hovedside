@@ -1,5 +1,5 @@
-import { schema } from "@photon/db";
-import { registrationStatusVariants } from "@photon/db/schema";
+import { schema } from "@leonardo/db";
+import { registrationStatusVariants } from "@leonardo/db/schema";
 import { EmptyFilter, and, eq, inArray } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";

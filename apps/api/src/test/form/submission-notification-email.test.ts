@@ -1,5 +1,5 @@
-import { schema } from "@photon/db";
-import { env } from "@photon/core/env";
+import { schema } from "@leonardo/db";
+import { env } from "@leonardo/core/env";
 import { describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 

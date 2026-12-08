@@ -1,4 +1,4 @@
-import { genderVariants, userAllergy, userSettings } from "@photon/db/schema";
+import { genderVariants, userAllergy, userSettings } from "@leonardo/db/schema";
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";

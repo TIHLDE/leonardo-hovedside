@@ -24,7 +24,7 @@
  * assigned verv by that name pointing at the same person.
  */
 
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";

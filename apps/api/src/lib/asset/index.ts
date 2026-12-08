@@ -1,4 +1,4 @@
-import { type DbRelations, schema } from "@photon/db";
+import { type DbRelations, schema } from "@leonardo/db";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { StorageService } from "~/lib/storage";
 import { IMAGE_VARIANT_WIDTHS, imageVariantKey } from "./image";

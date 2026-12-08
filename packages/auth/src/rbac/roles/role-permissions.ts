@@ -7,8 +7,8 @@
 import { union } from "es-toolkit";
 import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { role } from "@photon/db/schema";
-import type { DbRelations } from "@photon/db";
+import { role } from "@leonardo/db/schema";
+import type { DbRelations } from "@leonardo/db";
 
 type DbCtx = { db: NodePgDatabase<DbRelations> };
 import { getRoleByName } from "./queries";

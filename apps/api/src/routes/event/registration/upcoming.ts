@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { and, asc, eq, gte, inArray } from "drizzle-orm";
 import type z from "zod";
 import { describeRoute } from "~/lib/openapi";

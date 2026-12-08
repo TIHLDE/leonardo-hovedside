@@ -1,8 +1,8 @@
-import { getUserPermissions, hasPermission } from "@photon/auth/rbac";
+import { getUserPermissions, hasPermission } from "@leonardo/auth/rbac";
 import {
     type ApplicationType,
     applicationTypeVariants,
-} from "@photon/db/schema";
+} from "@leonardo/db/schema";
 import type { AppContext } from "~/lib/ctx";
 
 /**

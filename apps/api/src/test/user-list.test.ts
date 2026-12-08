@@ -1,6 +1,6 @@
-import { currentAcademicYear } from "@photon/auth/academic-year";
-import { assignUserRole, createTestingRole } from "@photon/auth/roles";
-import { schema } from "@photon/db";
+import { currentAcademicYear } from "@leonardo/auth/academic-year";
+import { assignUserRole, createTestingRole } from "@leonardo/auth/roles";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import {

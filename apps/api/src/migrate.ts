@@ -1,5 +1,5 @@
-import { env } from "@photon/core/env";
-import { DISABLED_TIMEOUTS, createDb } from "@photon/db";
+import { env } from "@leonardo/core/env";
+import { DISABLED_TIMEOUTS, createDb } from "@leonardo/db";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 
 /**

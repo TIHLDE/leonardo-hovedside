@@ -7,8 +7,8 @@
 
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { userPermission } from "@photon/db/schema";
-import type { DbRelations } from "@photon/db";
+import { userPermission } from "@leonardo/db/schema";
+import type { DbRelations } from "@leonardo/db";
 import { GLOBAL_SCOPE } from "../permission-parser";
 
 type DbCtx = { db: NodePgDatabase<DbRelations> };

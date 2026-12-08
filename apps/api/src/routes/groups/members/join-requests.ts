@@ -1,5 +1,5 @@
-import { getPermissionGroupScopes } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { getPermissionGroupScopes } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { EmptyFilter } from "drizzle-orm";
 import { HTTPAppException } from "~/lib/errors";
 import { acceptsJoinRequests, addUserToGroup } from "~/lib/group";

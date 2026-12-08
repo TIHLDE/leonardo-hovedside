@@ -1,7 +1,7 @@
 import {
     FEIDE_CHECK_MAX_AGE_DAYS,
     isFeideCheckCurrent,
-} from "@photon/auth/feide";
+} from "@leonardo/auth/feide";
 import { describe, expect, it } from "vitest";
 import { deriveStudyFromGroups } from "~/lib/user/study";
 

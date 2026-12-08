@@ -1,5 +1,5 @@
-import type { AuthUser } from "@photon/auth";
-import { verifyJWTAccessToken } from "@photon/auth/oauth-verify";
+import type { AuthUser } from "@leonardo/auth";
+import { verifyJWTAccessToken } from "@leonardo/auth/oauth-verify";
 import { createMiddleware } from "hono/factory";
 import { getBearerTokenFromHeader, userFromClaims } from "~/lib/auth";
 import type { AppContext, AppServices } from "~/lib/ctx";

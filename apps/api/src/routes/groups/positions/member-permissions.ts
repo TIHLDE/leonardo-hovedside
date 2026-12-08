@@ -21,7 +21,7 @@
  * all — which is the whole reason the global section is safe to expose here.
  */
 
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";

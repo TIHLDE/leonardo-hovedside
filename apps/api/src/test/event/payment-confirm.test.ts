@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { beforeEach, describe, expect, vi } from "vitest";
 import * as vipps from "~/lib/vipps";
 import type { IntegrationTestContext } from "~/test/config/integration";

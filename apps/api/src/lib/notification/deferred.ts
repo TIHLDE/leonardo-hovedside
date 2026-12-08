@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { inArray } from "drizzle-orm";
 import { uniq } from "es-toolkit";
 import type { AppContext } from "../ctx";

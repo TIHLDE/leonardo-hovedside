@@ -1,4 +1,4 @@
-import type { Banner } from "@photon/db/schema";
+import type { Banner } from "@leonardo/db/schema";
 import type z from "zod";
 import type { bannerSchema } from "./schema";
 

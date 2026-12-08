@@ -1,8 +1,8 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import type {
     ApplicationAttachmentKind,
     ApplicationType,
-} from "@photon/db/schema";
+} from "@leonardo/db/schema";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import {

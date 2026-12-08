@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import {
     notifyOrganizersOfPaymentsWithoutSpot,

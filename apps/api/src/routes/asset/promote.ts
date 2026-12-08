@@ -33,7 +33,7 @@ export const promoteRoute = route().post(
 
 The key is the full path returned when uploading, e.g. \`uploads/2026/08/uuid_filename.webp\`.
 
-Call this once the URL has been stored somewhere permanent. Routes within Photon do it for you; external clients that keep the URL in their own database must call it themselves.
+Call this once the URL has been stored somewhere permanent. Routes within this API do it for you; external clients that keep the URL in their own database must call it themselves.
 
 Only the account that uploaded the asset may promote it. Promoting an already-promoted asset is a no-op and still answers 200.`,
     })

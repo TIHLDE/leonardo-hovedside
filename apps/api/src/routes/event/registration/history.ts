@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { and, desc, eq, inArray, lt } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import type z from "zod";

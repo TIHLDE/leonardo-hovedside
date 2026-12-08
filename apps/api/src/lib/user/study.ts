@@ -1,5 +1,5 @@
-import { isFeideCheckCurrent } from "@photon/auth/feide";
-import { schema } from "@photon/db";
+import { isFeideCheckCurrent } from "@leonardo/auth/feide";
+import { schema } from "@leonardo/db";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 

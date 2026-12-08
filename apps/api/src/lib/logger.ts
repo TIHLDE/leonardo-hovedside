@@ -55,7 +55,7 @@ export const logger = pino(
         timestamp: pino.stdTimeFunctions.isoTime,
         base: {
             pid: process.pid,
-            service: "photon-api",
+            service: "leonardo-api",
             version: process.env.APP_VERSION || "unknown",
             commit: process.env.GIT_SHA || "unknown",
         },

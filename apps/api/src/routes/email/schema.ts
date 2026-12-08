@@ -1,4 +1,4 @@
-import { sendCustomEmailSchema } from "@photon/email/schema";
+import { sendCustomEmailSchema } from "@leonardo/email/schema";
 import { z } from "zod";
 import { Schema } from "~/lib/openapi";
 

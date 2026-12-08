@@ -1,5 +1,8 @@
 import { delay } from "es-toolkit";
-import { EMAIL_QUEUE_NAME, PUSH_QUEUE_NAME } from "@photon/core/services/queue";
+import {
+    EMAIL_QUEUE_NAME,
+    PUSH_QUEUE_NAME,
+} from "@leonardo/core/services/queue";
 import { describe, expect, vi } from "vitest";
 import { resolveRegistrationsForEvent } from "~/lib/event/resolve-registration";
 import { integrationTest } from "~/test/config/integration";

@@ -11,9 +11,9 @@
  * who could act before loses access here; the check only widens.
  */
 
-import type { AuthSession, AuthUser } from "@photon/auth";
-import { hasPermission, hasScopedPermission } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import type { AuthSession, AuthUser } from "@leonardo/auth";
+import { hasPermission, hasScopedPermission } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
