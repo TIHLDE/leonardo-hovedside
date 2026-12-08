@@ -26,6 +26,10 @@ export function formatShortDate(iso: string) {
     return shortDate.format(new Date(iso));
 }
 
+export function formatLongDate(iso: string) {
+    return longDate.format(new Date(iso));
+}
+
 export function formatDateTime(iso: string) {
     const date = new Date(iso);
     return `${longDate.format(date)} kl. ${clock.format(date)}`;

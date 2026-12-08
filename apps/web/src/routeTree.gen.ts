@@ -14,7 +14,6 @@ import { Route as ForBedrifterRouteImport } from './routes/for-bedrifter'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OverhortRouteImport } from './routes/overhort'
 import { Route as SiFraRouteImport } from './routes/si-fra'
-import { Route as StillingsannonserRouteImport } from './routes/stillingsannonser'
 import { Route as ThesignRouteImport } from './routes/thesign'
 import { Route as ArrangementerIndexRouteImport } from './routes/arrangementer/index'
 import { Route as ArrangementerSlugRouteImport } from './routes/arrangementer/$slug'
@@ -23,6 +22,8 @@ import { Route as NyheterIdRouteImport } from './routes/nyheter/$id'
 import { Route as OmLeonardoIndexRouteImport } from './routes/om-leonardo/index'
 import { Route as OmLeonardoKomiteerRouteImport } from './routes/om-leonardo/komiteer'
 import { Route as OmLeonardoStyretRouteImport } from './routes/om-leonardo/styret'
+import { Route as StillingsannonserIndexRouteImport } from './routes/stillingsannonser/index'
+import { Route as StillingsannonserIdRouteImport } from './routes/stillingsannonser/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,11 +48,6 @@ const OverhortRoute = OverhortRouteImport.update({
 const SiFraRoute = SiFraRouteImport.update({
   id: '/si-fra',
   path: '/si-fra',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StillingsannonserRoute = StillingsannonserRouteImport.update({
-  id: '/stillingsannonser',
-  path: '/stillingsannonser',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ThesignRoute = ThesignRouteImport.update({
@@ -94,6 +90,16 @@ const OmLeonardoStyretRoute = OmLeonardoStyretRouteImport.update({
   path: '/om-leonardo/styret',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StillingsannonserIndexRoute = StillingsannonserIndexRouteImport.update({
+  id: '/stillingsannonser/',
+  path: '/stillingsannonser/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StillingsannonserIdRoute = StillingsannonserIdRouteImport.update({
+  id: '/stillingsannonser/$id',
+  path: '/stillingsannonser/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -101,15 +107,16 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/overhort': typeof OverhortRoute
   '/si-fra': typeof SiFraRoute
-  '/stillingsannonser': typeof StillingsannonserRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
   '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
+  '/stillingsannonser/$id': typeof StillingsannonserIdRoute
   '/arrangementer/': typeof ArrangementerIndexRoute
   '/nyheter/': typeof NyheterIndexRoute
   '/om-leonardo/': typeof OmLeonardoIndexRoute
+  '/stillingsannonser/': typeof StillingsannonserIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -117,15 +124,16 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/overhort': typeof OverhortRoute
   '/si-fra': typeof SiFraRoute
-  '/stillingsannonser': typeof StillingsannonserRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
   '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
+  '/stillingsannonser/$id': typeof StillingsannonserIdRoute
   '/arrangementer': typeof ArrangementerIndexRoute
   '/nyheter': typeof NyheterIndexRoute
   '/om-leonardo': typeof OmLeonardoIndexRoute
+  '/stillingsannonser': typeof StillingsannonserIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,15 +142,16 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/overhort': typeof OverhortRoute
   '/si-fra': typeof SiFraRoute
-  '/stillingsannonser': typeof StillingsannonserRoute
   '/thesign': typeof ThesignRoute
   '/arrangementer/$slug': typeof ArrangementerSlugRoute
   '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
+  '/stillingsannonser/$id': typeof StillingsannonserIdRoute
   '/arrangementer/': typeof ArrangementerIndexRoute
   '/nyheter/': typeof NyheterIndexRoute
   '/om-leonardo/': typeof OmLeonardoIndexRoute
+  '/stillingsannonser/': typeof StillingsannonserIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -152,15 +161,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/overhort'
     | '/si-fra'
-    | '/stillingsannonser'
     | '/thesign'
     | '/arrangementer/$slug'
     | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
+    | '/stillingsannonser/$id'
     | '/arrangementer/'
     | '/nyheter/'
     | '/om-leonardo/'
+    | '/stillingsannonser/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -168,15 +178,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/overhort'
     | '/si-fra'
-    | '/stillingsannonser'
     | '/thesign'
     | '/arrangementer/$slug'
     | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
+    | '/stillingsannonser/$id'
     | '/arrangementer'
     | '/nyheter'
     | '/om-leonardo'
+    | '/stillingsannonser'
   id:
     | '__root__'
     | '/'
@@ -184,15 +195,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/overhort'
     | '/si-fra'
-    | '/stillingsannonser'
     | '/thesign'
     | '/arrangementer/$slug'
     | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
+    | '/stillingsannonser/$id'
     | '/arrangementer/'
     | '/nyheter/'
     | '/om-leonardo/'
+    | '/stillingsannonser/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -201,15 +213,16 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OverhortRoute: typeof OverhortRoute
   SiFraRoute: typeof SiFraRoute
-  StillingsannonserRoute: typeof StillingsannonserRoute
   ThesignRoute: typeof ThesignRoute
   ArrangementerSlugRoute: typeof ArrangementerSlugRoute
   NyheterIdRoute: typeof NyheterIdRoute
   OmLeonardoKomiteerRoute: typeof OmLeonardoKomiteerRoute
   OmLeonardoStyretRoute: typeof OmLeonardoStyretRoute
+  StillingsannonserIdRoute: typeof StillingsannonserIdRoute
   ArrangementerIndexRoute: typeof ArrangementerIndexRoute
   NyheterIndexRoute: typeof NyheterIndexRoute
   OmLeonardoIndexRoute: typeof OmLeonardoIndexRoute
+  StillingsannonserIndexRoute: typeof StillingsannonserIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -247,13 +260,6 @@ declare module '@tanstack/react-router' {
       path: '/si-fra'
       fullPath: '/si-fra'
       preLoaderRoute: typeof SiFraRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/stillingsannonser': {
-      id: '/stillingsannonser'
-      path: '/stillingsannonser'
-      fullPath: '/stillingsannonser'
-      preLoaderRoute: typeof StillingsannonserRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/thesign': {
@@ -312,6 +318,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OmLeonardoStyretRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stillingsannonser/': {
+      id: '/stillingsannonser/'
+      path: '/stillingsannonser'
+      fullPath: '/stillingsannonser/'
+      preLoaderRoute: typeof StillingsannonserIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stillingsannonser/$id': {
+      id: '/stillingsannonser/$id'
+      path: '/stillingsannonser/$id'
+      fullPath: '/stillingsannonser/$id'
+      preLoaderRoute: typeof StillingsannonserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -321,15 +341,16 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OverhortRoute: OverhortRoute,
   SiFraRoute: SiFraRoute,
-  StillingsannonserRoute: StillingsannonserRoute,
   ThesignRoute: ThesignRoute,
   ArrangementerSlugRoute: ArrangementerSlugRoute,
   NyheterIdRoute: NyheterIdRoute,
   OmLeonardoKomiteerRoute: OmLeonardoKomiteerRoute,
   OmLeonardoStyretRoute: OmLeonardoStyretRoute,
+  StillingsannonserIdRoute: StillingsannonserIdRoute,
   ArrangementerIndexRoute: ArrangementerIndexRoute,
   NyheterIndexRoute: NyheterIndexRoute,
   OmLeonardoIndexRoute: OmLeonardoIndexRoute,
+  StillingsannonserIndexRoute: StillingsannonserIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

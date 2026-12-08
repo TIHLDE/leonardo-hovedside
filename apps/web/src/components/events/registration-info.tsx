@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ctaClass } from "#/components/site/cta";
 import { formatDateTime } from "#/lib/date";
 import type { RegistrationState } from "#/lib/registration";
 
@@ -31,10 +32,7 @@ export function RegistrationInfo({ state }: { state: RegistrationState }) {
         <div className="flex flex-col items-start gap-4 border-2 border-ink p-5">
             <p className="text-lg">{describe(state)}</p>
             {canAct ? (
-                <Link
-                    to="/login"
-                    className="flex min-h-12 items-center rounded-pill bg-primary px-6 py-2 text-base font-bold sm:px-8 sm:text-lg tracking-nav text-primary-foreground italic shadow-raised transition-transform duration-150 ease-out hover:-translate-y-0.5 active:translate-y-px"
-                >
+                <Link to="/login" className={ctaClass}>
                     Logg inn for å melde deg på
                 </Link>
             ) : null}

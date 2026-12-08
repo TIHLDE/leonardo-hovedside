@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { emptyRegistry, MarkdownView } from "@leonardo/ui/complex/markdown";
-import { NewsHeading } from "#/components/news/news-heading";
+import { PageHeading } from "#/components/site/page-heading";
 import { BackLink } from "#/components/site/back-link";
 import { ApiError, apiGet } from "#/lib/api";
 import { formatDateTime } from "#/lib/date";
@@ -50,7 +50,7 @@ function NewsArticlePage() {
                     >
                         {formatDateTime(news.createdAt)}
                     </time>
-                    <NewsHeading>{news.title}</NewsHeading>
+                    <PageHeading>{news.title}</PageHeading>
                 </div>
                 {news.imageUrl ? (
                     <div className="aspect-512/361 overflow-hidden border-2 border-ink bg-muted shadow-card-soft">
@@ -79,7 +79,7 @@ function NewsArticlePage() {
 function NewsNotFound() {
     return (
         <section className="mx-auto w-full max-w-324 px-4 py-24 md:px-18">
-            <NewsHeading>Fant ikke nyheten</NewsHeading>
+            <PageHeading>Fant ikke nyheten</PageHeading>
             <p className="mt-6 text-muted-foreground">
                 Den kan være slettet eller arkivert.
             </p>
