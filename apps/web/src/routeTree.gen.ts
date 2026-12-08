@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArrangementsreglerRouteImport } from './routes/arrangementsregler'
 import { Route as ForBedrifterRouteImport } from './routes/for-bedrifter'
 import { Route as GlemtPassordRouteImport } from './routes/glemt-passord'
 import { Route as LoginRouteImport } from './routes/login'
@@ -31,6 +32,11 @@ import { Route as StillingsannonserIdRouteImport } from './routes/stillingsannon
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArrangementsreglerRoute = ArrangementsreglerRouteImport.update({
+  id: '/arrangementsregler',
+  path: '/arrangementsregler',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForBedrifterRoute = ForBedrifterRouteImport.update({
@@ -121,6 +127,7 @@ const StillingsannonserIdRoute = StillingsannonserIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/arrangementsregler': typeof ArrangementsreglerRoute
   '/for-bedrifter': typeof ForBedrifterRoute
   '/glemt-passord': typeof GlemtPassordRoute
   '/login': typeof LoginRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/arrangementsregler': typeof ArrangementsreglerRoute
   '/for-bedrifter': typeof ForBedrifterRoute
   '/glemt-passord': typeof GlemtPassordRoute
   '/login': typeof LoginRoute
@@ -162,6 +170,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/arrangementsregler': typeof ArrangementsreglerRoute
   '/for-bedrifter': typeof ForBedrifterRoute
   '/glemt-passord': typeof GlemtPassordRoute
   '/login': typeof LoginRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/arrangementsregler'
     | '/for-bedrifter'
     | '/glemt-passord'
     | '/login'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/arrangementsregler'
     | '/for-bedrifter'
     | '/glemt-passord'
     | '/login'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/arrangementsregler'
     | '/for-bedrifter'
     | '/glemt-passord'
     | '/login'
@@ -245,6 +257,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArrangementsreglerRoute: typeof ArrangementsreglerRoute
   ForBedrifterRoute: typeof ForBedrifterRoute
   GlemtPassordRoute: typeof GlemtPassordRoute
   LoginRoute: typeof LoginRoute
@@ -271,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arrangementsregler': {
+      id: '/arrangementsregler'
+      path: '/arrangementsregler'
+      fullPath: '/arrangementsregler'
+      preLoaderRoute: typeof ArrangementsreglerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/for-bedrifter': {
@@ -397,6 +417,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArrangementsreglerRoute: ArrangementsreglerRoute,
   ForBedrifterRoute: ForBedrifterRoute,
   GlemtPassordRoute: GlemtPassordRoute,
   LoginRoute: LoginRoute,

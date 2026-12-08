@@ -3,10 +3,9 @@ import { emptyRegistry, MarkdownView } from "@leonardo/ui/complex/markdown";
 import { FactList } from "#/components/site/fact-list";
 import { PageHeading } from "#/components/site/page-heading";
 import { BackLink } from "#/components/site/back-link";
-import { RegistrationInfo } from "#/components/events/registration-info";
+import { RegistrationPanel } from "#/components/events/registration-panel";
 import { ApiError, apiGet } from "#/lib/api";
 import { formatEventTime } from "#/lib/date";
-import { registrationState } from "#/lib/registration";
 
 export const Route = createFileRoute("/arrangementer/$slug")({
     loader: async ({ params }) => {
@@ -80,7 +79,7 @@ function EventPage() {
                 <div className="flex min-w-0 flex-1 flex-col gap-8">
                     <PageHeading tone="blue">{event.title}</PageHeading>
                     <FactList facts={details} />
-                    <RegistrationInfo state={registrationState(event)} />
+                    <RegistrationPanel key={event.id} initial={event} />
                     {event.description.trim() ? (
                         <MarkdownView
                             registry={emptyRegistry}

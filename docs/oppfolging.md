@@ -19,7 +19,8 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `/thesign`: utgavene fra den gamle siden (2023–2026) må lastes opp på nytt via `POST /api/toddel` ([ADR-0166](adr/0166-thesign-bruker-toddel.md)).
 - `apps/web/src/routes/nyheter/index.tsx`: Figma har et toppbilde («(BILDE)») over «NYHETER». Det er utelatt til Leonardo sender et bilde.
 - `apps/web/src/components/events/page-banner.tsx`: Figma har «(BILDE)» i toppfeltet på arrangementssiden. Leonardo må sende et bilde.
-- `apps/web/src/components/events/registration-info.tsx`: påmeldingsknappen sender til `/login`. Selve påmeldingen (og visning av egen påmelding) kommer når innlogging er på plass.
+- `/arrangementsregler` er skrevet ut fra prikkreglene i API-et, som kommer fra TIHLDE. Styret må godkjenne teksten, og reglene i koden må endres hvis Leonardo vil ha andre ([ADR-0170](adr/0170-pamelding-pa-nettsiden.md)).
+- Vipps-betaling er bare testet mot et mock-API. Test et betalt arrangement i Vipps sitt testmiljø før det brukes.
 - `apps/web/src/lib/api.ts`: sidene henter data uten innloggingscookie under SSR, så medlemmer ser bare offentlige arrangementer, og et arrangement bare for medlemmer gir «Fant ikke arrangementet». Videresend cookien når innlogging kommer.
 - `apps/web`: deploy på Drift trenger en server (Nitro eller tilsvarende) og en Docker-jobb for nettsiden.
 - `apps/api/src/db/seed/org.ts`: grupper, verv og adresser er Leonardos (fra industrielldesign.no). Institutt (IPD) og studieprogram (MTDESIG) er også Leonardos ([ADR-0161](adr/0161-studieprogrammer-i-en-liste.md)). Sjekk med styret at tilgangene per verv stemmer ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
