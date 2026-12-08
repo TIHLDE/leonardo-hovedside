@@ -55,7 +55,7 @@ export default async ({ db, auth }: AppContext) => {
 
         await db
             .insert(schema.groupMembership)
-            .values({ userId, groupSlug: "index", role: "member" })
+            .values({ userId, groupSlug: "webba", role: "member" })
             .onConflictDoNothing();
     }
 

@@ -568,7 +568,7 @@ describe("Søknader", () => {
 
             expect(
                 options.ccOptions.find((o) => o.slug === "volley")?.email,
-            ).toBe("okonomiansvarlig.volley@tihlde.org");
+            ).toBe("ilvicepresidente@industrielldesign.no");
             expect(options.ccOptions).toHaveLength(options.groups.length);
 
             expect(options.budgetTypes).toHaveLength(4);
@@ -577,7 +577,7 @@ describe("Søknader", () => {
     );
 
     integrationTest(
-        "expense: the CC must be a real group's conventional økonomiansvarlig",
+        "expense: the CC must be Leonardo's økonomiansvarlig",
         async ({ ctx }) => {
             const group = await setupGroup(ctx);
             const member = await ctx.utils.createTestUser();
@@ -601,18 +601,18 @@ describe("Søknader", () => {
             });
             expect(attackerCc.status).toBe(400);
 
-            const unknownGroupCc = await client.api.applications.expense.$post({
+            const oldStyleCc = await client.api.applications.expense.$post({
                 json: {
                     ...base,
-                    ccEmail: "okonomiansvarlig.finnesikke@tihlde.org",
+                    ccEmail: `okonomiansvarlig.${group.slug}@industrielldesign.no`,
                 },
             });
-            expect(unknownGroupCc.status).toBe(400);
+            expect(oldStyleCc.status).toBe(400);
 
             const validCc = await client.api.applications.expense.$post({
                 json: {
                     ...base,
-                    ccEmail: `okonomiansvarlig.${group.slug}@tihlde.org`,
+                    ccEmail: "ilvicepresidente@industrielldesign.no",
                 },
             });
             expect(validCc.status).toBe(201);

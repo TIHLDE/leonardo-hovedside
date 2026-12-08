@@ -523,7 +523,7 @@ describe("group positions", () => {
     });
 
     describe("HS is managed by hand", () => {
-        const HS = { slug: "hs", name: "Hovedstyret", type: "board" };
+        const HS = { slug: "styret", name: "Hovedstyret", type: "board" };
 
         integrationTest(
             "becoming a subgroup leader does not seat anyone in HS",
@@ -544,7 +544,7 @@ describe("group positions", () => {
                     subgroup.slug,
                     "member",
                 );
-                await addUserToGroup(ctx, leader.id, "hs", "member");
+                await addUserToGroup(ctx, leader.id, "styret", "member");
 
                 const response = await client.api.groups[":groupSlug"].members[
                     ":userId"
@@ -555,7 +555,7 @@ describe("group positions", () => {
                 expect(response.status).toBe(200);
 
                 const hsMembers = await ctx.db.query.groupMembership.findMany({
-                    where: { groupSlug: "hs" },
+                    where: { groupSlug: "styret" },
                 });
                 expect(
                     hsMembers.map((m) => ({ userId: m.userId, role: m.role })),
@@ -564,7 +564,7 @@ describe("group positions", () => {
                 const positions = await ctx.db
                     .select()
                     .from(schema.groupPosition)
-                    .where(eq(schema.groupPosition.groupSlug, "hs"));
+                    .where(eq(schema.groupPosition.groupSlug, "styret"));
                 expect(positions).toHaveLength(0);
             },
             500_000,
@@ -584,7 +584,7 @@ describe("group positions", () => {
                 const [minister] = await ctx.db
                     .insert(schema.groupPosition)
                     .values({
-                        groupSlug: "hs",
+                        groupSlug: "styret",
                         name: "Teknologiminister",
                         permissions: [],
                         scope: "global",
@@ -606,7 +606,7 @@ describe("group positions", () => {
                 const vervWrite = await client.api.groups[
                     ":groupSlug"
                 ].positions[":positionId"].$patch({
-                    param: { groupSlug: "hs", positionId: minister!.id },
+                    param: { groupSlug: "styret", positionId: minister!.id },
                     json: { name: "Digitalminister", permissions: [] },
                 });
                 expect(vervWrite.status).toBe(200);
@@ -630,7 +630,7 @@ describe("group positions", () => {
                 expect(leaderJson.globalPermissions).toEqual(["root"]);
 
                 const leader = await ctx.utils.createTestUser();
-                await addUserToGroup(ctx, leader.id, "hs", "member");
+                await addUserToGroup(ctx, leader.id, "styret", "member");
                 await addUserToGroup(ctx, leader.id, index.slug, "leader");
                 await ctx.db.insert(schema.groupPositionHolder).values({
                     positionId: minister!.id,
@@ -663,18 +663,18 @@ describe("group positions", () => {
                 const [minister] = await ctx.db
                     .insert(schema.groupPosition)
                     .values({
-                        groupSlug: "hs",
+                        groupSlug: "styret",
                         name: "Teknologiminister",
                         scope: "global",
                     })
                     .returning();
                 const holder = await ctx.utils.createTestUser();
-                await addUserToGroup(ctx, holder.id, "hs", "member");
+                await addUserToGroup(ctx, holder.id, "styret", "member");
 
                 const assign = await client.api.groups[":groupSlug"].positions[
                     ":positionId"
                 ].holders.$post({
-                    param: { groupSlug: "hs", positionId: minister!.id },
+                    param: { groupSlug: "styret", positionId: minister!.id },
                     json: { userId: holder.id },
                 });
                 expect(assign.status).toBe(200);
@@ -683,7 +683,7 @@ describe("group positions", () => {
                     ":groupSlug"
                 ].positions[":positionId"].holders[":userId"].$delete({
                     param: {
-                        groupSlug: "hs",
+                        groupSlug: "styret",
                         positionId: minister!.id,
                         userId: holder.id,
                     },
@@ -717,15 +717,15 @@ describe("group positions", () => {
                 const visepresident = await ctx.utils.createTestUser();
 
                 for (const user of [leader, minister, visepresident]) {
-                    await addUserToGroup(ctx, user.id, "hs", "member");
+                    await addUserToGroup(ctx, user.id, "styret", "member");
                 }
                 await addUserToGroup(ctx, leader.id, subgroup.slug, "leader");
 
                 const [finansminister, vp] = await ctx.db
                     .insert(schema.groupPosition)
                     .values([
-                        { groupSlug: "hs", name: "Finansminister" },
-                        { groupSlug: "hs", name: "Visepresident" },
+                        { groupSlug: "styret", name: "Finansminister" },
+                        { groupSlug: "styret", name: "Visepresident" },
                     ])
                     .returning();
                 await ctx.db.insert(schema.groupPositionHolder).values([
@@ -744,7 +744,7 @@ describe("group positions", () => {
                     ":groupSlug"
                 ].positions[":positionId"].holders[":userId"].$delete({
                     param: {
-                        groupSlug: "hs",
+                        groupSlug: "styret",
                         positionId: finansminister!.id,
                         userId: minister.id,
                     },
@@ -754,12 +754,12 @@ describe("group positions", () => {
                 const deleted = await client.api.groups[":groupSlug"].positions[
                     ":positionId"
                 ].$delete({
-                    param: { groupSlug: "hs", positionId: vp!.id },
+                    param: { groupSlug: "styret", positionId: vp!.id },
                 });
                 expect(deleted.status).toBe(200);
 
                 const hsMembers = await ctx.db.query.groupMembership.findMany({
-                    where: { groupSlug: "hs" },
+                    where: { groupSlug: "styret" },
                 });
                 expect(hsMembers.map((m) => m.userId).sort()).toEqual(
                     [leader.id, minister.id, visepresident.id].sort(),

@@ -122,11 +122,11 @@ const envSchema = z
         EMAIL_API_KEY: z.string().default("test-email-api-key"),
         COMPANY_CONTACT_EMAIL: z
             .string()
-            .default("webkom@industrielldesign.no"),
+            .default("bedriftskontakt@industrielldesign.no"),
         ACCOUNT_APPROVAL_NOTIFY_EMAIL: z
             .string()
-            .default("webkom@industrielldesign.no"),
-        ACCOUNT_HELP_EMAIL: z.string().default("webkom@industrielldesign.no"),
+            .default("websjef@industrielldesign.no"),
+        ACCOUNT_HELP_EMAIL: z.string().default("websjef@industrielldesign.no"),
         EMAIL_PROXY_URL: z.string().optional(),
         EMAIL_PROXY_KEY: z.string().optional(),
 

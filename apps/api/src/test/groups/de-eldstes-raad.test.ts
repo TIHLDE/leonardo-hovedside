@@ -8,7 +8,7 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
-const HS = "hs";
+const HS = "styret";
 const FORVALTNING = "forvaltningsgruppen";
 
 const seedGroups = async (db: NodePgDatabase<DbRelations>) => {

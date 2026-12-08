@@ -10,6 +10,8 @@ export function isSelectableGroupType(type: string): boolean {
     return SELECTABLE_GROUP_TYPES.has(type.toLowerCase());
 }
 
-export function financeEmailForGroup(slug: string): string {
-    return `okonomiansvarlig.${slug}@tihlde.org`;
+export const FINANCE_EMAIL = "ilvicepresidente@industrielldesign.no";
+
+export function financeEmailForGroup(_slug: string): string {
+    return FINANCE_EMAIL;
 }

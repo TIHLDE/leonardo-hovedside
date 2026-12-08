@@ -6,7 +6,7 @@ import seedEvent from "./event";
 import seedOrg, {
     backfillGroupData,
     backfillInstitutes,
-    syncHsPositions,
+    syncBoardPositions,
 } from "./org";
 import seedRbac, { backfillRolePermissions } from "./rbac";
 import seedUser from "./user";
@@ -15,7 +15,7 @@ async function runBackfills(ctx: AppContext) {
     await backfillRolePermissions(ctx);
     await backfillGroupData(ctx);
     await backfillInstitutes(ctx);
-    await syncHsPositions(ctx);
+    await syncBoardPositions(ctx);
 }
 
 export default async (ctx: AppContext) => {
