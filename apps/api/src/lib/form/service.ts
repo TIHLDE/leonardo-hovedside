@@ -4,6 +4,7 @@ import { schema } from "@leonardo/db";
 import { and, count, eq, inArray } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { HTTPException } from "hono/http-exception";
+import { HTTPAppException } from "~/lib/errors";
 import {
     DEFAULT_STATUSES,
     EVENT_ARRANGER_PERMISSIONS,
@@ -531,6 +532,8 @@ export async function validateAndCreateSubmission(
         throw new DuplicateSubmissionException();
     }
 
+    await assertAnswersBelongToForm(db, formId, answers);
+
     const [submission] = await db
         .insert(schema.formSubmission)
         .values({
@@ -548,6 +551,47 @@ export async function validateAndCreateSubmission(
     await createAnswers(db, submission.id, answers);
 
     return submission.id;
+}
+
+async function assertAnswersBelongToForm(
+    db: Database,
+    formId: string,
+    answers: CreateAnswerInput[],
+) {
+    const fields = await db
+        .select({ id: schema.formField.id })
+        .from(schema.formField)
+        .where(eq(schema.formField.formId, formId));
+    const fieldIds = new Set(fields.map((field) => field.id));
+
+    const options =
+        fields.length === 0
+            ? []
+            : await db
+                  .select({
+                      id: schema.formOption.id,
+                      fieldId: schema.formOption.fieldId,
+                  })
+                  .from(schema.formOption)
+                  .where(inArray(schema.formOption.fieldId, [...fieldIds]));
+    const optionField = new Map(
+        options.map((option) => [option.id, option.fieldId]),
+    );
+
+    for (const answer of answers) {
+        if (!fieldIds.has(answer.field.id)) {
+            throw HTTPAppException.BadRequest(
+                "Svaret hører ikke til et felt i dette skjemaet.",
+            );
+        }
+        for (const option of answer.selected_options ?? []) {
+            if (optionField.get(option.id) !== answer.field.id) {
+                throw HTTPAppException.BadRequest(
+                    "Svaret har et valg som ikke hører til feltet.",
+                );
+            }
+        }
+    }
 }
 
 async function createAnswers(

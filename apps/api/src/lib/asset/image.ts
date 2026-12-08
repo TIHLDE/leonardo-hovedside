@@ -3,13 +3,22 @@ import type { LoggerType } from "~/middleware/logger";
 
 let sharpModule: typeof Sharp | null | undefined;
 
+const DECODERS_FOR_UPLOADS = [
+    "VipsForeignLoadJpegBuffer",
+    "VipsForeignLoadPngBuffer",
+    "VipsForeignLoadWebpBuffer",
+] as const;
+
 async function loadSharp(logger?: LoggerType): Promise<typeof Sharp | null> {
     if (sharpModule !== undefined) {
         return sharpModule;
     }
 
     try {
-        sharpModule = (await import("sharp")).default;
+        const loaded = (await import("sharp")).default;
+        loaded.block({ operation: ["VipsForeignLoad"] });
+        loaded.unblock({ operation: [...DECODERS_FOR_UPLOADS] });
+        sharpModule = loaded;
     } catch (error) {
         sharpModule = null;
         logger?.error(

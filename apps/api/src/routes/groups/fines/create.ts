@@ -116,7 +116,7 @@ export const createFineRoute = route().post(
             }
         }
 
-        await claimPrivateAssetUrls(bucket, [body.image]);
+        await claimPrivateAssetUrls(bucket, user.id, [body.image]);
 
         const [created] = await db
             .insert(schema.fine)

@@ -177,6 +177,7 @@ export async function claimAttachments(
 
     for (const key of assetKeys) {
         await ctx.bucket.promoteAsset(key);
+        await ctx.bucket.setAssetVisibility(key, "private");
     }
 
     return { ok: true };

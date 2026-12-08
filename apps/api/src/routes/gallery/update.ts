@@ -49,7 +49,12 @@ export const updateRoute = route().patch(
             throw new HTTPException(404, { message: "Fant ikke galleriet" });
         }
 
-        await claimPrivateAssetUrls(ctx.bucket, [body.imageUrl]);
+        await claimPrivateAssetUrls(
+            ctx.bucket,
+            c.get("user").id,
+            [body.imageUrl],
+            [existing.imageUrl],
+        );
 
         const [album] = await ctx.db
             .update(schema.galleryAlbum)
