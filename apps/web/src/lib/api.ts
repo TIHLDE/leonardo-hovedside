@@ -1,4 +1,6 @@
 import type { paths } from "@leonardo/sdk";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 
 type GetPath = {
     [P in keyof paths]: paths[P] extends {
@@ -31,6 +33,10 @@ type ResponseOf<P extends GetPath> =
 
 export const API_URL =
     import.meta.env.VITE_API_URL ?? "https://api.industrielldesign.no";
+
+const forwardedCookie = createIsomorphicFn()
+    .server(() => getRequestHeader("cookie"))
+    .client(() => undefined);
 
 function toSearchParams(query: Record<string, unknown>) {
     const params = new URLSearchParams();
@@ -72,9 +78,13 @@ export async function apiGet<P extends GetPath>(
 ): Promise<ResponseOf<P>> {
     const url = new URL(fillPath(path, options?.params), API_URL);
     if (options?.query) url.search = toSearchParams(options.query).toString();
+    const cookie = forwardedCookie();
     const response = await fetch(url, {
         credentials: "include",
-        headers: { accept: "application/json" },
+        headers: {
+            accept: "application/json",
+            ...(cookie ? { cookie } : {}),
+        },
     });
     if (!response.ok) {
         throw new ApiError(response.status, path);
