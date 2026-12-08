@@ -2,7 +2,9 @@ import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { type ClassStanding, computeClassStanding } from "~/lib/event/priority";
+import { isMemberAudience } from "~/lib/auth";
 import { assertGroupVisible } from "~/lib/group";
+import { assertMayListGroupMembers } from "~/lib/group/audience";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { userImageExtra } from "~/lib/user/avatar";
@@ -28,8 +30,12 @@ export const listMembersRoute = route().get(
             description: "List of members retrieved successfully",
         })
         .notFound({ description: "Group not found" })
+        .unauthorized({
+            description: "Study and cohort groups require a signed-in member",
+        })
         .forbidden({
-            description: "The group is private and you are not a member",
+            description:
+                "The group is private and you are not a member, or it is a study or cohort group and you are not an approved member",
         })
         .build(),
     captureAuth,
@@ -51,7 +57,9 @@ export const listMembersRoute = route().get(
             });
         }
 
-        await assertGroupVisible(ctx, group, c.get("user")?.id);
+        const viewer = c.get("user");
+        await assertGroupVisible(ctx, group, viewer?.id);
+        assertMayListGroupMembers(group, viewer);
 
         const members = await db.query.groupMembership.findMany({
             where: { groupSlug },
@@ -66,6 +74,22 @@ export const listMembersRoute = route().get(
                 },
             },
         });
+
+        if (!isMemberAudience(viewer)) {
+            return c.json(
+                members.map((member) => ({
+                    ...member,
+                    user: {
+                        ...member.user,
+                        username: null,
+                        studyProgram: null,
+                        studyStartYear: null,
+                        classYear: null,
+                        isAlumni: false,
+                    },
+                })),
+            );
+        }
 
         const userIds = members.map((m) => m.userId);
         const groupsByUser = await loadStudyGroupRows(c.get("ctx"), userIds);

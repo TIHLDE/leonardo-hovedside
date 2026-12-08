@@ -12,6 +12,8 @@ integrationTest(
             "api-keys:create",
             "api-keys:update",
             "api-keys:delete",
+            "users:view",
+            "users:create",
         ]);
 
         const client = await ctx.utils.clientForUser(testUser);
@@ -20,7 +22,7 @@ integrationTest(
             json: {
                 name: "Test Integration Key",
                 description: "Used for integration testing",
-                permissions: ["email:send", "users:view"],
+                permissions: ["users:create", "users:view"],
                 metadata: {
                     environment: "test",
                     service: "integration-test",
@@ -34,7 +36,7 @@ integrationTest(
         expect(createdKey).toMatchObject({
             name: "Test Integration Key",
             description: "Used for integration testing",
-            permissions: ["email:send", "users:view"],
+            permissions: ["users:create", "users:view"],
             metadata: {
                 environment: "test",
                 service: "integration-test",
@@ -63,7 +65,7 @@ integrationTest(
         expect(validationResult.apiKey).toMatchObject({
             id: apiKeyId,
             name: "Test Integration Key",
-            permissions: ["email:send", "users:view"],
+            permissions: ["users:create", "users:view"],
         });
 
         expect(validationResult.apiKey?.lastUsedAt).not.toBeNull();
@@ -106,7 +108,7 @@ integrationTest(
         expect(apiKey).toMatchObject({
             id: apiKeyId,
             name: "Test Integration Key",
-            permissions: ["email:send", "users:view"],
+            permissions: ["users:create", "users:view"],
         });
 
         expect(apiKey).not.toHaveProperty("key");
@@ -122,7 +124,7 @@ integrationTest(
             json: {
                 name: "Updated Integration Key",
                 description: "Updated description",
-                permissions: ["email:send"],
+                permissions: ["users:create"],
                 metadata: {
                     environment: "production",
                 },
@@ -136,7 +138,7 @@ integrationTest(
             id: apiKeyId,
             name: "Updated Integration Key",
             description: "Updated description",
-            permissions: ["email:send"],
+            permissions: ["users:create"],
             metadata: {
                 environment: "production",
             },
@@ -221,7 +223,7 @@ integrationTest(
             json: {
                 name: "Unauthorized Key",
                 description: "Should fail",
-                permissions: ["email:send"],
+                permissions: ["users:create"],
             },
         });
 

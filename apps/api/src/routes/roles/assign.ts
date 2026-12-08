@@ -8,6 +8,7 @@ import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
+import { assertHoldsEveryPermission } from "~/lib/grant";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { requireAccess } from "~/middleware/access";
@@ -63,7 +64,18 @@ export const assignRoleRoute = route().post(
             throw new HTTPException(400, { message: "Invalid role id" });
         }
 
+        if (body.userId === user.id) {
+            throw new HTTPException(403, {
+                message: "Du kan ikke gi deg selv en rolle",
+            });
+        }
+
         const target = await requireAboveRole(ctx, user.id, roleId);
+        await assertHoldsEveryPermission(
+            ctx,
+            user.id,
+            target.permissions ?? [],
+        );
 
         const [targetUser] = await ctx.db
             .select({ id: schema.user.id })

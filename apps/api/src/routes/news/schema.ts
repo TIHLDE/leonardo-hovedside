@@ -110,18 +110,25 @@ export const newsArticleSchema = Schema(
             })
             .nullable()
             .meta({ description: "Creator user info" }),
-        reactions: z.array(
-            z.object({
-                userId: z.string(),
-                newsId: z.uuid(),
-                emoji: z.string(),
-                createdAt: z.string(),
-                user: z.object({
-                    id: z.string(),
-                    name: z.string(),
+        reactions: z
+            .array(
+                z.object({
+                    userId: z.string().nullable(),
+                    newsId: z.uuid(),
+                    emoji: z.string(),
+                    createdAt: z.string(),
+                    user: z
+                        .object({
+                            id: z.string(),
+                            name: z.string(),
+                        })
+                        .nullable(),
                 }),
+            )
+            .meta({
+                description:
+                    "One entry per reaction. Who reacted is only shown to approved members; everyone else gets null for other people's reactions.",
             }),
-        ),
     }),
 );
 

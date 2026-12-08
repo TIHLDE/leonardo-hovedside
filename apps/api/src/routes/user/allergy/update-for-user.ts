@@ -3,6 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";
+import { assertCanActOnUser } from "~/lib/user/rank";
 import { route } from "~/lib/route";
 import { uniq } from "es-toolkit";
 import { ensureUserSettingsRow, setUserAllergies } from "~/lib/user/settings";
@@ -51,6 +52,8 @@ export const updateUserAllergiesRoute = route().put(
                 message: `User "${userId}" not found`,
             });
         }
+
+        await assertCanActOnUser(ctx, c.get("user").id, userId);
 
         const slugs = uniq(allergies);
 

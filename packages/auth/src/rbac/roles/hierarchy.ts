@@ -47,3 +47,21 @@ export async function userCanManageUser(
 
     return managerPosition > targetPosition;
 }
+
+export async function userCanActOnUser(
+    ctx: DbCtx,
+    actorId: string,
+    targetUserId: string,
+): Promise<boolean> {
+    if (actorId === targetUserId) return true;
+
+    const [actorPosition, targetPosition] = await Promise.all([
+        getUserHighestRolePosition(ctx, actorId),
+        getUserHighestRolePosition(ctx, targetUserId),
+    ]);
+
+    if (targetPosition === null) return true;
+    if (actorPosition === null) return false;
+
+    return actorPosition >= targetPosition;
+}

@@ -1,7 +1,7 @@
-import { hasPermission } from "@leonardo/auth/rbac";
 import { createRole } from "@leonardo/auth/roles";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
+import { assertHoldsEveryPermission } from "~/lib/grant";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { requireAccess } from "~/middleware/access";
@@ -36,13 +36,7 @@ export const createRoleRoute = route().post(
         const user = c.get("user");
         const body = c.req.valid("json");
 
-        for (const permission of body.permissions) {
-            if (!(await hasPermission(ctx, user.id, permission))) {
-                throw new HTTPException(403, {
-                    message: `You cannot grant '${permission}' — you do not hold it yourself`,
-                });
-            }
-        }
+        await assertHoldsEveryPermission(ctx, user.id, body.permissions);
 
         try {
             const role = await createRole(ctx, user.id, {

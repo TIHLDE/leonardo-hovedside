@@ -3,6 +3,7 @@ import { schema } from "@leonardo/db";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";
+import { assertCanActOnUser } from "~/lib/user/rank";
 import { route } from "~/lib/route";
 import { requireAccess } from "~/middleware/access";
 import { requireAuth } from "~/middleware/auth";
@@ -49,6 +50,8 @@ export const updateUserBaselineRoleRoute = route().patch(
                 message: `User "${userId}" not found`,
             });
         }
+
+        await assertCanActOnUser(ctx, c.get("user").id, userId);
 
         await db.transaction(async (tx) => {
             const txCtx = { ...ctx, db: tx };

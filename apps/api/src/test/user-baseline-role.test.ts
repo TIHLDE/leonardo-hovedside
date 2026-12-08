@@ -27,9 +27,13 @@ describe("baseline role", () => {
         });
     }
 
-    async function adminClient(ctx: IntegrationTestContext) {
+    async function adminClient(
+        ctx: IntegrationTestContext,
+        baselineRole?: "member",
+    ) {
         const admin = await ctx.utils.createTestUser();
         await ctx.utils.giveUserPermissions(admin, ["users:manage"]);
+        if (baselineRole) await assignUserRole(ctx, admin.id, baselineRole);
         return await ctx.utils.clientForUser(admin);
     }
 
@@ -46,7 +50,7 @@ describe("baseline role", () => {
             await ctx.utils.acceptEventRules(member.id);
             const memberClient = await ctx.utils.clientForUser(member);
 
-            const admin = await adminClient(ctx);
+            const admin = await adminClient(ctx, "member");
             const res = await admin.api.user[":id"]["baseline-role"].$patch({
                 param: { id: member.id },
                 json: { role: "alumni" },

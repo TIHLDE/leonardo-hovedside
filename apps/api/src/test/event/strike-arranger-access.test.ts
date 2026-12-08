@@ -30,6 +30,11 @@ describe("prikker follow the event's arrangør", () => {
             const event = await ctx.utils.createTestEvent({
                 organizerGroupSlug: group.slug,
             });
+            await ctx.db.insert(schema.eventRegistration).values({
+                eventId: event.id,
+                userId: target.id,
+                status: "no_show",
+            });
 
             const created = await client.api.event.strikes.$post({
                 json: {
@@ -220,6 +225,61 @@ describe("prikker follow the event's arrangør", () => {
                 },
             });
             expect(created.status).toBe(409);
+        },
+        500_000,
+    );
+
+    integrationTest(
+        "an arranger may only give prikk to someone who had a place, and only once per event",
+        async ({ ctx }) => {
+            const leader = await ctx.utils.createTestUser();
+            const stranger = await ctx.utils.createTestUser();
+            const waitlisted = await ctx.utils.createTestUser();
+            const attendee = await ctx.utils.createTestUser();
+            const client = await ctx.utils.clientForUser(leader);
+
+            await ctx.utils.setupGroups();
+            await ctx.utils.setupEventCategories();
+
+            const group = await ctx.utils.createTestGroup({
+                slug: "prikkgruppa",
+            });
+            await ctx.db
+                .update(schema.group)
+                .set({ leaderPermissions: ["events:update"] })
+                .where(eq(schema.group.slug, group.slug));
+            await ctx.db.insert(schema.groupMembership).values({
+                userId: leader.id,
+                groupSlug: group.slug,
+                role: "leader",
+            });
+
+            const event = await ctx.utils.createTestEvent({
+                organizerGroupSlug: group.slug,
+            });
+            await ctx.db.insert(schema.eventRegistration).values([
+                {
+                    eventId: event.id,
+                    userId: waitlisted.id,
+                    status: "waitlisted",
+                },
+                { eventId: event.id, userId: attendee.id, status: "no_show" },
+            ]);
+
+            const give = (userId: string) =>
+                client.api.event.strikes.$post({
+                    json: { userId, eventId: event.id, count: 3, reason: "x" },
+                });
+
+            expect((await give(stranger.id)).status).toBe(400);
+            expect((await give(waitlisted.id)).status).toBe(400);
+            expect((await give(attendee.id)).status).toBe(201);
+            expect((await give(attendee.id)).status).toBe(409);
+
+            const strikes = await ctx.db.query.eventStrike.findMany({
+                where: { eventId: event.id },
+            });
+            expect(strikes).toHaveLength(1);
         },
         500_000,
     );

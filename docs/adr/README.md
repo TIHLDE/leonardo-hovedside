@@ -189,3 +189,4 @@ Ting som må følges opp (tester, navn, verdier som må bekreftes) står i [oppf
 - [0159. Kalenderstrømmen skrives for hånd, med stabil UID og et hemmelig token i URL-en](0159-ical-handskrevet.md)
 - [0160. Allergier grupperes etter navnet som vises, ikke etter slug](0160-allergier-telles-per-etikett.md)
 - [0171. Feide kobles til eksisterende kontoer bare for NTNU-identiteter, og brukernavn kan ikke endres](0171-feide-kobling-bare-for-ntnu.md)
+- [0172. Brukeradmin stopper ved brukere med høyere rolle, ikke ved likemenn](0172-brukeradmin-folger-rollerang.md)

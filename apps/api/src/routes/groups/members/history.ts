@@ -1,7 +1,9 @@
 import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { isMemberAudience } from "~/lib/auth";
 import { assertGroupVisible } from "~/lib/group";
+import { assertMayListGroupMembers } from "~/lib/group/audience";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { userImageExtra } from "~/lib/user/avatar";
@@ -23,8 +25,12 @@ export const listFormerMembersRoute = route().get(
             description: "List of former members retrieved successfully",
         })
         .notFound({ description: "Group not found" })
+        .unauthorized({
+            description: "Study and cohort groups require a signed-in member",
+        })
         .forbidden({
-            description: "The group is private and you are not a member",
+            description:
+                "The group is private and you are not a member, or it is a study or cohort group and you are not an approved member",
         })
         .build(),
     captureAuth,
@@ -46,7 +52,10 @@ export const listFormerMembersRoute = route().get(
             });
         }
 
-        await assertGroupVisible(ctx, group, c.get("user")?.id);
+        const viewer = c.get("user");
+        await assertGroupVisible(ctx, group, viewer?.id);
+        assertMayListGroupMembers(group, viewer);
+        const showsMemberDetails = isMemberAudience(viewer);
 
         const entries = await db.query.groupMembershipHistory.findMany({
             where: { groupSlug },
@@ -86,7 +95,9 @@ export const listFormerMembersRoute = route().get(
                 role: entry.role,
                 startedAt: entry.startedAt.toISOString(),
                 endedAt: entry.endedAt.toISOString(),
-                user: entry.user,
+                user: showsMemberDetails
+                    ? entry.user
+                    : { ...entry.user, username: null },
             })),
         );
     },

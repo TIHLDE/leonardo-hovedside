@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";
+import { assertCanActOnUser } from "~/lib/user/rank";
 import { route } from "~/lib/route";
 import { requireAccess } from "~/middleware/access";
 import { requireAuth } from "~/middleware/auth";
@@ -31,7 +32,8 @@ export const updateStudyRoute = route().patch(
     requireAccess({ permission: "users:manage" }),
     validator("json", updateStudyInputSchema),
     async (c) => {
-        const { db } = c.get("ctx");
+        const ctx = c.get("ctx");
+        const { db } = ctx;
         const userId = c.req.param("id");
         const { studyProgramSlug } = c.req.valid("json");
 
@@ -45,6 +47,8 @@ export const updateStudyRoute = route().patch(
                 message: `User "${userId}" not found`,
             });
         }
+
+        await assertCanActOnUser(ctx, c.get("user").id, userId);
 
         let target: { slug: string; name: string } | null = null;
 

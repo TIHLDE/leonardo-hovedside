@@ -1,4 +1,6 @@
 import { validator } from "hono-openapi";
+import { assertHoldsEveryPermission } from "~/lib/grant";
+import { validateApiKeyPermissions } from "~/lib/service/api-key";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { requireAccess } from "~/middleware/access";
@@ -20,6 +22,10 @@ export const createRoute = route().post(
             description:
                 "API key created successfully. The 'key' field contains the full API key and will not be shown again.",
         })
+        .forbidden({
+            description:
+                "Requires the api-keys permission, and every permission given to the key",
+        })
         .build(),
     requireAuth,
     requireAccess({ permission: "api-keys:create" }),
@@ -28,6 +34,12 @@ export const createRoute = route().post(
         const body = c.req.valid("json");
         const userId = c.get("user").id;
         const { apiKey: service } = c.get("service");
+
+        await assertHoldsEveryPermission(
+            c.get("ctx"),
+            userId,
+            validateApiKeyPermissions(body.permissions),
+        );
 
         const newApiKey = await service.create({
             ...body,
