@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-    lateCancellation,
-    RegistrationError,
-    registerProblem,
-} from "./event-registration";
+import { ApiError } from "./api";
+import { lateCancellation, registerProblem } from "./event-registration";
 
 const deadline = "2026-12-10T12:00:00.000Z";
 const after = new Date("2026-12-11T00:00:00.000Z");
@@ -56,8 +53,9 @@ describe("registerProblem", () => {
     it("asks for the event rules when they are missing", () => {
         expect(
             registerProblem(
-                new RegistrationError(
+                new ApiError(
                     403,
+                    "",
                     "You must accept the event rules before registering for events",
                 ),
             ),
@@ -67,7 +65,7 @@ describe("registerProblem", () => {
     it("passes Norwegian messages from the API through", () => {
         const text =
             "Du må svare på evalueringen for Bedpres før du kan melde deg på flere arrangementer";
-        expect(registerProblem(new RegistrationError(403, text))).toEqual({
+        expect(registerProblem(new ApiError(403, "", text))).toEqual({
             kind: "message",
             text,
         });
@@ -76,8 +74,9 @@ describe("registerProblem", () => {
     it("translates English messages", () => {
         expect(
             registerProblem(
-                new RegistrationError(
+                new ApiError(
                     409,
+                    "",
                     "User is already registered for this event",
                 ),
             ),

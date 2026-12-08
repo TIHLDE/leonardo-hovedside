@@ -11,7 +11,6 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `apps/web`: `/oauth/consent` finnes ikke ennå, og `/login` fører ikke en OAuth-klient videre etter innlogging. Det trengs først når en ekstern app skal logge inn med Leonardo ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
 - Feide må være satt opp med `FEIDE_CLIENT_ID` og `FEIDE_CLIENT_SECRET` i prod, og callback-URL-en i Feide-kundeportalen må peke til API-et (`/api/auth/callback/feide`). Innloggingen er bare testet mot et mock-API.
 - `apps/web`: sidene bak lenkene i header og meny er plassholdere ([ADR-0164](adr/0164-nettsiden-i-apps-web.md)). Partnerlogoene i footeren lenker ingen steder, fordi Figma ikke har adresser.
-- Overhørt: sitater godkjennes bare via API-et. Lag en adminside for styret ([ADR-0165](adr/0165-overhort-anonymt-og-godkjent.md)).
 - `apps/api/src/db/seed/org.ts` (`backfillGroupData`): styret og Webba får den nye tilgangen `overheard` bare hvis gruppen ikke har tilganger fra før. I en database der de alt har tilganger, må `overheard` legges til for hånd.
 - `apps/api/src/routes/overheard/submit.ts`: mangler `x-forwarded-for`, deler alle innsendere samme grense på fem i timen. Sjekk at proxyen setter headeren i prod.
 - `/om-leonardo/styret`: styremedlemmene må settes inn i vervene via API-et (`POST /api/groups/styret/positions/:positionId/holders`). Uten det står alle verv som «Ledig» ([ADR-0167](adr/0167-styret-offentlig-vervliste.md)).

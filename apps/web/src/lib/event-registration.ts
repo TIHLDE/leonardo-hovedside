@@ -1,57 +1,25 @@
 import type { components } from "@leonardo/sdk";
-import { API_URL } from "./api";
+import { ApiError, apiSend } from "./api";
 
 type Event = components["schemas"]["Event"];
 export type OwnRegistration = NonNullable<Event["registration"]>;
 
-export class RegistrationError extends Error {
-    constructor(
-        readonly status: number,
-        readonly apiMessage: string,
-    ) {
-        super(apiMessage || `påmelding svarte ${status}`);
-    }
-}
-
-async function request<T>(
-    method: "POST" | "DELETE" | "PATCH",
-    path: string,
-    body?: unknown,
-): Promise<T> {
-    const response = await fetch(new URL(path, API_URL), {
-        method,
-        credentials: "include",
-        headers: {
-            accept: "application/json",
-            "content-type": "application/json",
-        },
-        body: JSON.stringify(body ?? {}),
-    });
-    if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as {
-            message?: string;
-        } | null;
-        throw new RegistrationError(response.status, data?.message ?? "");
-    }
-    return response.json() as Promise<T>;
-}
-
 export function register(eventId: string) {
-    return request("POST", `/api/event/${eventId}/registration`);
+    return apiSend("POST", `/api/event/${eventId}/registration`);
 }
 
 export function unregister(eventId: string) {
-    return request("DELETE", `/api/event/${eventId}/registration`);
+    return apiSend("DELETE", `/api/event/${eventId}/registration`);
 }
 
 export function acceptEventRules() {
-    return request("PATCH", "/api/user/me/settings", {
+    return apiSend("PATCH", "/api/user/me/settings", {
         acceptsEventRules: true,
     });
 }
 
 export function startPayment(eventId: string, returnUrl: string) {
-    return request<{ checkoutUrl: string }>(
+    return apiSend<{ checkoutUrl: string }>(
         "POST",
         `/api/event/${eventId}/payment`,
         { returnUrl },
@@ -59,7 +27,7 @@ export function startPayment(eventId: string, returnUrl: string) {
 }
 
 export function confirmPayment(eventId: string) {
-    return request<{ status: "paid" | "pending" | "failed" | "none" }>(
+    return apiSend<{ status: "paid" | "pending" | "failed" | "none" }>(
         "POST",
         `/api/event/${eventId}/payment/confirm`,
     );
@@ -70,7 +38,7 @@ export type RegisterProblem =
     | { kind: "message"; text: string };
 
 export function registerProblem(error: unknown): RegisterProblem {
-    if (!(error instanceof RegistrationError)) {
+    if (!(error instanceof ApiError)) {
         return {
             kind: "message",
             text: "Fikk ikke kontakt. Prøv igjen om litt.",
@@ -120,7 +88,7 @@ export function registerProblem(error: unknown): RegisterProblem {
 }
 
 export function unregisterProblem(error: unknown) {
-    if (error instanceof RegistrationError && error.status === 403) {
+    if (error instanceof ApiError && error.status === 403) {
         return "Du kan ikke melde deg av når plassen er betalt, eller når arrangementet er over. Ta kontakt med arrangøren.";
     }
     return "Avmeldingen feilet. Prøv igjen om litt.";
