@@ -131,6 +131,11 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
     --radius-pill: 9999px;
+    --shadow-header: 0 1px 4px 0 rgb(0 0 0 / 0.25);
+    --shadow-raised: 8px 8px 4px 0 rgb(0 0 0 / 0.25);
+    --shadow-panel: -16px 16px 4px 0 rgb(0 0 0 / 0.25);
+    --tracking-nav: 0.03em;
+    --tracking-cta: -0.07em;
 }
 
 @theme static {
@@ -261,6 +266,10 @@
     --tw-prose-th-borders: var(--border);
     --tw-prose-td-borders: var(--border);
     --tw-prose-kbd: var(--foreground);
+}
+
+@utility display-shadow-* {
+    --display-shadow: --value(--color-*);
 }
 
 @utility text-display {
