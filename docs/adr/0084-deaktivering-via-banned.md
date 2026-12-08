@@ -9,4 +9,5 @@ Sletting er det grove verktøyet: duplikatkonto, testbruker eller GDPR-krav. Alt
 Kode: `apps/api/src/routes/user/status/update.ts` (updateUserStatusRoute), `apps/api/src/routes/user/delete.ts` (deleteUserRoute), `apps/api/src/routes/user/list.ts` (isActive)
 
 ## Konsekvenser
+
 `group.fines_admin_id` er den eneste referansen til en bruker som verken kaskaderer eller settes til null. Den må nulles for hånd før sletting, ellers stopper fremmednøkkelen slettingen.

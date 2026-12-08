@@ -7,5 +7,6 @@ Når en innlogget bruker kobler Feide, skriver Better Auth kontoraden og redirec
 Kode: `apps/api/src/routes/account-link/sync.ts` (accountLinkSyncRoute), `packages/auth/src/feide.ts` (syncFeideForUser, NoFeideAccountError)
 
 ## Konsekvenser
+
 - Endepunktet bruker `requireAuthAllowPending`, fordi en bruker som venter på godkjenning nettopp kan bli godkjent av synken.
 - Feil fra Feide gir 502 og en melding om at dataene hentes ved neste innlogging. Koblingen i seg selv er allerede vellykket.

@@ -9,4 +9,5 @@ Fristen settes aldri senere enn arrangementets start. Ellers kan noen som rykker
 Kode: `apps/api/src/lib/event/payment.ts` (`DEFAULT_PAYMENT_GRACE_MINUTES`, `WAITLIST_PROMOTION_GRACE_MINUTES`, `paymentDeadline`), `apps/api/src/routes/event/get.ts` (`paymentGracePeriodMinutes` sendes til klienten bare som informasjon)
 
 ## Konsekvenser
+
 - `paymentGracePeriodMinutes` i svaret fra API-et er bare til visning. Ikke les den fra raden, og ikke gjør den skrivbar igjen.

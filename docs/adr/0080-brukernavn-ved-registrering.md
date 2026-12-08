@@ -7,5 +7,6 @@ Ved registrering med `@stud.ntnu.no` er brukernavnet lokaldelen og ingenting ann
 Kode: `packages/auth/src/index.ts` (STUD_NTNU_EMAIL_PATTERN, SELF_CHOSEN_USERNAME_PATTERN, USERNAME_PATTERN, `hooks.before`, `username({ usernameValidator })`)
 
 ## Konsekvenser
-- Unikhet sjekkes manuelt i vår `before`-hook. Better Auth kaller alle before-hooks med den *opprinnelige* konteksten, så username-pluginens egen hook ser `username === undefined` og hopper over sjekken. Uten vår sjekk blir kollisjon en databasefeil og 500.
+
+- Unikhet sjekkes manuelt i vår `before`-hook. Better Auth kaller alle before-hooks med den _opprinnelige_ konteksten, så username-pluginens egen hook ser `username === undefined` og hopper over sjekken. Uten vår sjekk blir kollisjon en databasefeil og 500.
 - `usernameValidator` overstyres fordi standarden avviser `-`, som selvregistrering deler ut.

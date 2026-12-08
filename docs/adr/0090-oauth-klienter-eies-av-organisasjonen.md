@@ -7,4 +7,5 @@ Uten `clientReference` eier den som opprettet en klient raden alene: pluginen vi
 Kode: `packages/auth/src/index.ts` (OAUTH_CLIENT_REFERENCE, OAUTH_CLIENT_ACTION_PERMISSIONS, `clientReference`, `clientPrivileges`)
 
 ## Konsekvenser
+
 Referanseverdien er `"tihlde"`, og eksisterende rader ble flyttet med migrasjon 0084. Endres verdien, må radene migreres samtidig, ellers forsvinner alle klienter fra lista.

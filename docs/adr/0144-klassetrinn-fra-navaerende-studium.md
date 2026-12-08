@@ -2,7 +2,7 @@
 
 Status: godtatt
 
-Et medlem som tok en bachelor fra 2023 og startet på master i 2026 går fjerde året, men første året på masteren. Derfor regnes klassetrinnet ut fra *nåværende* studieprogram. Programmet velges med samme rangering som `deriveStudyFromGroups`, så studiet som vises og studiet som avgjør klassetrinnet aldri blir to forskjellige. Startåret på selve programmet vinner over kullgruppen. For en master viser kullgruppen nesten alltid året bacheloren startet. Mangler det startåret, regner vi ut begge mulighetene og beholder den som havner på 4. eller 5. klasse.
+Et medlem som tok en bachelor fra 2023 og startet på master i 2026 går fjerde året, men første året på masteren. Derfor regnes klassetrinnet ut fra _nåværende_ studieprogram. Programmet velges med samme rangering som `deriveStudyFromGroups`, så studiet som vises og studiet som avgjør klassetrinnet aldri blir to forskjellige. Startåret på selve programmet vinner over kullgruppen. For en master viser kullgruppen nesten alltid året bacheloren startet. Mangler det startåret, regner vi ut begge mulighetene og beholder den som havner på 4. eller 5. klasse.
 
 Taket er lengden på studieprogrammet, ikke et fast tall på fem. Med fem som tak telte 398 ferdige bachelorstudenter fortsatt som 4.- og 5.-klassinger, mens frontend kalte dem alumni. Utenfor programmets lengde blir klassetrinnet null, og da treffer medlemmet ingen klassetrinn-pool.
 

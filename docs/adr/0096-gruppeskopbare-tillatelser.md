@@ -7,4 +7,5 @@ En tillatelse med `@group:x` gjelder bare hvis ressursene den vokter har en eier
 Kode: `packages/auth/src/rbac/permissions/registry.ts` (GROUP_SCOPABLE_PERMISSIONS), `packages/auth/src/rbac/permissions/checker.ts` (getUserPermissions, hasPermissionInAnyGroupScope, getPermissionGroupScopes), `apps/api/src/middleware/access.ts` (`anyGroupScope`)
 
 ## Konsekvenser
+
 Legges en ny ressurs med eiergruppe til, må tillatelsene inn i `GROUP_SCOPABLE_PERMISSIONS`; ellers virker gruppetildelinger stille ikke.

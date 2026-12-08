@@ -7,6 +7,7 @@ Selvregistrering skriver brukerraden før noen har bevist at de eier adressen, s
 Kode: `packages/auth/src/index.ts` (`accountLinking.requireLocalEmailVerified: false`, `databaseHooks.account.create.before`), `packages/auth/src/feide.ts` (revokeUnprovenCredentials, redirectToPasswordSetupAfterRevoke, passwordSetupRedirect)
 
 ## Konsekvenser
+
 - Må være `account.create.before`, ikke `after`: `after` kjøres først når transaksjonen er ferdig, og da er `emailVerified` allerede satt til true – sjekken finner ingenting og gjør stille ingenting.
 - Brukeren sendes til `/velg-passord?passwordRevoked=1` så de vet at passordet er borte. Overleveringen fra databasehook til `after`-hook går via et minnekart med 60 s levetid, siden de to ikke deler request-kontekst. Ved flere API-instanser kan meldingen gå tapt (ikke sikkerhetskritisk).
 - Redirecten skrives ved å endre `responseHeaders`, fordi `c.redirect()` legger `location` på det samme Headers-objektet.

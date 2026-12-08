@@ -7,5 +7,6 @@ Roboter opprettet kontoer via det offentlige registreringsskjemaet, og glemt-pas
 Kode: `packages/auth/src/index.ts` (TURNSTILE_ACTIONS, turnstilePlugin)
 
 ## Konsekvenser
+
 - Frontend må sende de samme `action`-strengene.
 - Uten `turnstile`-oppsett er sjekken helt av (dev og tester). Produksjon skal ikke liste `localhost` blant tillatte vertsnavn.

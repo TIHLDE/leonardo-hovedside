@@ -7,5 +7,6 @@ Synken av studieprogram, grupper og grunnrolle kjører i Better Auths `after`-ho
 Kode: `packages/auth/src/index.ts` (`hooks.after`, `databaseHooks.session.create.after`), `packages/auth/src/feide.ts` (syncFeideHook, recoverMissingBaselineRole)
 
 ## Konsekvenser
+
 - Callback uten ny sesjon (utløpt state, avslått samtykke) skal returnere stille. Å kaste her erstattet Better Auths egen feilredirect med en tom 500.
 - En selvregistrert konto uten Feide og uten rolle er ikke ødelagt – den venter på godkjenning – og skal ikke trigge noe.

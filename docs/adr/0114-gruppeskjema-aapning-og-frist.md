@@ -5,6 +5,7 @@ Status: godtatt
 Et gruppeskjema har bryteren `isOpenForSubmissions` og to valgfrie tidspunkter: `opensAt` (åpner da) og `closesAt` (svarfrist). Skjemaet tar imot svar bare når bryteren er på, `opensAt` har passert og `closesAt` ikke har det, og gruppa ikke er arkivert.
 
 De tre feltene avgjøres samlet når raden skrives (`resolveScheduledOpenState`), så meningsløse kombinasjoner ikke kan lagres:
+
 - Å sette et tidspunkt slår bryteren på, også om bryteren ble sendt som av i samme forespørsel. Slik kan et stengt skjema planlegges uten å åpnes med en gang.
 - Å slå av bryteren uten tidspunkt fjerner planleggingen. Ellers ville et skjema man nettopp stengte, åpnet seg selv igjen.
 - Å slå på bryteren igjen etter at fristen har gått ut, fjerner fristen.

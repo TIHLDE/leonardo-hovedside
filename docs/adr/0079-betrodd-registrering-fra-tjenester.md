@@ -12,7 +12,8 @@ Status: godtatt
 Kode: `apps/api/src/routes/user/register.ts` (registerUserRoute, ALLOWED_PERMISSIONS), `packages/auth/src/index.ts` (trustedSignUpStore, runTrustedSignUp)
 
 ## Konsekvenser
-- Studieprogram-slug sjekkes *før* kontoen opprettes, fordi `signUpEmail` committer med en gang og ikke kan rulles tilbake.
+
+- Studieprogram-slug sjekkes _før_ kontoen opprettes, fordi `signUpEmail` committer med en gang og ikke kan rulles tilbake.
 - Kullet antas å være inneværende år og lagres som `derived`, så en senere Feide-innlogging kan rette det (se [ADR-0073](0073-kullaar-kilderangering.md)).
 - Turnstile gjelder bare HTTP-forespørsler, så server-kallet møter ingen captcha.
 

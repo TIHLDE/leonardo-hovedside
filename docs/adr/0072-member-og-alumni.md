@@ -9,6 +9,7 @@ Selvregistrering gir ingen grunnrolle. Godkjenning gir en grunnrolle i samme tra
 Kode: `apps/api/src/routes/user/baseline-role/update.ts` (updateUserBaselineRoleRoute), `apps/api/src/routes/user/approve.ts` (approveUserRoute), `apps/api/src/routes/user/schema.ts` (BASELINE_ROLES), `apps/api/src/routes/user/list.ts` (findIssues, baselineRole)
 
 ## Konsekvenser
+
 - Feide avgjør bare på nytt ved Feide-innlogging, så en som ble ferdig for lenge siden og aldri logger inn, beholder `member` til en admin flytter dem.
 - Brukerlista viser problemer som ellers er usynlige: ingen grunnrolle (gir 403 på all påmelding; en håndfull medlemmer sto slik i en hel måned uten at noe viste det), og `alumni` som motsier et kjent klassetrinn. Kontoer som venter på godkjenning flagges ikke.
 - Har noen likevel begge rollene, viser brukerlista `member` (`max(role.name)`), fordi det er den som gir mest og den som gjelder.

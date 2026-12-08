@@ -11,6 +11,7 @@ Migreringshistorikken er slått sammen til en baseline. `packages/db/scripts/com
 Kode: `infra/docker/Dockerfile` (ENTRYPOINT), `.github/workflows/deploy.yml`, `apps/api/src/migrate.ts` (`MIGRATIONS_FOLDER`), `packages/db/scripts/compare-baseline.sh`, `apps/api/src/db/seed/org.ts`
 
 ## Konsekvenser
+
 - «Deploy: success» betyr ikke at migreringen har kjørt. Den kjører når ny container starter, minutter senere. Sjekk databasen.
 - Et skript som må kjøre etter en migrering (f.eks. backfill av en ny enum-verdi) kan ikke kjøres før ny container er oppe.
 - Rollback ruller ikke tilbake migreringer. Bare additive endringer er trygge å rulle tilbake over.

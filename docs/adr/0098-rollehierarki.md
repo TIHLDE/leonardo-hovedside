@@ -7,4 +7,5 @@ Roller er ordnet etter `position` (høyere tall er høyere rang), som i Discord.
 Kode: `packages/auth/src/rbac/roles/hierarchy.ts` (getUserHighestRolePosition, userCanManageUser), `packages/auth/src/rbac/roles/crud.ts` (createRole, reorderRole, deleteRole), `apps/api/src/routes/roles/assign.ts` (requireAboveRole), `apps/api/src/routes/roles/create.ts`
 
 ## Konsekvenser
+
 Uten denne sperren kunne et medlem av en adminrolle under root dele ut eller fjerne root-rollen.

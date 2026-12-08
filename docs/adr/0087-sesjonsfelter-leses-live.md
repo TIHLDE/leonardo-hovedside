@@ -7,4 +7,5 @@ Status: godtatt
 Kode: `packages/auth/src/index.ts` (customSession), `packages/auth/src/session-user.ts` (sessionUserFields), `apps/api/src/middleware/auth.ts` (sessionFromVerifiedToken)
 
 ## Konsekvenser
+
 `approvedAt`/`approvedBy` er admins revisjonsspor og holdes utenfor både cookie- og bearer-sesjoner.

@@ -11,6 +11,7 @@ Synken fjerner aldri en gruppe når noen slutter («én gang medlem, alltid medl
 Kode: `packages/auth/src/feide.ts` (syncDerivedStudyGroups), `apps/api/src/lib/group/index.ts` (DERIVED_GROUP_TYPES, isDerivedGroupType, isArchivableGroup), `apps/api/src/routes/groups/members/add.ts`, `remove.ts`, `update.ts`, `apps/api/src/routes/user/study/update.ts`, `apps/api/src/routes/user/study-year/update.ts`
 
 ## Konsekvenser
+
 - `group.type` er en varchar med store bokstaver fra migreringen, ikke `groupType`-enumen. Sammenlign uten å skille store og små bokstaver, og skriv `STUDYYEAR` med store (se [ADR-0100](0100-gruppetype-varchar-store-bokstaver.md)).
-- Admin-korreksjon av studium *erstatter* studiegruppa (i motsetning til synken), men rører ikke `studyProgramMembership`, som er Feides bevis på innskrivning.
+- Admin-korreksjon av studium _erstatter_ studiegruppa (i motsetning til synken), men rører ikke `studyProgramMembership`, som er Feides bevis på innskrivning.
 - `type = 'STUDY'` beviser ikke at det er et studium; brukerlista rangerer på join mot `study_program`.

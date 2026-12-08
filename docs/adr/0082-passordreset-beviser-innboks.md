@@ -7,4 +7,5 @@ Reset-tokenet finnes bare i en e-post sendt til adressen, så en fullført reset
 Kode: `packages/auth/src/index.ts` (`emailAndPassword.onPasswordReset`), `packages/auth/src/session-user.ts` (`passwordState`)
 
 ## Konsekvenser
+
 `passwordSource = 'migrated'` (et tilfeldig passord ingen kjenner) er TIHLDE-spesifikt og kan fjernes for Leonardo; selve verifiseringsregelen bør stå.

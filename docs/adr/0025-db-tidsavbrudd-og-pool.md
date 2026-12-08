@@ -13,5 +13,6 @@ Poolen har en `error`-lytter. Uten den regner Node en død tilkobling som et fat
 Kode: `packages/db/src/index.ts` (`REQUEST_TIMEOUTS`, `DISABLED_TIMEOUTS`, `POOL_MAX`, `buildOptions`, `attachErrorHandler`), `apps/api/src/migrate.ts`
 
 ## Konsekvenser
+
 - Et nytt skript eller en ny jobb som går lenge må sende inn `timeouts: DISABLED_TIMEOUTS`. Ellers stopper `statement_timeout` den.
 - `createDb({ pool })` hopper over tidsavbruddene. Da må den som lager poolen sette dem selv.

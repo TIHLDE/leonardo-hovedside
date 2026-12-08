@@ -10,7 +10,7 @@ Flere kolonner og regler finnes bare fordi TIHLDEs data ble importert fra Lepton
 - `group.logoUrl` og `group.imageUrl`: Lepton sitt `image_url` var logoer og ble flyttet til `logo_url` (migrering 0039). `image_url` er nå gruppebildet.
 - `gallery_picture.source_url` lar bildeimporten kjøres på nytt uten duplikater.
 - `toddel_issue.edition` er Leptons egen løpende teller, ikke nummeret på forsiden. Den er unik, så arkivet kan importeres på nytt.
-- `allergy.curated = false` på katalograder fra importen. `auth_user.image` har profilbilder fra Feide *og* fra importen, mens bilder brukeren laster opp selv, ligger i `user_settings.image_url`.
+- `allergy.curated = false` på katalograder fra importen. `auth_user.image` har profilbilder fra Feide _og_ fra importen, mens bilder brukeren laster opp selv, ligger i `user_settings.image_url`.
 - `feide_active` og `confirmed_campus` er null for alle importerte rader til neste innlogging.
 - Gamle bøter mangler paragraf (`fine.law_id` kan være null), og `group_law.paragraph` følger Leptons `decimal(4,2)`.
 

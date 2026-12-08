@@ -7,4 +7,5 @@ En tillatelse er `domene:handling`, eventuelt `@scope` (`events:update@group:x`,
 Kode: `packages/auth/src/rbac/permission-parser.ts` (parsePermission, matchesPermission), `packages/auth/src/rbac/permissions/checker.ts`, `apps/api/src/middleware/access.ts` (requireAccess)
 
 ## Konsekvenser
+
 `hasPermission` godtar bare globale tildelinger. Skal en gruppetildeling telle, må ruta bruke `scope` eller `anyGroupScope`.

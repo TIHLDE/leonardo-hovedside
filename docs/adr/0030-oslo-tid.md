@@ -13,4 +13,5 @@ Unntak med vilje: Frysperiodene for prikker har grenser i UTC, fordi prikker tel
 Kode: `apps/api/src/lib/oslo-day.ts` (`startOfTodayInOslo`, `isoDateInOslo`, `formatOsloDate`, `formatOsloDateTime`), `apps/api/src/lib/event/registration-reminder.ts` (`formatRegistrationStart`), `packages/auth/src/academic-year.ts` (osloDateParts, currentAcademicYear, computeClassYear), `packages/auth/src/feide.ts` (inRegistrationWindow)
 
 ## Konsekvenser
+
 `computeClassYear` har ikke noe tak. Et svar over programmets lengde betyr alumnus, og det er kallerens sak å tolke.

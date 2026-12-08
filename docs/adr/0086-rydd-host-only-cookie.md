@@ -7,6 +7,7 @@ Før cookien ble flyttet til foreldredomenet, var den host-only på API-verten. 
 Kode: `apps/api/src/lib/auth-cookies.ts` (clearStaleHostOnlySessionCookies, expiredHostOnlyCookie)
 
 ## Konsekvenser
+
 Et `__Secure-`-navn godtas bare med `Secure`, så slette-headeren må ha `Secure` når navnet har prefikset; ellers forkastes den og den gamle cookien lever videre.
 
 TIHLDE-spesifikt: vurder å fjerne. En ny Leonardo-utrulling har ingen gamle host-only-cookier.

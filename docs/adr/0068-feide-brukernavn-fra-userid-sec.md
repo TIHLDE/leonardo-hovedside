@@ -7,4 +7,5 @@ Better Auth lager nye OAuth-brukere med bare navn, e-post og bilde, så `usernam
 Kode: `packages/auth/src/feide.ts` (backfillUsername, feideUsernameOf, fetchFeideProfile)
 
 ## Konsekvenser
+
 Det samme brukernavnet sendes som `preferred_username` til OAuth-klienter, fordi andre systemer kjenner medlemmer på det (se [ADR-0091](0091-oauth-tokens-scopes-og-claims.md)).

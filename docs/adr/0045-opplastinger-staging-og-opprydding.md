@@ -2,7 +2,7 @@
 
 Status: godtatt
 
-En opplasting får status `staged` og ligger i staging til en rad peker på den. Cron-jobben (minutt 15 hver time, maks 100 per kjøring) sletter staged-filer som er eldre enn 2 dager. Hver rute som lagrer en bilde- eller fil-URL, må derfor kreve filen: `claimPrivateAssetUrls` for private filer (for eksempel botbilder og profilbilder) eller `promoteAssetUrls` for offentlige. Det skal skje *etter* at raden er skrevet. Promotering tar filen ut av oppryddingen, så en lagring som blir avvist etterpå, ville etterlatt en fil ingen rydder opp. Glemmes kravet, forsvinner bildene to dager senere uten feilmelding.
+En opplasting får status `staged` og ligger i staging til en rad peker på den. Cron-jobben (minutt 15 hver time, maks 100 per kjøring) sletter staged-filer som er eldre enn 2 dager. Hver rute som lagrer en bilde- eller fil-URL, må derfor kreve filen: `claimPrivateAssetUrls` for private filer (for eksempel botbilder og profilbilder) eller `promoteAssetUrls` for offentlige. Det skal skje _etter_ at raden er skrevet. Promotering tar filen ut av oppryddingen, så en lagring som blir avvist etterpå, ville etterlatt en fil ingen rydder opp. Glemmes kravet, forsvinner bildene to dager senere uten feilmelding.
 
 Sikkerhetsnettet: før oppryddingen sletter noe, sjekker den `ASSET_REFERENCE_COLUMNS`. Peker en rad på filen, blir filen promotert i stedet, og det logges en advarsel. En rute som glemmer å promotere, gir altså en advarsel i loggen og ikke et bilde som forsvinner. Listen må være komplett. `asset-references.test.ts` feiler hvis en ny kolonne ser ut som en asset-kolonne og ikke står verken der eller i `NON_ASSET_COLUMNS`.
 

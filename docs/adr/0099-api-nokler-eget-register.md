@@ -7,5 +7,6 @@ API-nøkler er for andre tjenester, ikke personer, og får tillatelser fra et eg
 Kode: `apps/api/src/lib/service/api-key.ts` (API_KEY_PERMISSION_REGISTRY, createApiKeyService), `apps/api/src/middleware/auth-or-api-key.ts`, `apps/api/src/routes/user/register.ts`
 
 ## Konsekvenser
+
 - En rute bak `requireAuthOrApiKey` må selv sjekke om den vil ha nøkkel eller bruker. `POST /user/register` godtar bare nøkkel.
 - Prefikset er `leonardo_`, mens doc-kommentarene fortsatt sier `photon_`.

@@ -5,6 +5,7 @@ Status: godtatt
 Det finnes bare `main`. En release er en tag `<YYYY-MM-DD>.release-<n>`, laget med `bun run cut-release` (sjekker at du er på main, at treet er rent og i synk med origin, og regner ut neste nummer). Taggen trigger `deploy.yml`: bygg → GHCR → varsle deploy-mottaker → GitHub Release. `dev`-branchen ble fjernet fordi den ga dobbel CI-venting (~20 mot ~10 min) og en merge-strategi folk måtte lære.
 
 ## Konsekvenser
+
 - Skriptet sjekker ikke CI; merge-commiten har ofte tester kjørende i minutter etter merge. Sjekk før du tagger.
 - Imaget tagges også med release-taggen (`extra_tags`), så deploy-mottakeren har en markør. Taggen bakes inn som `APP_VERSION` og vises på `GET /api/version`.
 - Rollback: `workflow_dispatch` med `--ref <gammel tag>` bygger den gamle koden på nytt. `latest` peker da på gammel kode til neste release.

@@ -18,5 +18,6 @@ Kall til Vipps skjer aldri inne i en databasetransaksjon. Hvert kall er opptil t
 Kode: `apps/api/src/lib/event/payment.ts` (`reconcileWithProvider`, `ProviderVerdict`, `grantDeadlineExtension`, `handlePaymentExpiration`, `PAYMENT_DEADLINE_EXTENSION_MS`), `packages/db/src/schema/event.ts` (`deadlineExtendedAt`, `paymentFlag`)
 
 ## Konsekvenser
-- Selve kanselleringen må bruke et betinget oppdateringskall på *påmeldingen* (`status = registered`). Vipps-spørringen skjer før transaksjonen, så to timer-kjøringer kan ellers begge komme fram og flytte opp to fra ventelista. Betingelsen ligger på påmeldingen og ikke på betalingsraden, fordi raden kan være merket `failed` allerede mens plassen fortsatt er holdt.
+
+- Selve kanselleringen må bruke et betinget oppdateringskall på _påmeldingen_ (`status = registered`). Vipps-spørringen skjer før transaksjonen, så to timer-kjøringer kan ellers begge komme fram og flytte opp to fra ventelista. Betingelsen ligger på påmeldingen og ikke på betalingsraden, fordi raden kan være merket `failed` allerede mens plassen fortsatt er holdt.
 - Status `AUTHORIZED` blir capturet her også, akkurat som i webhooken (se [ADR-0151](0151-vipps-capture-og-refusjon.md)).

@@ -12,5 +12,6 @@ Et krav som fortsatt løper, blir gjenbrukt i stedet for å lage et nytt. Det er
 Kode: `apps/api/src/lib/event/payment.ts` (`hasPaidForEvent`, `createPaymentObligation`, `createPaymentObligations`, `handlePaymentExpiration`), `apps/api/src/routes/event/registration/delete.ts`, `apps/api/src/routes/event/registration/list.ts` (rangering: paid > pending > nyeste)
 
 ## Konsekvenser
+
 - `eventRegistration` og `eventPayment` har ingen relasjon. Betalinger slås opp på (`eventId`, `userId`) og kobles sammen i minnet.
-- `createPaymentObligations` legger timerne i køen *inne i* transaksjonen, med vilje. Dør prosessen mellom commit og køen, blir plasser aldri tatt tilbake. En jobb fra en transaksjon som ble rullet tilbake gjør ingen skade, for handleren finner ingen rad.
+- `createPaymentObligations` legger timerne i køen _inne i_ transaksjonen, med vilje. Dør prosessen mellom commit og køen, blir plasser aldri tatt tilbake. En jobb fra en transaksjon som ble rullet tilbake gjør ingen skade, for handleren finner ingen rad.

@@ -1,6 +1,6 @@
 # Arkitekturbeslutninger (ADR)
 
-En ADR forklarer *hvorfor* noe er som det er, når det ikke går fram av koden: en omvei rundt en feil i et eksternt bibliotek, en rekkefølge som ser feil ut men må være slik, en forretningsregel, eller en felle som neste person ellers ville «ryddet bort». Det som koden selv sier, hører ikke hjemme her. Skal du legge til en, bruk neste ledige nummer (`NNNN-kort-slug.md`), start fila med `# NNNN. Tittel` og linja `Status: godtatt`, og legg den inn i lista under. Når en beslutning erstattes, lar du den gamle fila stå og endrer statusen til `Status: erstattet av ADR-NNNN`.
+En ADR forklarer _hvorfor_ noe er som det er, når det ikke går fram av koden: en omvei rundt en feil i et eksternt bibliotek, en rekkefølge som ser feil ut men må være slik, en forretningsregel, eller en felle som neste person ellers ville «ryddet bort». Det som koden selv sier, hører ikke hjemme her. Skal du legge til en, bruk neste ledige nummer (`NNNN-kort-slug.md`), start fila med `# NNNN. Tittel` og linja `Status: godtatt`, og legg den inn i lista under. Når en beslutning erstattes, lar du den gamle fila stå og endrer statusen til `Status: erstattet av ADR-NNNN`.
 
 Ting som må følges opp (tester, navn, TIHLDE-verdier) står i [oppfølgingslista](../oppfolging.md).
 

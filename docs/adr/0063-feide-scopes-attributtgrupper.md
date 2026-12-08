@@ -7,4 +7,5 @@ Feide gir userinfo som snittet av det klienten er godkjent for i Kundeportalen o
 Kode: `packages/auth/src/feide.ts` (feidePlugin, `scopes`)
 
 ## Konsekvenser
+
 Fjernes `userid-feide`, får nye Feide-brukere ikke brukernavn, og migrerte kontoer kan ikke matches. Det feiler stille: ingen feilmelding, bare et manglende felt. Derfor logges hvilke claims som faktisk kom (se `describeUserIdClaims`).

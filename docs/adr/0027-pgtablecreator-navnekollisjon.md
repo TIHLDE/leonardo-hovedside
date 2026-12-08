@@ -7,4 +7,5 @@ De fleste skjemafilene bruker `pgTableCreator` med et prefiks per domene (`org_`
 Kode: `packages/db/src/schema/application.ts`, `packages/db/src/schema/feedback.ts`, prefiksene i resten av `packages/db/src/schema/*.ts`
 
 ## Konsekvenser
+
 Før du legger til en tabell med `pgTableCreator`, sjekk at det korte navnet ikke finnes i en annen skjemafil.

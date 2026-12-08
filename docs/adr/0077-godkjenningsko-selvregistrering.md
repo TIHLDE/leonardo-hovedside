@@ -7,6 +7,7 @@ Hvem som helst kan registrere seg med privat e-post. `approvalStatus` har tre ve
 Kode: `packages/auth/src/index.ts` (`user.additionalFields.approvalStatus`, `databaseHooks.user.create`, notifyApprovalQueue), `apps/api/src/routes/user/approve.ts`, `packages/auth/src/feide.ts` (queueForApprovalIfUnresolved, syncBaselineRoles)
 
 ## Konsekvenser
+
 - `returned: false` på `approvalStatus`: ellers ville sign-up svart `pending` for ny adresse og `null` for opptatt, og avslørt hvilke adresser som finnes.
 - En Feide-innlogging som ender uten grunnrolle settes også til `pending` (bare fra `null`), så de havner i køen i stedet for å bli usynlige. Den reverseres av seg selv: aktiv Feide-student flyttes `pending` → `approved`.
 - Varsel-e-post til admin er begrenset til 10 per time per prosess (ruta er offentlig). Telleren er i minnet med vilje; litt for mange e-poster på tvers av instanser er greit.

@@ -11,4 +11,5 @@ Status: godtatt
 Kode: `packages/auth/src/index.ts` (oauthProvider-oppsett, preferredUsernameClaim, permissionClaims, `disabledPaths`)
 
 ## Konsekvenser
+
 Token-prefiksene er `tihlde_…`. Endres de, slutter eksisterende tokens og klienthemmeligheter å matche.

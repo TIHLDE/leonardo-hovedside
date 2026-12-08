@@ -7,6 +7,7 @@ Status: godtatt
 Kode: `packages/auth/src/oauth-verify.ts` (verifyJWTAccessToken, isOwnAuthBaseURL, accessTokenPayloadSchema), `apps/api/src/middleware/auth.ts`, `apps/api/src/lib/auth.ts` (userFromClaims)
 
 ## Konsekvenser
+
 - Autoriteten må sammenlignes nøyaktig slik den er skrevet: Better Auth kopierer `Host` ordrett, mens `URL.origin` gjør om til små bokstaver og fjerner standardport.
 - Send en `Request`, ikke bare headere, til `resolveBaseURL`, slik at den faller tilbake til URL-ens vert som Better Auth gjør.
 - `userFromClaims` fyller alt annet enn id/e-post/navn med nøytrale verdier. Trenger en rute flere felter, må de hentes fra databasen.
