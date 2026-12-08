@@ -123,6 +123,9 @@ const envSchema = z
         COMPANY_CONTACT_EMAIL: z
             .string()
             .default("bedriftskontakt@industrielldesign.no"),
+        WHISTLEBLOWING_EMAIL: z
+            .string()
+            .default("varsling@industrielldesign.no"),
         ACCOUNT_APPROVAL_NOTIFY_EMAIL: z
             .string()
             .default("websjef@industrielldesign.no"),

@@ -39,6 +39,7 @@ const tags = [
     "toddel",
     "users",
     "webhooks",
+    "whistleblowing",
 ] as const;
 
 type CustomDescribeRouteOptions = {

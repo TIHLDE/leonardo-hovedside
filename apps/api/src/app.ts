@@ -25,6 +25,7 @@ import { applicationRoutes } from "./routes/application";
 import { assetRoutes } from "./routes/asset";
 import { bannerRoutes } from "./routes/banner";
 import { overheardRoutes } from "./routes/overheard";
+import { whistleblowingRoutes } from "./routes/whistleblowing";
 import { adminRoutes } from "./routes/admin";
 import { accountLinkRoutes } from "./routes/account-link";
 import { companyRoutes } from "./routes/company";
@@ -90,6 +91,7 @@ export const createApp = async (variables?: Variables) => {
         .route("/institutes", instituteRoutes)
         .route("/news", newsRoutes)
         .route("/overheard", overheardRoutes)
+        .route("/whistleblowing", whistleblowingRoutes)
         .route("/toddel", toddelRoutes)
         .route("/roles", rolesRoutes)
         .route("/jobs", jobRoutes)

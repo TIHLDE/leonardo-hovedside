@@ -246,3 +246,5 @@ export type Version = Schemas["Version"];
 export type VisibleBanner = Schemas["VisibleBanner"];
 export type VisibleBannerList = Schemas["VisibleBannerList"];
 export type VoteFeedback = Schemas["VoteFeedback"];
+export type WhistleblowingReport = Schemas["WhistleblowingReport"];
+export type WhistleblowingReportResponse = Schemas["WhistleblowingReportResponse"];
