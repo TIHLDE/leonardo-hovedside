@@ -15,7 +15,6 @@
     "dependencies": {
         "@aws-sdk/client-s3": "^3.927.0",
         "@dotenvx/dotenvx": "catalog:backend",
-        "@hono/mcp": "^0.1.4",
         "@hono/standard-validator": "^0.1.5",
         "@leonardo/auth": "workspace:*",
         "@leonardo/core": "workspace:*",
@@ -23,7 +22,6 @@
         "@leonardo/email": "workspace:*",
         "@react-pdf/renderer": "^4.3.0",
         "@scalar/hono-api-reference": "^0.9.16",
-        "@socotra/modelcontextprotocol-sdk": "^1.18.0",
         "@vippsmobilepay/sdk": "^2.4.2",
         "bowser": "^2.15.0",
         "date-fns": "catalog:",
@@ -38,7 +36,7 @@
         "pdf-lib": "^1.17.1",
         "pino": "^10.3.1",
         "react": "catalog:frontend",
-        "sharp": "^0.35.3",
+        "sharp": "^0.35.6",
         "zod": "catalog:"
     },
     "devDependencies": {
