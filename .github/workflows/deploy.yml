@@ -1,0 +1,76 @@
+name: "build -> push -> deploy"
+
+# Deploy trigges av en release-tag, ikke av push til en branch.
+# Tag-format: <dato>.release-<n>, f.eks. 2026-08-08.release-1.
+# Bruk `bun run cut-release` (scripts/cut-release.sh) for å lage taggen.
+# (`bun run release` er changesets' npm-publisering av @tihlde/sdk — noe annet.)
+on:
+    push:
+        tags:
+            - "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].release-*"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    build:
+        permissions:
+            contents: read
+            packages: write
+        uses: TIHLDE/tihlde-workflows/.github/workflows/_ci_ghcr.yml@edef4c87e3c4338469df293ab1741483017f9f3b # main, 2026-08-29
+        with:
+            context: .
+            dockerfile: ./infra/docker/Dockerfile
+            # Tagger imaget med release-taggen, så Drift kan bruke den som
+            # deploy-markør på containeren i tillegg til latest + sha.
+            extra_tags: type=ref,event=tag
+            # Bakes inn som ENV og serveres av GET /api/version. Uten dem kan
+            # ingen se utenfra hvilken kode som faktisk kjører — bare at noe
+            # startet på nytt. `ref_name` er release-taggen både når taggen
+            # trigger kjøringen og ved rollback via workflow_dispatch --ref.
+            build_args: |
+                APP_VERSION=${{ github.ref_name }}
+                GIT_SHA=${{ github.sha }}
+
+    deploy:
+        needs: build
+        uses: TIHLDE/tihlde-workflows/.github/workflows/_notify_deploy.yml@edef4c87e3c4338469df293ab1741483017f9f3b # main, 2026-08-29
+        with:
+            deploy_url: "https://deploy-king.tihlde.org/deploy"
+        secrets:
+            DEPLOY_RECEIVER_TOKEN: ${{ secrets.DEPLOY_RECEIVER_TOKEN }}
+
+    release_notes:
+        needs: build
+        if: github.event_name == 'push'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+
+            - name: Setup Tools
+              uses: tihlde/tihlde-workflows/.github/setup-bun@86297ca8bce65c80159645100f5e15c34cab76b9 # v1.1.4
+
+            # Teksten kommer fra «For medlemmer»-feltet i hver PR-beskrivelse.
+            # Feiler skriptet, får releasen GitHubs vanlige liste i stedet for ingen release.
+            - name: Publiser GitHub Release med brukervennlig changelog
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  if bun scripts/release-notes.ts "${GITHUB_REF_NAME}" > release-notes.md; then
+                      notes=(--notes-file release-notes.md)
+                  else
+                      notes=(--generate-notes)
+                  fi
+                  gh release create "${GITHUB_REF_NAME}" \
+                      --title "${GITHUB_REF_NAME}" \
+                      "${notes[@]}" \
+                      --verify-tag

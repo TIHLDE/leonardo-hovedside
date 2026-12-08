@@ -1,0 +1,36 @@
+{
+    "name": "@photon/email",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "types": "./dist/index.d.mts",
+    "exports": {
+        ".": "./dist/index.mjs",
+        "./schema": "./dist/schema.mjs",
+        "./templates": "./dist/templates.mjs",
+        "./*": "./*"
+    },
+    "scripts": {
+        "build": "tsdown",
+        "build:watch": "tsdown --watch",
+        "typecheck": "tsc --noEmit",
+        "email": "email dev --port 4001 --dir src/template"
+    },
+    "dependencies": {
+        "@react-email/components": "^0.5.2",
+        "@react-email/render": "^1.2.2",
+        "react": "catalog:frontend",
+        "react-dom": "catalog:frontend",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@photon/tsconfig": "workspace:*",
+        "@react-email/preview-server": "4.2.8",
+        "@types/node": "catalog:",
+        "@types/react": "catalog:frontend",
+        "@types/react-dom": "catalog:frontend",
+        "react-email": "4.2.8",
+        "tsdown": "catalog:",
+        "typescript": "catalog:"
+    }
+}

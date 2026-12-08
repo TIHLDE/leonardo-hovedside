@@ -1,0 +1,51 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+.idea
+settings.local.json
+.zed
+
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Local env files — every variant, so a new one can't be committed by accident.
+# .env.example is the checked-in template and stays tracked.
+.env*
+!.env.example
+
+# Testing
+coverage
+
+# Turbo
+.turbo
+
+# Vercel
+.vercel
+
+# Build Outputs
+.next/
+out/
+build
+dist
+
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.DS_Store
+*.pem
+.vscode/launch.json
+
+# Cache
+.cache/*
+!.cache/.gitkeep
+
+.alchemy/
+.wrangler/
+.output
+
+# Local Lepton exports and dumps with member data outlive the deleted package
+packages/lepton-migration/

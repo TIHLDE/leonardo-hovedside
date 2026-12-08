@@ -1,0 +1,30 @@
+{
+    "name": "@photon/db",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts",
+        "./schema": "./src/schema/index.ts",
+        "./timestamps": "./src/timestamps.ts"
+    },
+    "scripts": {
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "drizzle-kit migrate",
+        "db:push": "drizzle-kit push",
+        "db:studio": "drizzle-kit studio",
+        "db:check": "drizzle-kit check"
+    },
+    "dependencies": {
+        "drizzle-orm": "catalog:backend",
+        "drizzle-seed": "catalog:backend",
+        "pg": "catalog:backend"
+    },
+    "devDependencies": {
+        "@photon/core": "workspace:*",
+        "@photon/tsconfig": "workspace:*",
+        "@types/pg": "catalog:backend",
+        "drizzle-kit": "catalog:backend",
+        "typescript": "catalog:"
+    }
+}

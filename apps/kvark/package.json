@@ -1,0 +1,81 @@
+{
+    "name": "kvark",
+    "private": true,
+    "type": "module",
+    "imports": {
+        "#/*": "./src/*"
+    },
+    "scripts": {
+        "dev": "bun run scripts/copy-dictionary.ts && vite dev --port 3000",
+        "build": "bun run scripts/copy-dictionary.ts && vite build && bun run scripts/upload-sourcemaps.ts",
+        "preview": "vite preview",
+        "typecheck": "tsc --noEmit",
+        "format": "oxfmt .",
+        "lint": "oxlint .",
+        "lint:fix": "oxlint --fix ."
+    },
+    "dependencies": {
+        "@better-auth/oauth-provider": "catalog:backend",
+        "@marsidev/react-turnstile": "^1.6.3",
+        "@photon/auth": "workspace:*",
+        "@photon/email": "workspace:*",
+        "@posthog/react": "^1.7.0",
+        "@t3-oss/env-core": "^0.13.10",
+        "@tailwindcss/vite": "catalog:frontend",
+        "@tanstack/match-sorter-utils": "catalog:frontend",
+        "@tanstack/react-devtools": "catalog:frontend",
+        "@tanstack/react-form": "catalog:frontend",
+        "@tanstack/react-hotkeys": "catalog:frontend",
+        "@tanstack/react-query": "catalog:frontend",
+        "@tanstack/react-query-devtools": "catalog:frontend",
+        "@tanstack/react-router": "catalog:frontend",
+        "@tanstack/react-router-devtools": "catalog:frontend",
+        "@tanstack/react-router-ssr-query": "catalog:frontend",
+        "@tanstack/react-start": "catalog:frontend",
+        "@tanstack/react-table": "catalog:frontend",
+        "@tanstack/router-plugin": "catalog:frontend",
+        "@tihlde/sdk": "workspace:*",
+        "@tihlde/ui": "workspace:*",
+        "@tiptap/react": "catalog:frontend",
+        "@xyflow/react": "^12.10.2",
+        "better-auth": "catalog:backend",
+        "class-variance-authority": "catalog:frontend",
+        "cn": "catalog:frontend",
+        "date-fns": "catalog:",
+        "date-fns-tz": "catalog:",
+        "dictionary-nb": "^3.0.0",
+        "emoji-picker-react": "^4.22.3",
+        "es-toolkit": "catalog:",
+        "jsqr": "^1.4.0",
+        "ky": "^2.0.2",
+        "lucide-react": "catalog:frontend",
+        "nitro": "latest",
+        "openapi-typescript-helpers": "^0.1.0",
+        "posthog-js": "^1.358.1",
+        "react": "catalog:frontend",
+        "react-dom": "catalog:frontend",
+        "recharts": "catalog:frontend",
+        "tailwindcss": "catalog:frontend",
+        "tw-animate-css": "catalog:frontend",
+        "universal-cookie": "^8.1.0",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@tailwindcss/typography": "catalog:frontend",
+        "@tanstack/devtools-vite": "catalog:frontend",
+        "@types/node": "catalog:",
+        "@types/react": "catalog:frontend",
+        "@types/react-dom": "catalog:frontend",
+        "@vitejs/plugin-react": "^6.0.1",
+        "oxfmt": "catalog:",
+        "oxlint": "catalog:",
+        "typescript": "catalog:",
+        "vite": "^8.0.0"
+    },
+    "pnpm": {
+        "onlyBuiltDependencies": [
+            "esbuild",
+            "lightningcss"
+        ]
+    }
+}

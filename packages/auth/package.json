@@ -1,0 +1,36 @@
+{
+    "name": "@photon/auth",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts",
+        "./rbac": "./src/rbac/permissions/index.ts",
+        "./rbac/registry": "./src/rbac/permissions/registry.ts",
+        "./roles": "./src/rbac/roles/index.ts",
+        "./oauth-verify": "./src/oauth-verify.ts",
+        "./feide": "./src/feide.ts",
+        "./de-eldstes-raad": "./src/de-eldstes-raad.ts",
+        "./academic-year": "./src/academic-year.ts",
+        "./client": "./src/client.ts"
+    },
+    "scripts": {
+        "auth:generate-schema": "bun run scripts/generate-auth-schema.ts"
+    },
+    "dependencies": {
+        "@better-auth/oauth-provider": "catalog:backend",
+        "@photon/core": "workspace:*",
+        "@photon/db": "workspace:*",
+        "@photon/email": "workspace:*",
+        "better-auth": "catalog:backend",
+        "drizzle-orm": "catalog:backend",
+        "es-toolkit": "catalog:",
+        "jose": "catalog:backend",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@photon/tsconfig": "workspace:*",
+        "@types/node": "catalog:",
+        "typescript": "catalog:"
+    }
+}
