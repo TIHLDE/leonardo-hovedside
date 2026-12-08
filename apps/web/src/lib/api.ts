@@ -15,6 +15,13 @@ type QueryOf<P extends GetPath> =
         ? NonNullable<Q>
         : never;
 
+type PathParamsOf<P extends GetPath> =
+    GetOperation<P> extends { parameters: { path: infer T } }
+        ? T extends Record<string, string>
+            ? T
+            : never
+        : never;
+
 type ResponseOf<P extends GetPath> =
     GetOperation<P> extends {
         responses: { 200: { content: { "application/json": infer R } } };
@@ -36,18 +43,40 @@ function toSearchParams(query: Record<string, unknown>) {
     return params;
 }
 
+type GetOptions<P extends GetPath> = ([PathParamsOf<P>] extends [never]
+    ? { params?: never }
+    : { params: PathParamsOf<P> }) &
+    ([QueryOf<P>] extends [never] ? { query?: never } : { query?: QueryOf<P> });
+
+export class ApiError extends Error {
+    constructor(
+        readonly status: number,
+        path: string,
+    ) {
+        super(`${path} svarte ${status}`);
+    }
+}
+
+function fillPath(path: string, params: Record<string, string> | undefined) {
+    return path.replace(/\{(\w+)\}/g, (_, key: string) =>
+        encodeURIComponent(params?.[key] ?? ""),
+    );
+}
+
 export async function apiGet<P extends GetPath>(
     path: P,
-    query?: QueryOf<P>,
+    ...[options]: [PathParamsOf<P>] extends [never]
+        ? [options?: GetOptions<P>]
+        : [options: GetOptions<P>]
 ): Promise<ResponseOf<P>> {
-    const url = new URL(path, API_URL);
-    if (query) url.search = toSearchParams(query).toString();
+    const url = new URL(fillPath(path, options?.params), API_URL);
+    if (options?.query) url.search = toSearchParams(options.query).toString();
     const response = await fetch(url, {
         credentials: "include",
         headers: { accept: "application/json" },
     });
     if (!response.ok) {
-        throw new Error(`${path} svarte ${response.status}`);
+        throw new ApiError(response.status, path);
     }
     return response.json() as Promise<ResponseOf<P>>;
 }

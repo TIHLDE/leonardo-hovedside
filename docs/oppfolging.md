@@ -11,8 +11,10 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `apps/web`: `/login` er bare en plassholder, og `/oauth/consent` finnes ikke ennå. API-et peker til begge ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
 - `apps/web`: sidene bak lenkene i header og meny er plassholdere ([ADR-0164](adr/0164-nettsiden-i-apps-web.md)). Partnerlogoene i footeren lenker ingen steder, fordi Figma ikke har adresser.
 - `apps/web/src/lib/overhort.ts`: sitatene på forsiden er lorem ipsum fra Figma. Leonardo må sende inn ekte sitater.
-- `apps/web/src/components/landing`: arrangementskort og nyheten lenker til listesidene, fordi detaljsidene ikke finnes ennå.
-- `apps/web/src/lib/api.ts`: forsiden henter data uten innloggingscookie under SSR, så medlemmer ser bare offentlige arrangementer der. Videresend cookien når innlogging kommer.
+- `apps/web/src/components/landing/news-section.tsx`: nyheten lenker til listesiden, fordi detaljsiden for nyheter ikke finnes ennå.
+- `apps/web/src/components/events/page-banner.tsx`: Figma har «(BILDE)» i toppfeltet på arrangementssiden. Leonardo må sende et bilde.
+- `apps/web/src/components/events/registration-info.tsx`: påmeldingsknappen sender til `/login`. Selve påmeldingen (og visning av egen påmelding) kommer når innlogging er på plass.
+- `apps/web/src/lib/api.ts`: sidene henter data uten innloggingscookie under SSR, så medlemmer ser bare offentlige arrangementer, og et arrangement bare for medlemmer gir «Fant ikke arrangementet». Videresend cookien når innlogging kommer.
 - `apps/web`: deploy på Drift trenger en server (Nitro eller tilsvarende) og en Docker-jobb for nettsiden.
 - `apps/api/src/db/seed/org.ts`: grupper, verv og adresser er Leonardos (fra industrielldesign.no). Institutt (IPD) og studieprogram (MTDESIG) er også Leonardos ([ADR-0161](adr/0161-studieprogrammer-i-en-liste.md)). Sjekk med styret at tilgangene per verv stemmer ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
 - `packages/auth/src/de-eldstes-raad.ts`: De Eldstes Raad er en TIHLDE-ordning og opprettes ikke lenger i seeden. Fjern koden hvis Leonardo ikke vil ha den.
