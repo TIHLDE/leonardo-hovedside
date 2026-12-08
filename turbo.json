@@ -1,10 +1,6 @@
 {
     "$schema": "https://turbo.build/schema.json",
     "globalDependencies": [".env"],
-    // Satt som prosjektvariabler på Vercel, men ingen byggesteg leser dem.
-    // Uten dette advarer Turbo om at de mangler i hver eneste task som ikke
-    // trenger dem. Ikke i cache-nøkkelen: `kvark#build` hasher selv de
-    // VITE_-verdiene Vite faktisk inliner.
     "globalPassThroughEnv": [
         "WEBSITE_URL",
         "VITE_POSTHOG_KEY",
@@ -29,29 +25,6 @@
         "build": {
             "dependsOn": ["^build"],
             "outputs": ["dist/**"]
-        },
-        "kvark#build": {
-            "dependsOn": ["^build"],
-            // Nitro writes the Build Output API v3 tree to .vercel/output on
-            // Vercel, and .output locally. Both must be declared: on a cache
-            // hit Turbo only restores what it captured, and Vercel then fails
-            // with "No Output Directory named dist found".
-            "outputs": [".vercel/output/**", ".output/**", "dist/**"],
-            // Vite inlines these at build time, so they belong to the cache
-            // key. Turbo's strict env mode also withholds anything undeclared.
-            // VERCEL_ENV hører til nøkkelen selv om Vite ikke leser den:
-            // credentials for source map-opplasting finnes kun i production,
-            // og uten dette kan en preview-build som hoppet over opplastingen
-            // gi cache-treff for production — som da aldri laster opp.
-            "env": ["SERVER_URL", "VITE_*", "VERCEL_ENV"],
-            // Source map-opplastingen trenger disse, men de endrer ikke
-            // byggeresultatet — som `env` ville en nøkkelrullering bustet
-            // cachen uten grunn.
-            "passThroughEnv": [
-                "POSTHOG_CLI_API_KEY",
-                "POSTHOG_CLI_PROJECT_ID",
-                "POSTHOG_CLI_HOST"
-            ]
         },
         "start": {
             "dependsOn": ["build"],
