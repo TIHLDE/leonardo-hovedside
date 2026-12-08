@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import z from "zod";
+import { rateLimitClientKey } from "~/lib/client-info";
 import { env } from "~/lib/env";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
@@ -9,8 +11,8 @@ import { reportResponseSchema, reportSchema } from "./schema";
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 
-function clientIp(forwardedFor: string | undefined) {
-    return forwardedFor?.split(",")[0]?.trim() || "unknown";
+function anonymousRateLimitKey(ip: string) {
+    return `whistleblowing:${createHash("sha256").update(ip).digest("hex")}`;
 }
 
 function replyAddress(contact: string | undefined) {
@@ -48,7 +50,7 @@ export const reportRoute = route().post(
         const { cache, email } = c.get("ctx");
         const logger = c.get("logger");
 
-        const key = `whistleblowing:${clientIp(c.req.header("x-forwarded-for"))}`;
+        const key = anonymousRateLimitKey(rateLimitClientKey(c));
         const attempts = Number(await cache.getString(key)) || 0;
         if (attempts >= RATE_LIMIT_MAX) {
             throw new HTTPException(429, {

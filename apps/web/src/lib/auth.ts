@@ -54,10 +54,19 @@ export function absoluteUrl(path: string) {
     return new URL(path, window.location.origin).toString();
 }
 
+const isControlCharacter = (char: string) => {
+    const code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+};
+
+const SAME_SITE_BASE = "http://leonardo.invalid";
+
 export function safeNext(next: unknown) {
-    if (typeof next !== "string") return "/";
-    if (!next.startsWith("/") || next.startsWith("//")) return "/";
-    return next;
+    if (typeof next !== "string" || !next.startsWith("/")) return "/";
+    if (next.includes("\\") || [...next].some(isControlCharacter)) return "/";
+    const url = new URL(next, SAME_SITE_BASE);
+    if (url.origin !== SAME_SITE_BASE) return "/";
+    return `${url.pathname}${url.search}${url.hash}`;
 }
 
 export function fetchSession() {

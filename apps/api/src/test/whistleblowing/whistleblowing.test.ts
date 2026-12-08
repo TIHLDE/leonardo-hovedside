@@ -78,6 +78,26 @@ describe("Si fra", () => {
     });
 
     integrationTest(
+        "a forged first X-Forwarded-For entry does not reset the limit",
+        async ({ ctx }) => {
+            for (let i = 0; i < 5; i++) {
+                const ok = await publicClient(
+                    ctx,
+                    `198.51.100.${i}, 203.0.113.45`,
+                ).api.whistleblowing.$post({
+                    json: { message: `${MESSAGE} ${i}` },
+                });
+                expect(ok.status).toBe(201);
+            }
+            const blocked = await publicClient(
+                ctx,
+                "198.51.100.99, 203.0.113.45",
+            ).api.whistleblowing.$post({ json: { message: MESSAGE } });
+            expect(blocked.status).toBe(429);
+        },
+    );
+
+    integrationTest(
         "a failed e-mail tells the sender to mail directly",
         async ({ ctx }) => {
             vi.spyOn(ctx.email, "sendEmailTemplate").mockRejectedValueOnce(

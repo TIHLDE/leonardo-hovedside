@@ -1,6 +1,7 @@
 import { schema } from "@leonardo/db";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
+import { rateLimitClientKey } from "~/lib/client-info";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { submitOverheardResponseSchema, submitOverheardSchema } from "./schema";
@@ -8,9 +9,8 @@ import { submitOverheardResponseSchema, submitOverheardSchema } from "./schema";
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 
-function rateLimitKey(forwardedFor: string | undefined) {
-    const ip = forwardedFor?.split(",")[0]?.trim();
-    return `overheard-submit:${ip || "unknown"}`;
+function rateLimitKey(ip: string) {
+    return `overheard-submit:${ip}`;
 }
 
 export const submitRoute = route().post(
@@ -38,7 +38,7 @@ export const submitRoute = route().post(
         const body = c.req.valid("json");
         const { cache, db } = c.get("ctx");
 
-        const key = rateLimitKey(c.req.header("x-forwarded-for"));
+        const key = rateLimitKey(rateLimitClientKey(c));
         const attempts = Number(await cache.getString(key)) || 0;
         if (attempts >= RATE_LIMIT_MAX) {
             throw new HTTPException(429, {

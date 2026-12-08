@@ -14,6 +14,9 @@ describe("safeNext", () => {
         expect(safeNext("https://example.com")).toBe("/");
         expect(safeNext("//example.com")).toBe("/");
         expect(safeNext("profil")).toBe("/");
+        expect(safeNext("/\\evil.example")).toBe("/");
+        expect(safeNext("/\t/evil.example")).toBe("/");
+        expect(safeNext("/%5Cevil.example")).toBe("/%5Cevil.example");
     });
 });
 
