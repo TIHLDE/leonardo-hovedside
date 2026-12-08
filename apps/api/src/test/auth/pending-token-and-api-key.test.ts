@@ -91,4 +91,18 @@ describe("pending accounts outside requireAuth", () => {
         },
         300_000,
     );
+
+    integrationTest(
+        "a token for a banned account is refused",
+        async ({ ctx }) => {
+            const member = await ctx.utils.createTestUser();
+            await ctx.db
+                .update(schema.user)
+                .set({ banned: true })
+                .where(eq(schema.user.id, member.id));
+
+            await expect(userFromToken(ctx, member.id, {})).rejects.toThrow();
+        },
+        300_000,
+    );
 });

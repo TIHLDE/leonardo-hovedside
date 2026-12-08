@@ -188,3 +188,4 @@ Ting som må følges opp (tester, navn, verdier som må bekreftes) står i [oppf
 - [0158. Påminnelser og varsler fra cron reserveres med en tidsstempelkolonne og ser bare et begrenset tidsvindu tilbake](0158-cron-markorer-og-tidsvinduer.md)
 - [0159. Kalenderstrømmen skrives for hånd, med stabil UID og et hemmelig token i URL-en](0159-ical-handskrevet.md)
 - [0160. Allergier grupperes etter navnet som vises, ikke etter slug](0160-allergier-telles-per-etikett.md)
+- [0171. Feide kobles til eksisterende kontoer bare for NTNU-identiteter, og brukernavn kan ikke endres](0171-feide-kobling-bare-for-ntnu.md)

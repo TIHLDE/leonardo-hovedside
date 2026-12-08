@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { MiddlewareHandler } from "hono";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
@@ -6,6 +7,12 @@ import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import { sendCustomEmailInputSchema, sendEmailResponseSchema } from "./schema";
 import { getBearerTokenFromHeader } from "~/lib/auth";
+
+function sameSecret(given: string, expected: string) {
+    const a = createHash("sha256").update(given).digest();
+    const b = createHash("sha256").update(expected).digest();
+    return timingSafeEqual(a, b);
+}
 
 const requireEmailApiKey: MiddlewareHandler = async (c, next) => {
     const apiKey = env.EMAIL_API_KEY;
@@ -23,7 +30,7 @@ const requireEmailApiKey: MiddlewareHandler = async (c, next) => {
         });
     }
 
-    if (result !== apiKey) {
+    if (!sameSecret(result, apiKey)) {
         throw new HTTPException(403, {
             message: "Invalid API key",
         });

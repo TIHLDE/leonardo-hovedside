@@ -28,6 +28,15 @@ describe("feideUsernameOf", () => {
         ).toBe("mathstr");
     });
 
+    it("ignores principals from other institutions", () => {
+        expect(
+            feideUsernameOf({ [USERID_SEC]: ["feide:mathstr@uio.no"] }),
+        ).toBeNull();
+        expect(
+            feideUsernameOf({ [USERID_SEC]: ["feide:mathstr@ntnu.no.evil"] }),
+        ).toBeNull();
+    });
+
     it("returns null when the claim is missing or has no feide entry", () => {
         expect(feideUsernameOf({})).toBeNull();
         expect(feideUsernameOf({ [USERID_SEC]: ["nin:010101"] })).toBeNull();
@@ -80,6 +89,46 @@ describe("resolveMigratedEmail", () => {
             );
 
             expect(email).toBeNull();
+        },
+    );
+
+    integrationTest(
+        "does not hand out a self-registered account whose address belongs to someone else",
+        async ({ ctx }) => {
+            const user = await ctx.utils.createTestUser(
+                "annenstudent@stud.ntnu.no",
+            );
+            await ctx.db
+                .update(schema.user)
+                .set({
+                    username: "offer",
+                    displayUsername: "offer",
+                    approvalStatus: "pending",
+                })
+                .where(eq(schema.user.id, user.id));
+
+            expect(
+                await resolveMigratedEmail(ctx.db, profileFor("offer")),
+            ).toBeNull();
+        },
+    );
+
+    integrationTest(
+        "hands a self-registered account to the student whose address it carries",
+        async ({ ctx }) => {
+            const user = await ctx.utils.createTestUser("egen@stud.ntnu.no");
+            await ctx.db
+                .update(schema.user)
+                .set({
+                    username: "egen",
+                    displayUsername: "egen",
+                    approvalStatus: "pending",
+                })
+                .where(eq(schema.user.id, user.id));
+
+            expect(await resolveMigratedEmail(ctx.db, profileFor("egen"))).toBe(
+                "egen@stud.ntnu.no",
+            );
         },
     );
 

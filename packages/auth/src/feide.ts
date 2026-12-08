@@ -1196,14 +1196,16 @@ function pickStartYears(groups: FeideGroup[]): Map<ProgramCode, number> {
     return picked;
 }
 
+export function isNtnuAddress(email: string | undefined): boolean {
+    return /@(stud\.)?ntnu\.no$/i.test(email?.trim() ?? "");
+}
+
 export function feideUsernameOf(profile: {
     "https://n.feide.no/claims/userid_sec"?: string[];
 }): string | null {
     for (const id of profile["https://n.feide.no/claims/userid_sec"] ?? []) {
-        if (id.startsWith("feide:")) {
-            const local = id.slice("feide:".length).split("@")[0];
-            if (local) return local.toLowerCase();
-        }
+        const match = /^feide:([^@]+)@ntnu\.no$/i.exec(id);
+        if (match?.[1]) return match[1].toLowerCase();
     }
     return null;
 }
@@ -1256,7 +1258,7 @@ export async function resolveMigratedEmail(
 
     if (
         match.approvalStatus !== null &&
-        !match.email.trim().toLowerCase().endsWith("@stud.ntnu.no")
+        match.email.trim().toLowerCase() !== `${username}@stud.ntnu.no`
     ) {
         return null;
     }
@@ -1476,7 +1478,8 @@ const createGetUserInfo =
             sub: profile.sub,
             name: profile.name,
             email: migratedEmail ?? profile.email,
-            emailVerified: true,
+            emailVerified:
+                migratedEmail !== null || isNtnuAddress(profile.email),
             image: undefined,
         };
     };
