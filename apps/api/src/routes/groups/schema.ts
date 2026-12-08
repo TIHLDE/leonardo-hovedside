@@ -99,10 +99,6 @@ export const updateGroupSchema = Schema(
             .optional()
             .nullable()
             .meta({ description: "User ID of the fines administrator" }),
-        contractSigningRequired: z.boolean().optional().meta({
-            description:
-                "Whether contract signing is required for group members",
-        }),
     }),
 );
 
@@ -163,9 +159,6 @@ export const groupSchema = Schema(
             .string()
             .nullable()
             .meta({ description: "Group fines admin ID" }),
-        contractSigningRequired: z.boolean().meta({
-            description: "Whether contract signing is required",
-        }),
         archivedAt: z.string().nullable().meta({
             description:
                 "When the group was archived, or null while it is active. An archived group stays visible to everyone, but cannot be changed, and grants no permissions.",

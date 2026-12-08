@@ -18,7 +18,6 @@ import RegistrationOpeningEmail from "./registration-opening";
 import ResetPasswordEmail from "./reset-password";
 import SwappedToWaitlistEmail from "./swapped-to-waitlist";
 import WaitlistPlacementEmail from "./waitlist-placement";
-import { ContractSignedEmail } from "./contract-signed";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ComponentProps, ReactElement } from "react";
 
@@ -45,7 +44,6 @@ const EMAIL_TEMPLATES = {
     ResetPasswordEmail,
     SwappedToWaitlistEmail,
     WaitlistPlacementEmail,
-    ContractSignedEmail,
 } satisfies Record<string, EmailTemplateComponent<any>>;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;
@@ -80,7 +78,6 @@ export {
     ApplicationSubmittedEmail,
     ChangeEmailVerificationEmail,
     CompanyContactEmail,
-    ContractSignedEmail,
     CustomEmail,
     EventEvaluationEmail,
     EventMessageEmail,

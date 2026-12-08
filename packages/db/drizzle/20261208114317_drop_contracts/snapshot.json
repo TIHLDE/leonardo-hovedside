@@ -1,0 +1,211 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "246d4d07-1df4-4d8a-817f-5818b6f53532",
+  "prevIds": [
+    "3146c008-8533-4b02-bf13-e61ee99cfb6d",
+    "255e786c-cc5f-4f4b-81fa-c0f749df8d4d"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "org_contract_signature"
+      ],
+      "writes": [
+        "s|fk|public.org_contract_signature.org_contract_signature_contract_id_org_contract_id_fkey",
+        "n|fk|public.org_contract_signature.org_contract_signature_contract_id_org_contract_id_fkey",
+        "e|fk|public.org_contract_signature.org_contract_signature_contract_id_org_contract_id_fkey",
+        "n|con|public.org_contract_signature.org_contract_signature_contract_id_org_contract_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.org_contract_signature",
+        "n|sch|public",
+        "e|col|public.org_contract_signature.contract_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "org_contract"
+      ],
+      "writes": [
+        "s|tbl|public.org_contract",
+        "n|tbl|public.org_contract",
+        "e|tbl|public.org_contract",
+        "n|rel|public.org_contract",
+        "n|type|public.org_contract"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "org_contract_signature"
+      ],
+      "writes": [
+        "s|tbl|public.org_contract_signature",
+        "n|tbl|public.org_contract_signature",
+        "e|tbl|public.org_contract_signature",
+        "n|rel|public.org_contract_signature",
+        "n|type|public.org_contract_signature"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "org_group",
+        "contract_signing_required"
+      ],
+      "writes": [
+        "s|col|public.org_group.contract_signing_required",
+        "n|col|public.org_group.contract_signing_required",
+        "e|col|public.org_group.contract_signing_required"
+      ],
+      "reads": [
+        "n|tbl|public.org_group",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"org_contract\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"org_contract_signature\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"title\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"file_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"version\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"is_active\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"created_by_user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"signature_placement\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract\",\"name_placement\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"contract_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"signed_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"signed_name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"signed_pdf_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"signed_pdf_hash\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"signature_file_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"signer_ip\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_contract_signature\",\"signer_ua\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"org_group\",\"contract_signing_required\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"contract_signature_unique_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"org_contract\",\"org_contract_created_by_user_id_auth_user_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"org_contract_signature\",\"org_contract_signature_contract_id_org_contract_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"org_contract_signature\",\"org_contract_signature_user_id_auth_user_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"org_contract\",\"org_contract_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"org_contract_signature\",\"org_contract_signature_pkey\"]"
+    }
+  ]
+}
