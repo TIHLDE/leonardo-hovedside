@@ -9,15 +9,9 @@ import {
     admin,
     captcha,
     customSession,
-    jwt,
     openAPI,
     username,
 } from "better-auth/plugins";
-import { oauthProvider } from "@better-auth/oauth-provider";
-import {
-    oauthProviderAuthServerMetadata,
-    oauthProviderOpenIdConfigMetadata,
-} from "@better-auth/oauth-provider";
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { DbRelations } from "@leonardo/db";
@@ -25,7 +19,7 @@ import { account, user } from "@leonardo/db/schema";
 import type { EmailService, CacheService } from "@leonardo/core/services";
 import { uniq } from "es-toolkit";
 import { env } from "@leonardo/core/env";
-import { getUserPermissions, hasPermission } from "./rbac/permissions";
+import { getUserPermissions } from "./rbac/permissions";
 import {
     feidePlugin,
     recoverMissingBaselineRole,
@@ -34,27 +28,6 @@ import {
     syncFeideHook,
 } from "./feide";
 import { sessionUserFields } from "./session-user";
-
-const OAUTH_CLIENT_REFERENCE = "leonardo";
-
-const OAUTH_CLIENT_ACTION_PERMISSIONS: Record<
-    | "create"
-    | "read"
-    | "list"
-    | "update"
-    | "rotate"
-    | "delete"
-    | "configure-client-credentials-scopes",
-    string[]
-> = {
-    create: ["oauth-clients:create", "oauth-clients:manage"],
-    read: ["oauth-clients:view", "oauth-clients:manage"],
-    list: ["oauth-clients:view", "oauth-clients:manage"],
-    update: ["oauth-clients:update", "oauth-clients:manage"],
-    rotate: ["oauth-clients:update", "oauth-clients:manage"],
-    delete: ["oauth-clients:delete", "oauth-clients:manage"],
-    "configure-client-credentials-scopes": ["oauth-clients:manage"],
-};
 
 const isFeideConfigured = Boolean(
     env.FEIDE_CLIENT_ID && env.FEIDE_CLIENT_SECRET,
@@ -193,13 +166,6 @@ export interface CreateAuthOptions {
         cache: CacheService;
     };
 
-    oauth: {
-        pages: {
-            login: string;
-            consent: string;
-        };
-    };
-
     turnstile?: {
         secretKey: string;
         hostnames: string[];
@@ -226,15 +192,6 @@ export function withFrontendCallback(
     } catch {
         return rawUrl;
     }
-}
-
-function preferredUsernameClaim(
-    u: Record<string, unknown> | null | undefined,
-): Record<string, string> {
-    const username = u?.username;
-    return typeof username === "string" && username.length > 0
-        ? { preferred_username: username }
-        : {};
 }
 
 const TURNSTILE_ACTIONS = {
@@ -281,14 +238,6 @@ function secondaryStorageFrom(
 
 export function createAuth(options: CreateAuthOptions) {
     const isProd = options.isDevMode !== true;
-
-    const permissionClaims = async (userId: string) => {
-        const permissions = await getUserPermissions(
-            { db: options.services.db },
-            userId,
-        );
-        return { permissions: uniq(permissions) };
-    };
 
     if (isProd && options.DANGEROUSLY_SET_INSECURE_HASHING_ALGORITHM === true) {
         throw new Error(
@@ -603,8 +552,6 @@ export function createAuth(options: CreateAuthOptions) {
             }),
         },
 
-        disabledPaths: ["/token"],
-
         plugins: [
             admin(),
             openAPI(),
@@ -612,53 +559,6 @@ export function createAuth(options: CreateAuthOptions) {
             username({
                 usernameValidator: (value) => /^[a-zA-Z0-9_.-]+$/.test(value),
             }),
-            jwt({
-                disableSettingJwtHeader: true,
-            }),
-
-            oauthProvider({
-                loginPage: options.oauth.pages.login,
-                consentPage: options.oauth.pages.consent,
-
-                scopes: ["openid", "profile", "email", "offline_access"],
-
-                resources: [
-                    {
-                        identifier: `${options.urls.backend.replace(/\/+$/, "")}${options.urls.basePath}`,
-                        name: "Leonardo API",
-                    },
-                ],
-
-                enforcePerClientResources: false,
-
-                customAccessTokenClaims: async ({ user: u }) =>
-                    u ? await permissionClaims(u.id) : {},
-                customIdTokenClaims: ({ user: u }) => preferredUsernameClaim(u),
-                customUserInfoClaims: async ({ user: u }) => ({
-                    ...preferredUsernameClaim(u),
-                    ...(u ? await permissionClaims(u.id) : {}),
-                }),
-
-                clientReference: () => OAUTH_CLIENT_REFERENCE,
-
-                clientPrivileges: async ({ action, user: u }) =>
-                    u
-                        ? await hasPermission(
-                              { db: options.services.db },
-                              u.id,
-                              OAUTH_CLIENT_ACTION_PERMISSIONS[action],
-                          )
-                        : false,
-
-                prefix: {
-                    clientSecret: "leonardo_cs_",
-                    accessToken: "leonardo_at_",
-                    idToken: "leonardo_idt_",
-                    opaqueAccessToken: "leonardo_oat_",
-                    refreshToken: "leonardo_rt_",
-                },
-            }),
-
             turnstilePlugin(options.turnstile),
 
             customSession(async ({ user, session }) => {
@@ -695,24 +595,6 @@ export type AuthSession = AuthInstance["$Infer"]["Session"]["session"];
 export type AuthUser = AuthInstance["$Infer"]["Session"]["user"];
 
 export type ExtendedSession = AuthInstance["$Infer"]["Session"];
-
-export function createOAuthServerMetadata(auth: AuthInstance) {
-    return oauthProviderAuthServerMetadata(auth, {
-        headers: {
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods": "GET",
-        },
-    });
-}
-
-export function createOAuthOpenIDConfigMetadata(auth: AuthInstance) {
-    return oauthProviderOpenIdConfigMetadata(auth, {
-        headers: {
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods": "GET",
-        },
-    });
-}
 
 export { drizzleAdapter } from "better-auth/adapters/drizzle";
 export { sessionUserFields } from "./session-user";

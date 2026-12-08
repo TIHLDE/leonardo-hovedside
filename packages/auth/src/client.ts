@@ -4,15 +4,10 @@ import {
     customSessionClient,
     usernameClient,
 } from "better-auth/client/plugins";
-import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 
 export function createLeonardoAuthClient({ baseUrl }: { baseUrl: string }) {
     return createAuthClient({
         baseURL: baseUrl,
-        plugins: [
-            usernameClient(),
-            customSessionClient<AuthInstance>(),
-            oauthProviderClient(),
-        ],
+        plugins: [usernameClient(), customSessionClient<AuthInstance>()],
     });
 }

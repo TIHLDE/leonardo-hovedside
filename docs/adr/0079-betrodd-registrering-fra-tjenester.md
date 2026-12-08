@@ -4,7 +4,7 @@ Status: godtatt
 
 `POST /user/register` lar en annen tjeneste (i dag Fadderuka) opprette medlemmer. Fadderuka registrerer nye studenter i sitt eget skjema, og opprettet før kontoen i et eldre system, der ingen lenger kunne godkjenne den. Ruta er en tynn innpakning rundt Better Auths `signUpEmail`, ikke en egen admin-opprettelse. Da gjelder brukernavnregler, studentadressekravet, passordregler og bekreftelsesmail likt som på nettsiden. En ekstra vei inn i brukertabellen med egne regler er hvordan systemene gled fra hverandre.
 
-- Bare API-nøkler med `users:create` eller `root`, aldri sesjon eller OAuth-token. Ruta hopper over beviset for at personen eier adressen, og den tilliten hører til nøkkelen.
+- Bare API-nøkler med `users:create` eller `root`, aldri sesjon. Ruta hopper over beviset for at personen eier adressen, og den tilliten hører til nøkkelen.
 - «Betrodd» markeres med `AsyncLocalStorage` (`runTrustedSignUp`): kontoen slipper godkjenningskøen, og et oppgitt brukernavn brukes. Det kan ikke komme fra request-body, for `/sign-up/email` er offentlig, og da kunne hvem som helst kapre en students NTNU-brukernavn.
 - Brukernavnet er normalt e-postens lokaldel (NTNU-brukernavnet, samme nøkkel som ble brukt før). Det kan overstyres fordi mange nye studenter ikke har fått studentadressen ennå, og da oppgir de Feide-brukernavnet.
 - Kollisjon på brukernavn sjekkes eksplisitt, så tjenesten får 409 med en melding den kan vise.

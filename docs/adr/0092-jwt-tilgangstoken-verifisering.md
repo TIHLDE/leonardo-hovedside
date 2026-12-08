@@ -1,6 +1,6 @@
 # 0092. Bearer-token godtas bare som vårt eget access-token, sjekket lokalt
 
-Status: godtatt
+Status: erstattet av ADR-0173
 
 `verifyJWTAccessToken` sjekker signatur mot vår JWKS, og at `iss` og `aud` er en base-URL vi selv ville utstedt under. I stedet for å kopiere Better Auths vertsregler spør vi `resolveBaseURL` hva en forespørsel til den verten ville fått. ID-tokens er signert med samme nøkler, så payloaden må i tillegg ha access-token-formen (`azp`, `scope`, `sid`, og ikke `nonce`/`auth_time`/`acr`). Alt annet gir `null` og fallback til cookie. Token med `sid` hydreres fra databasesesjonen; uten `sid` bygges brukeren fra claims uten databasekall.
 

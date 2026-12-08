@@ -4,12 +4,6 @@ import { createAuth } from ".";
 export default createAuth({
     DANGEROUSLY_SET_INSECURE_HASHING_ALGORITHM: true,
     isDevMode: true,
-    oauth: {
-        pages: {
-            consent: "/consent",
-            login: "/login",
-        },
-    },
     secret: "cli-secret",
     // @ts-expect-error the rest of the services isn't needed when generating dbSchema
     services: {

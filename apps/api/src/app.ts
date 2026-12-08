@@ -1,8 +1,4 @@
 import { env } from "@leonardo/core/env";
-import {
-    createOAuthOpenIDConfigMetadata,
-    createOAuthServerMetadata,
-} from "@leonardo/auth";
 import { Scalar } from "@scalar/hono-api-reference";
 import { Hono } from "hono";
 import { openAPIRouteHandler } from "hono-openapi";
@@ -145,18 +141,6 @@ export const createApp = async (variables?: Variables) => {
                 credentials: true,
             }),
         )
-        .get("/api/auth/.well-known/openid-configuration", (c) => {
-            const { auth } = c.get("ctx");
-            return createOAuthOpenIDConfigMetadata(auth)(c.req.raw);
-        })
-        .get("/.well-known/openid-configuration", (c) => {
-            const { auth } = c.get("ctx");
-            return createOAuthOpenIDConfigMetadata(auth)(c.req.raw);
-        })
-        .get("/.well-known/oauth-authorization-server/api/auth", (c) => {
-            const { auth } = c.get("ctx");
-            return createOAuthServerMetadata(auth)(c.req.raw);
-        })
         .route("/", api)
         .get(
             "/openapi",

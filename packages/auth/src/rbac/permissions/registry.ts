@@ -8,9 +8,6 @@ export const PERMISSION_REGISTRY = {
     "api-keys": {
         actions: ["view", "create", "update", "delete"],
     },
-    "oauth-clients": {
-        actions: ["view", "create", "update", "delete", "manage"],
-    },
 
     events: {
         actions: ["view", "create", "update", "delete", "manage"],

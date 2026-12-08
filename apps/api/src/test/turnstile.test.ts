@@ -26,12 +26,6 @@ describe("Turnstile", () => {
                 cache: ctx.cache,
                 email: ctx.email,
             },
-            oauth: {
-                pages: {
-                    consent: `${env.WEBSITE_URL}/oauth/consent`,
-                    login: `${env.WEBSITE_URL}/login`,
-                },
-            },
             urls: {
                 backend: env.ROOT_URL,
                 frontend: env.WEBSITE_URL,
