@@ -1,4 +1,5 @@
 import { isMemberReadableAsset } from "~/lib/asset/member-readable";
+import { isMemberAudience } from "~/lib/auth";
 import { HTTPAppException } from "~/lib/errors";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
@@ -39,7 +40,7 @@ public than its bytes.`,
         }
 
         if (asset.visibility === "private") {
-            const signedIn = c.get("user") !== undefined;
+            const signedIn = isMemberAudience(c.get("user"));
             if (!signedIn || !(await isMemberReadableAsset(ctx, key))) {
                 throw HTTPAppException.NotFound("Asset");
             }

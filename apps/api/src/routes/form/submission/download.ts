@@ -7,6 +7,11 @@ import { route } from "~/lib/route";
 import { deriveStudyFromGroups, loadStudyGroupRows } from "~/lib/user/study";
 import { requireAuth } from "~/middleware/auth";
 
+export function csvCell(value: string): string {
+    const neutralised = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+    return `"${neutralised.replace(/"/g, '""')}"`;
+}
+
 export const downloadSubmissionsRoute = route().get(
     "/:formId/submissions/download",
     describeRoute({
@@ -146,8 +151,8 @@ export const downloadSubmissionsRoute = route().get(
         });
 
         const csvContent = [
-            headers.map((h) => `"${h}"`).join(","),
-            ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
+            headers.map(csvCell).join(","),
+            ...rows.map((row) => row.map(csvCell).join(",")),
         ].join("\n");
 
         return new Response(csvContent, {

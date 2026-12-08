@@ -39,7 +39,9 @@ export const createRoute = route().post(
 
         const slug = await generateUniqueAlbumSlug(ctx, body.title);
 
-        await claimPrivateAssetUrls(ctx.bucket, [body.imageUrl]);
+        await claimPrivateAssetUrls(ctx.bucket, c.get("user").id, [
+            body.imageUrl,
+        ]);
 
         const [album] = await ctx.db
             .insert(schema.galleryAlbum)

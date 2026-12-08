@@ -133,7 +133,16 @@ export async function createUserSettings(
 ): Promise<StoredUserSettings> {
     const { db } = ctx;
 
-    await claimPrivateAssetUrls(ctx.bucket, [settings.imageUrl]);
+    const existing = await db.query.userSettings.findFirst({
+        where: { userId },
+        columns: { imageUrl: true },
+    });
+    await claimPrivateAssetUrls(
+        ctx.bucket,
+        userId,
+        [settings.imageUrl],
+        [existing?.imageUrl],
+    );
 
     const confirmedAt = new Date();
     const customAllergies = normalizeCustomAllergies(settings.customAllergies);
@@ -188,7 +197,12 @@ export async function updateUserSettings(
         columns: { imageUrl: true },
     });
 
-    await claimPrivateAssetUrls(ctx.bucket, [updates.imageUrl]);
+    await claimPrivateAssetUrls(
+        ctx.bucket,
+        userId,
+        [updates.imageUrl],
+        [previous?.imageUrl],
+    );
 
     const result = await db.transaction(async (tx) => {
         const { allergies, customAllergies, ...settingsUpdates } = updates;

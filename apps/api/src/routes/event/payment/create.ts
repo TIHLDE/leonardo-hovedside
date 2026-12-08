@@ -4,6 +4,7 @@ import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import { and, eq, isNull } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
+import { env } from "~/lib/env";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
 import {
@@ -17,6 +18,15 @@ import {
     createPaymentBodySchema,
     createPaymentResponseSchema,
 } from "../schema";
+
+function isWebsiteUrl(url: string): boolean {
+    const { origin } = new URL(url);
+    if (env.WEBSITE_ORIGINS.includes(origin)) return true;
+    return (
+        env.NODE_ENV !== "production" &&
+        /^http:\/\/localhost(:\d+)?$/.test(origin)
+    );
+}
 
 export const createPaymentRoute = route().post(
     "/:eventId/payment",
@@ -46,6 +56,11 @@ export const createPaymentRoute = route().post(
         const user = c.get("user");
         const userId = user.id;
         const body = c.req.valid("json");
+        if (!isWebsiteUrl(body.returnUrl)) {
+            throw new HTTPException(400, {
+                message: "Betalingen må sende deg tilbake til nettsiden.",
+            });
+        }
         const { db } = c.get("ctx");
 
         const event = await db.query.event.findFirst({

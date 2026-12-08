@@ -1,5 +1,6 @@
 import { type DbRelations, schema } from "@leonardo/db";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { HTTPAppException } from "~/lib/errors";
 import type { StorageService } from "~/lib/storage";
 import { IMAGE_VARIANT_WIDTHS, imageVariantKey } from "./image";
 
@@ -61,11 +62,28 @@ export async function promoteAssetUrls(
 
 export async function claimPrivateAssetUrls(
     bucket: StorageService,
+    userId: string,
     urls: (string | null | undefined)[],
+    alreadyClaimed: (string | null | undefined)[] = [],
 ): Promise<void> {
+    const kept = new Set(
+        alreadyClaimed.map((url) => (url ? assetKeyFromUrl(url) : null)),
+    );
+
     for (const url of urls) {
         const key = url ? assetKeyFromUrl(url) : null;
-        if (!key) continue;
+        if (!key || kept.has(key)) continue;
+
+        const asset = await bucket.getAsset(key);
+        if (
+            !asset ||
+            asset.status !== "staged" ||
+            asset.uploadedById !== userId
+        ) {
+            throw HTTPAppException.BadRequest(
+                "Bildet må lastes opp på nytt før det kan brukes her.",
+            );
+        }
 
         await bucket.promoteAsset(key);
         await bucket.setAssetVisibility(key, "private");

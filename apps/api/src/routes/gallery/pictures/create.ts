@@ -47,6 +47,7 @@ export const createPicturesRoute = route().post(
 
         await claimPrivateAssetUrls(
             ctx.bucket,
+            c.get("user").id,
             pictures.map((p) => p.imageUrl),
         );
 

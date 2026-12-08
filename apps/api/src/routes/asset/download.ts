@@ -7,6 +7,7 @@ import {
     resizeImage,
 } from "~/lib/asset/image";
 import { isMemberReadableAsset } from "~/lib/asset/member-readable";
+import { isMemberAudience } from "~/lib/auth";
 import { HTTPAppException } from "~/lib/errors";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
@@ -68,7 +69,7 @@ parameter is ignored for non-image assets (PDF, GIF).`,
 
         const needsSession = asset.visibility === "private";
         if (needsSession) {
-            const signedIn = c.get("user") !== undefined;
+            const signedIn = isMemberAudience(c.get("user"));
             if (!signedIn || !(await isMemberReadableAsset(ctx, key))) {
                 throw HTTPAppException.NotFound("Asset");
             }

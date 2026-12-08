@@ -166,7 +166,12 @@ export const updateFineRoute = route().patch(
         }
 
         if (body.image !== undefined) {
-            await claimPrivateAssetUrls(bucket, [body.image]);
+            await claimPrivateAssetUrls(
+                bucket,
+                user.id,
+                [body.image],
+                [fine.image],
+            );
             updateData.image = body.image;
         }
 

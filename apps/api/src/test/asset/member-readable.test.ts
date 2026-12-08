@@ -1,4 +1,5 @@
 import { schema } from "@leonardo/db";
+import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import {
     type IntegrationTestContext,
@@ -11,11 +12,13 @@ async function storeAsset(
     ctx: IntegrationTestContext,
     key: string,
     visibility: "public" | "private",
+    uploadedById?: string,
 ) {
     await ctx.bucket.upload(key, BYTES, {
         originalFilename: "bilde.webp",
         contentType: "image/webp",
         visibility,
+        uploadedById,
     });
     return `https://api.industrielldesign.no/api/assets/${key}`;
 }
@@ -160,9 +163,9 @@ describe("assets that require a session", () => {
         "adding a picture to an album marks its asset as needing a session",
         async ({ ctx }) => {
             const key = "uploads/2026/09/opplastet-galleribilde.webp";
-            const url = await storeAsset(ctx, key, "public");
-
             const user = await ctx.utils.createTestUser();
+            const url = await storeAsset(ctx, key, "public", user.id);
+
             await ctx.utils.giveUserPermissions(user, ["galleries:manage"]);
             const client = await ctx.utils.clientForUser(user);
 
@@ -188,6 +191,69 @@ describe("assets that require a session", () => {
             expect((await ctx.app.request(`/api/assets/${key}`)).status).toBe(
                 404,
             );
+        },
+        500_000,
+    );
+});
+
+describe("claiming a picture for a private place", () => {
+    integrationTest(
+        "a picture someone else uploaded cannot be pulled into an album",
+        async ({ ctx }) => {
+            const key = "uploads/2026/09/nyhetsbilde.webp";
+            const uploader = await ctx.utils.createTestUser();
+            const url = await storeAsset(ctx, key, "public", uploader.id);
+            await ctx.bucket.promoteAsset(key);
+
+            const user = await ctx.utils.createTestUser();
+            await ctx.utils.giveUserPermissions(user, ["galleries:manage"]);
+            const client = await ctx.utils.clientForUser(user);
+
+            const [album] = await ctx.db
+                .insert(schema.galleryAlbum)
+                .values({ slug: "lur", title: "Lur" })
+                .returning();
+
+            const response = await client.api.galleries[":slug"].pictures.$post(
+                {
+                    param: { slug: album!.slug },
+                    json: { pictures: [{ imageUrl: url }] },
+                },
+            );
+            expect(response.status).toBe(400);
+
+            const asset = await ctx.db.query.asset.findFirst({
+                where: { key },
+            });
+            expect(asset?.visibility).toBe("public");
+        },
+        500_000,
+    );
+
+    integrationTest(
+        "an account waiting for approval cannot read private pictures",
+        async ({ ctx }) => {
+            const key = "uploads/2026/09/venter-galleri.webp";
+            const url = await storeAsset(ctx, key, "private");
+            const [album] = await ctx.db
+                .insert(schema.galleryAlbum)
+                .values({ slug: "venter", title: "Venter" })
+                .returning();
+            await ctx.db
+                .insert(schema.galleryPicture)
+                .values({ albumId: album!.id, imageUrl: url });
+
+            const pending = await ctx.utils.createTestUser();
+            await ctx.db
+                .update(schema.user)
+                .set({ approvalStatus: "pending" })
+                .where(eq(schema.user.id, pending.id));
+            const client = await ctx.utils.clientForUser(pending);
+
+            const response = await client.api.assets[":key{.+}"].$get({
+                param: { key },
+            });
+            expect(response.status).toBe(404);
         },
         500_000,
     );
