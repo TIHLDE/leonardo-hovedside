@@ -1,4 +1,7 @@
-import { PERMISSIONS_SET, isGroupScopablePermission } from "@photon/auth/rbac";
+import {
+    PERMISSIONS_SET,
+    isGroupScopablePermission,
+} from "@leonardo/auth/rbac";
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 

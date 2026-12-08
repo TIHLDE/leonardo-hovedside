@@ -1,4 +1,4 @@
-import { env } from "@photon/core/env";
+import { env } from "@leonardo/core/env";
 import Bowser from "bowser";
 import type { Context } from "hono";
 import { isbotMatch } from "isbot";

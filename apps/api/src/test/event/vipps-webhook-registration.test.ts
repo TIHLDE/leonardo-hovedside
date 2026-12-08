@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { beforeEach, describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 
@@ -58,8 +58,8 @@ vi.mock("~/lib/cache", () => ({
     }),
 }));
 
-vi.mock("@photon/core/env", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("@photon/core/env")>();
+vi.mock("@leonardo/core/env", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("@leonardo/core/env")>();
     const overrides: Record<string, unknown> = {
         VIPPS_TEST_MODE: false,
         REFRESH_VIPPS_WEBHOOKS: false,

@@ -1,5 +1,5 @@
-import { hasScopedPermission } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { hasScopedPermission } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { and, eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";

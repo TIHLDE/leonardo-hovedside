@@ -180,7 +180,7 @@
 
 /* ── Motion system ────────────────────────────────────────────────────────
    One set of easing + timing tokens so every transition and enter/exit
-   animation across @tihlde/ui reads as a single intentional system rather
+   animation across @leonardo/ui reads as a single intentional system rather
    than a grab-bag of per-component curves. Standardised on the expo-out
    `cubic-bezier(0.22, 1, 0.36, 1)` that a few components (navigation-menu,
    tabs) already used — it starts fast for instant feedback and decelerates

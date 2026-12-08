@@ -1,7 +1,7 @@
 import {
     cohortGroupsByProgramme,
     parseValidStudyPrograms,
-} from "@photon/auth/feide";
+} from "@leonardo/auth/feide";
 import { assert, describe, test } from "vitest";
 
 describe("feide parse valid study programs", () => {

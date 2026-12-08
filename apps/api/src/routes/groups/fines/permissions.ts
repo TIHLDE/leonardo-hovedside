@@ -1,5 +1,5 @@
-import { hasPermission } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { hasPermission } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import type { AppContext } from "~/lib/ctx";

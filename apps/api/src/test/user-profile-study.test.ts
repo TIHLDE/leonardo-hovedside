@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import type { IntegrationTestContext } from "~/test/config/integration";
 import { integrationTest } from "~/test/config/integration";

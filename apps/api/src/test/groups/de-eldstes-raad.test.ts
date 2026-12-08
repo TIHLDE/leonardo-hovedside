@@ -1,8 +1,8 @@
 import {
     DE_ELDSTES_RAAD_SLUG,
     syncDeEldstesRaad,
-} from "@photon/auth/de-eldstes-raad";
-import { type DbRelations, schema } from "@photon/db";
+} from "@leonardo/auth/de-eldstes-raad";
+import { type DbRelations, schema } from "@leonardo/db";
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";

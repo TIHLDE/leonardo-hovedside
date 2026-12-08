@@ -19,7 +19,7 @@ fi
 DUMP="$1"
 IGNORE="${2:-}"
 DB_PACKAGE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONTAINER="photon-compare-baseline-$$"
+CONTAINER="leonardo-compare-baseline-$$"
 PASSWORD="compare"
 WORK="$(mktemp -d)"
 
@@ -55,7 +55,7 @@ done
 
 PORT="$(docker port "$CONTAINER" 5432/tcp | head -n 1 | sed 's/.*://')"
 
-psql_on postgres -c "CREATE ROLE photon" -c "CREATE DATABASE prod" -c "CREATE DATABASE baseline"
+psql_on postgres -c "CREATE ROLE leonardo" -c "CREATE DATABASE prod" -c "CREATE DATABASE baseline"
 
 echo "Restoring $DUMP into prod"
 docker cp "$DUMP" "$CONTAINER:/tmp/prod.dump" >/dev/null

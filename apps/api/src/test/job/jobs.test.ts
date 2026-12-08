@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { startOfTodayInOslo } from "~/lib/oslo-day";
 import { integrationTest } from "~/test/config/integration";

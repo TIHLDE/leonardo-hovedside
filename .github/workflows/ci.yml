@@ -78,7 +78,7 @@ jobs:
               uses: tihlde/tihlde-workflows/.github/setup-bun@86297ca8bce65c80159645100f5e15c34cab76b9 # v1.1.4
 
             - name: Run API test shard
-              run: bun run test -- --filter=@photon/api --log-order=stream -- --shard=${{ matrix.shard }}
+              run: bun run test -- --filter=@leonardo/api --log-order=stream -- --shard=${{ matrix.shard }}
 
     other-tests:
         name: Other Tests
@@ -94,7 +94,7 @@ jobs:
               uses: tihlde/tihlde-workflows/.github/setup-bun@86297ca8bce65c80159645100f5e15c34cab76b9 # v1.1.4
 
             - name: Run non-API tests
-              run: bun run test -- --filter='!@photon/api' --log-order=stream
+              run: bun run test -- --filter='!@leonardo/api' --log-order=stream
 
     docker-image:
         name: Check Docker Image

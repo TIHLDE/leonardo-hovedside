@@ -1,8 +1,8 @@
 import {
     type ObjectStorageService,
     S3ObjectStorageService,
-} from "@photon/core/services/storage";
-import { type DbRelations, schema } from "@photon/db";
+} from "@leonardo/core/services/storage";
+import { type DbRelations, schema } from "@leonardo/db";
 import { EmptyFilter, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { env } from "~/lib/env";

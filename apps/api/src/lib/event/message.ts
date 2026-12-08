@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import type { AppContext } from "~/lib/ctx";

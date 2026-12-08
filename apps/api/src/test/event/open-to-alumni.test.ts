@@ -1,4 +1,4 @@
-import { assignUserRole, createTestingRole } from "@photon/auth/roles";
+import { assignUserRole, createTestingRole } from "@leonardo/auth/roles";
 import { describe, expect } from "vitest";
 import {
     type IntegrationTestContext,

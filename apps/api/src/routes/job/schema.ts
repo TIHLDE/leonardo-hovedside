@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 import {

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { schema } from "@photon/db";
-import type { ApplicationType } from "@photon/db/schema";
+import { schema } from "@leonardo/db";
+import type { ApplicationType } from "@leonardo/db/schema";
 import { EmptyFilter, and, eq, inArray, or } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 import { getUserStudy } from "~/lib/user/study";

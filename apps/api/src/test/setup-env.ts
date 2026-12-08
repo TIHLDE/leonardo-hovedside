@@ -1,4 +1,4 @@
-import type { EnvInput } from "@photon/core/env";
+import type { EnvInput } from "@leonardo/core/env";
 
 type RequiredEnvKey = {
     [Key in keyof EnvInput]-?: undefined extends EnvInput[Key] ? never : Key;

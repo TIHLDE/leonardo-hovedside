@@ -1,4 +1,4 @@
-import type { schema } from "@photon/db";
+import type { schema } from "@leonardo/db";
 
 /** The group fields every søknad view needs alongside the slug. */
 export type ApplicationGroupRef = {

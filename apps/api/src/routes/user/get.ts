@@ -1,4 +1,4 @@
-import { hasPermission } from "@photon/auth/rbac";
+import { hasPermission } from "@leonardo/auth/rbac";
 import { HTTPException } from "hono/http-exception";
 import { isMemberAudience } from "~/lib/auth";
 import { HTTPAppException } from "~/lib/errors";

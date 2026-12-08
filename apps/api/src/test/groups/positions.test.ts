@@ -1,7 +1,7 @@
-import { syncBaselineRoles } from "@photon/auth/feide";
-import { getUserPermissions } from "@photon/auth/rbac";
-import { createTestingRole, getUserRoles } from "@photon/auth/roles";
-import { schema } from "@photon/db";
+import { syncBaselineRoles } from "@leonardo/auth/feide";
+import { getUserPermissions } from "@leonardo/auth/rbac";
+import { createTestingRole, getUserRoles } from "@leonardo/auth/roles";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import {

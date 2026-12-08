@@ -1,11 +1,11 @@
 import { chunk } from "es-toolkit";
-import { fetchWithTimeout } from "@photon/core/http";
-import { schema } from "@photon/db";
+import { fetchWithTimeout } from "@leonardo/core/http";
+import { schema } from "@leonardo/db";
 import {
     PUSH_QUEUE_NAME,
     type QueueJob,
     type WorkerLike,
-} from "@photon/core/services/queue";
+} from "@leonardo/core/services/queue";
 import { inArray } from "drizzle-orm";
 import type { AppContext } from "../ctx";
 import { env } from "../env";

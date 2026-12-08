@@ -1,5 +1,5 @@
-import { syncBaselineRoles } from "@photon/auth/feide";
-import { type DbRelations, schema } from "@photon/db";
+import { syncBaselineRoles } from "@leonardo/auth/feide";
+import { type DbRelations, schema } from "@leonardo/db";
 import { eq, inArray } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";

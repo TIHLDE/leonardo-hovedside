@@ -1,5 +1,5 @@
 {
-    "name": "@photon/docker",
+    "name": "@leonardo/docker",
     "version": "0.0.0",
     "private": true,
     "scripts": {

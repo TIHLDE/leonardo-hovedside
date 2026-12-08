@@ -1,5 +1,5 @@
 {
-    "name": "@photon/auth",
+    "name": "@leonardo/auth",
     "version": "0.0.0",
     "private": true,
     "type": "module",
@@ -19,9 +19,9 @@
     },
     "dependencies": {
         "@better-auth/oauth-provider": "catalog:backend",
-        "@photon/core": "workspace:*",
-        "@photon/db": "workspace:*",
-        "@photon/email": "workspace:*",
+        "@leonardo/core": "workspace:*",
+        "@leonardo/db": "workspace:*",
+        "@leonardo/email": "workspace:*",
         "better-auth": "catalog:backend",
         "drizzle-orm": "catalog:backend",
         "es-toolkit": "catalog:",
@@ -29,7 +29,7 @@
         "zod": "catalog:"
     },
     "devDependencies": {
-        "@photon/tsconfig": "workspace:*",
+        "@leonardo/tsconfig": "workspace:*",
         "@types/node": "catalog:",
         "typescript": "catalog:"
     }

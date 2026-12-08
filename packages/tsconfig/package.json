@@ -1,5 +1,5 @@
 {
-    "name": "@photon/tsconfig",
+    "name": "@leonardo/tsconfig",
     "version": "0.0.0",
     "private": true,
     "license": "MIT",

@@ -7,7 +7,7 @@
                 "docker rm -f postgres-mcp 2>/dev/null; docker run -i --rm --name postgres-mcp -e DATABASE_URI=\"$DATABASE_URI\" crystaldba/postgres-mcp --access-mode=unrestricted"
             ],
             "env": {
-                "DATABASE_URI": "postgresql://postgres:password@localhost:5432/photon_db"
+                "DATABASE_URI": "postgresql://postgres:password@localhost:5432/leonardo_db"
             }
         }
     }

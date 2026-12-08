@@ -1,6 +1,6 @@
 import { delay } from "es-toolkit";
-import { PAYMENT_QUEUE_NAME } from "@photon/core/services/queue";
-import { schema } from "@photon/db";
+import { PAYMENT_QUEUE_NAME } from "@leonardo/core/services/queue";
+import { schema } from "@leonardo/db";
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import type { PaymentTimerJobData } from "~/lib/event/payment";

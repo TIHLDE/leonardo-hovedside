@@ -1,4 +1,4 @@
-import { AuthUser } from "@photon/auth";
+import { AuthUser } from "@leonardo/auth";
 
 /**
  * Get the bearer token from the Authorization header

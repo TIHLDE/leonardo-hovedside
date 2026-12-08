@@ -1,6 +1,6 @@
-import { assignUserRole, removeUserRole } from "@photon/auth/roles";
-import { env } from "@photon/core/env";
-import { schema } from "@photon/db";
+import { assignUserRole, removeUserRole } from "@leonardo/auth/roles";
+import { env } from "@leonardo/core/env";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";

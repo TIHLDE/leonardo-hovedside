@@ -1,4 +1,4 @@
-import { withFrontendCallback } from "@photon/auth";
+import { withFrontendCallback } from "@leonardo/auth";
 import { describe, expect, it } from "vitest";
 
 const FRONTEND = "https://tihlde.org";

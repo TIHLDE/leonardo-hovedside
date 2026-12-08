@@ -14,8 +14,8 @@
         "dev": {
             "dependsOn": [
                 "^build",
-                "@photon/docker#dev:up",
-                "@photon/db#db:push"
+                "@leonardo/docker#dev:up",
+                "@leonardo/db#db:push"
             ],
             "persistent": true
         },
@@ -52,17 +52,17 @@
             "passThroughEnv": ["MAX_TEST_WORKERS"]
         },
         "db:push": {
-            "dependsOn": ["@photon/docker#dev:up"],
+            "dependsOn": ["@leonardo/docker#dev:up"],
             "cache": false,
             "interactive": true
         },
         "db:generate": { "cache": false },
         "db:migrate": {
-            "dependsOn": ["@photon/docker#dev:up"],
+            "dependsOn": ["@leonardo/docker#dev:up"],
             "cache": false
         },
         "db:studio": {
-            "dependsOn": ["@photon/docker#dev:up"],
+            "dependsOn": ["@leonardo/docker#dev:up"],
             "persistent": true
         },
         "db:check": { "cache": false },

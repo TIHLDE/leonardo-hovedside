@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { env } from "@photon/core/env";
-import { schema } from "@photon/db";
+import { env } from "@leonardo/core/env";
+import { schema } from "@leonardo/db";
 import type { AppContext } from "~/lib/ctx";
 
 /** 32 tilfeldige byte i base64url — 43 tegn, umulig å gjette. */

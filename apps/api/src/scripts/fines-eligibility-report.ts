@@ -30,8 +30,8 @@
  * into a terminal that may be shared on a screen.
  */
 
-import { env } from "@photon/core/env";
-import { DISABLED_TIMEOUTS, createDb, schema } from "@photon/db";
+import { env } from "@leonardo/core/env";
+import { DISABLED_TIMEOUTS, createDb, schema } from "@leonardo/db";
 import { and, asc, eq } from "drizzle-orm";
 
 /**

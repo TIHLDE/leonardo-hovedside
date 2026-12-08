@@ -1,5 +1,5 @@
-import type { EmailQueueJobData } from "@photon/core/services/email";
-import { EMAIL_QUEUE_NAME } from "@photon/core/services/queue";
+import type { EmailQueueJobData } from "@leonardo/core/services/email";
+import { EMAIL_QUEUE_NAME } from "@leonardo/core/services/queue";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 

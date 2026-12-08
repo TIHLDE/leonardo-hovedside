@@ -1,8 +1,8 @@
 name: production
 
 services:
-    photon.tihlde.org:
-        container_name: photon.tihlde.org
+    leonardo-hovedside:
+        container_name: leonardo-hovedside
         build:
             context: ../..
             dockerfile: infra/docker/Dockerfile
@@ -12,9 +12,9 @@ services:
         env_file:
             - "../../.env"
         depends_on:
-            - photon.tihlde.org-redis
-    photon.tihlde.org-redis:
-        container_name: photon.tihlde.org-redis
+            - leonardo-hovedside-redis
+    leonardo-hovedside-redis:
+        container_name: leonardo-hovedside-redis
         image: redis:alpine
         pull_policy: always
         restart: unless-stopped

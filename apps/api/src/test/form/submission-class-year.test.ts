@@ -1,5 +1,5 @@
-import { currentAcademicYear } from "@photon/auth/feide";
-import { schema } from "@photon/db";
+import { currentAcademicYear } from "@leonardo/auth/feide";
+import { schema } from "@leonardo/db";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 

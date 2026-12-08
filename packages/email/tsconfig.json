@@ -1,5 +1,5 @@
 {
-    "extends": "@photon/tsconfig/node/bundler.json",
+    "extends": "@leonardo/tsconfig/node/bundler.json",
     "compilerOptions": {
         "jsx": "react",
         "outDir": "./dist",

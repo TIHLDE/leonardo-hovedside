@@ -1,4 +1,4 @@
-import { buildEventSlugBase, slugifyText } from "@photon/core/slug";
+import { buildEventSlugBase, slugifyText } from "@leonardo/core/slug";
 import { describe, expect, it } from "vitest";
 
 describe("slugifyText", () => {

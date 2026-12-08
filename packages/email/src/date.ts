@@ -5,7 +5,7 @@
  * `toLocaleDateString` dates a late-evening event to the day before for the
  * member reading it. Every date in an email goes through here.
  *
- * This package cannot import `@photon/core` — core depends on it, not the
+ * This package cannot import `@leonardo/core` — core depends on it, not the
  * other way around — so the helper lives here rather than in a shared package.
  */
 

@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { EmptyFilter, and, eq, gte, ilike, lte, or } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import type z from "zod";

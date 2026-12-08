@@ -1,9 +1,9 @@
-name: "photon_dev"
+name: "leonardo_dev"
 
 services:
-    photon_dev_db:
+    leonardo_dev_db:
         image: postgres:17.6
-        container_name: photon_dev_db
+        container_name: leonardo_dev_db
         restart: unless-stopped
         environment:
             POSTGRES_USER: ${POSTGRES_USER}
@@ -19,9 +19,9 @@ services:
             timeout: 5s
             retries: 5
 
-    photon_dev_mail_sink:
+    leonardo_dev_mail_sink:
         image: axllent/mailpit:v1.27
-        container_name: photon_dev_mail_sink
+        container_name: leonardo_dev_mail_sink
         restart: unless-stopped
         ports:
             - "8025:8025"
@@ -34,9 +34,9 @@ services:
             MP_SMTP_AUTH_ACCEPT_ANY: 1
             MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
-    photon_dev_redis:
+    leonardo_dev_redis:
         image: redis:7.4-alpine
-        container_name: photon_dev_redis
+        container_name: leonardo_dev_redis
         restart: unless-stopped
         ports:
             - "6379:6379"
@@ -49,9 +49,9 @@ services:
             timeout: 5s
             retries: 5
 
-    photon_dev_rustfs:
+    leonardo_dev_rustfs:
         image: rustfs/rustfs:latest
-        container_name: photon_dev_rustfs
+        container_name: leonardo_dev_rustfs
         restart: unless-stopped
         ports:
             - "9000:9000"

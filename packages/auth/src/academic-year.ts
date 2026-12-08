@@ -3,7 +3,7 @@
  * kvark.
  *
  * This module deliberately has no imports: kvark bundles it for the browser,
- * so anything reaching for `@photon/db` or node built-ins here would break the
+ * so anything reaching for `@leonardo/db` or node built-ins here would break the
  * frontend build.
  */
 

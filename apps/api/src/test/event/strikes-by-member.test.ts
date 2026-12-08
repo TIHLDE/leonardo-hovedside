@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { sumBy } from "es-toolkit";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";

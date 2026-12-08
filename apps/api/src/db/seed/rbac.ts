@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 
@@ -27,7 +27,7 @@ import type { AppContext } from "~/lib/ctx";
 
 /** The permission set each managed role is supposed to hold. */
 async function managedRolePermissions(): Promise<Record<string, string[]>> {
-    const { PERMISSIONS } = await import("@photon/auth/rbac");
+    const { PERMISSIONS } = await import("@leonardo/auth/rbac");
 
     return {
         root: Array.from(PERMISSIONS),
@@ -65,7 +65,7 @@ export async function backfillRolePermissions({ db }: AppContext) {
 export default async ({ db }: AppContext) => {
     // Positions are Discord-style: higher number = higher in the hierarchy.
     // Only used by the roles API's "you cannot touch someone above you" guard.
-    const { PERMISSIONS } = await import("@photon/auth/rbac");
+    const { PERMISSIONS } = await import("@leonardo/auth/rbac");
 
     await db
         .insert(schema.role)

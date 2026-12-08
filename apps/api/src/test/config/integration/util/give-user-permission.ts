@@ -1,5 +1,5 @@
-import type { Permission } from "@photon/auth/rbac";
-import { assignUserRole, createTestingRole } from "@photon/auth/roles";
+import type { Permission } from "@leonardo/auth/rbac";
+import { assignUserRole, createTestingRole } from "@leonardo/auth/roles";
 import type { UserWithRole } from "better-auth/plugins";
 import type { TestUtilContext } from ".";
 

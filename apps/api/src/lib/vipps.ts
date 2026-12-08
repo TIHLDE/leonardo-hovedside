@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { type DbRelations, schema } from "@photon/db";
+import { type DbRelations, schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Client, type GetPaymentResponse } from "@vippsmobilepay/sdk";

@@ -1,6 +1,6 @@
-import { hasPermission } from "@photon/auth/rbac";
-import { getRoleById, getUserHighestRolePosition } from "@photon/auth/roles";
-import { schema } from "@photon/db";
+import { hasPermission } from "@leonardo/auth/rbac";
+import { getRoleById, getUserHighestRolePosition } from "@leonardo/auth/roles";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";

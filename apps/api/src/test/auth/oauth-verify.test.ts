@@ -1,5 +1,5 @@
-import type { AuthInstance } from "@photon/auth";
-import { verifyJWTAccessToken } from "@photon/auth/oauth-verify";
+import type { AuthInstance } from "@leonardo/auth";
+import { verifyJWTAccessToken } from "@leonardo/auth/oauth-verify";
 import { SignJWT, exportJWK, generateKeyPair } from "jose";
 import type { JWTPayload } from "jose";
 import { beforeAll, describe, expect, test } from "vitest";

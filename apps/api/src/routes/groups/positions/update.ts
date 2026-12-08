@@ -1,5 +1,5 @@
-import { isGroupScopablePermission } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { isGroupScopablePermission } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";

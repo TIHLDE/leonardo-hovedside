@@ -1,7 +1,7 @@
 import {
     type RedisClient,
     createRedisClient,
-} from "@photon/core/services/cache";
+} from "@leonardo/core/services/cache";
 import { env } from "./env";
 
 let redisInstance: RedisClient | null = null;

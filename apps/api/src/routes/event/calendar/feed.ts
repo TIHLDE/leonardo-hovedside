@@ -1,5 +1,5 @@
-import { env } from "@photon/core/env";
-import { schema } from "@photon/db";
+import { env } from "@leonardo/core/env";
+import { schema } from "@leonardo/db";
 import { and, asc, eq, gte, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";

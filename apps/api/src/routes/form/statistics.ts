@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { HTTPException } from "hono/http-exception";
 import { calculateFormStatistics, canManageForm } from "~/lib/form/service";
 import { describeRoute } from "~/lib/openapi";

@@ -77,7 +77,7 @@ export function buildICalendar(calendar: ICalCalendar): string {
     const lines: string[] = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        `PRODID:-//${calendar.productId}//Photon//NO`,
+        `PRODID:-//${calendar.productId}//Leonardo//NO`,
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         `X-WR-CALNAME:${escapeText(calendar.name)}`,

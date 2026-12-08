@@ -1,5 +1,5 @@
-import { assignUserRole, removeUserRole } from "@photon/auth/roles";
-import { schema } from "@photon/db";
+import { assignUserRole, removeUserRole } from "@leonardo/auth/roles";
+import { schema } from "@leonardo/db";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";

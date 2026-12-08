@@ -1,5 +1,5 @@
-import { schema } from "@photon/db";
-import type { RegistrationStatus } from "@photon/db/schema";
+import { schema } from "@leonardo/db";
+import type { RegistrationStatus } from "@leonardo/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
 import type { AppContext } from "../ctx";
 import { env } from "../env";

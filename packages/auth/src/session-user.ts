@@ -1,5 +1,5 @@
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { DbRelations } from "@photon/db";
+import type { DbRelations } from "@leonardo/db";
 import { isFeideCheckCurrent } from "./feide";
 
 /**

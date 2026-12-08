@@ -1,11 +1,11 @@
-import { buildEventSlugBase } from "@photon/core/slug";
-import { type DbTransaction, schema } from "@photon/db";
+import { buildEventSlugBase } from "@leonardo/core/slug";
+import { type DbTransaction, schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 
 /**
  * Generates a unique slug for an event from its title and start date.
  *
- * The stem — title plus date — comes from `@photon/core/slug`, shared with the
+ * The stem — title plus date — comes from `@leonardo/core/slug`, shared with the
  * Lepton migration so imported and newly created events cannot drift into
  * different url formats.
  *

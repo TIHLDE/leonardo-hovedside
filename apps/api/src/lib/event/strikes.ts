@@ -1,6 +1,6 @@
 import { sumBy } from "es-toolkit";
-import type { DbRelations } from "@photon/db";
-import { schema } from "@photon/db";
+import type { DbRelations } from "@leonardo/db";
+import { schema } from "@leonardo/db";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 

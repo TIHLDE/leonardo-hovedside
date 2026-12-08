@@ -1,12 +1,12 @@
-import { type AuthInstance, createAuth, drizzleAdapter } from "@photon/auth";
+import { type AuthInstance, createAuth, drizzleAdapter } from "@leonardo/auth";
 import {
     InMemoryQueueService,
     QueueManager,
     type QueueService,
-} from "@photon/core/services/queue";
-import { InMemoryObjectStorageService } from "@photon/core/services/storage";
-import { env } from "@photon/core/env";
-import { type DbRelations, createDb, schema } from "@photon/db";
+} from "@leonardo/core/services/queue";
+import { InMemoryObjectStorageService } from "@leonardo/core/services/storage";
+import { env } from "@leonardo/core/env";
+import { type DbRelations, createDb, schema } from "@leonardo/db";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { type ApiKeyService, createApiKeyService } from "./service/api-key";
 import {
@@ -20,8 +20,8 @@ import {
     SMTPEmailService,
     type CacheService,
     type EmailService,
-} from "@photon/core/services";
-import { RedisCache, InMemoryCache } from "@photon/core/services/cache";
+} from "@leonardo/core/services";
+import { RedisCache, InMemoryCache } from "@leonardo/core/services/cache";
 
 /**
  * Application context containing all external service dependencies.

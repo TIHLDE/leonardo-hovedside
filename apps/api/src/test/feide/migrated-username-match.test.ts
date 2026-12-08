@@ -1,5 +1,5 @@
-import { feideUsernameOf, resolveMigratedEmail } from "@photon/auth/feide";
-import { schema } from "@photon/db";
+import { feideUsernameOf, resolveMigratedEmail } from "@leonardo/auth/feide";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { integrationTest } from "~/test/config/integration";

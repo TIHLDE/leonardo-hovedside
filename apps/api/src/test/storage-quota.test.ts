@@ -15,7 +15,7 @@ function quotaExceededError(): Error {
         Code: "QuotaExceeded",
         $fault: "client",
         $metadata: { httpStatusCode: 403, attempts: 1 },
-        BucketName: "photon-files",
+        BucketName: "leonardo-files",
     });
 }
 

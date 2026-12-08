@@ -1,4 +1,4 @@
-import { deleteRole } from "@photon/auth/roles";
+import { deleteRole } from "@leonardo/auth/roles";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";

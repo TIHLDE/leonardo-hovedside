@@ -1,8 +1,8 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import {
     applicationBudgetTypeVariants,
     applicationCaseTypeVariants,
-} from "@photon/db/schema";
+} from "@leonardo/db/schema";
 import { asc } from "drizzle-orm";
 import {
     financeEmailForGroup,

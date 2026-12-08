@@ -1,5 +1,5 @@
 {
-    "name": "@photon/core",
+    "name": "@leonardo/core",
     "version": "0.0.0",
     "private": true,
     "type": "module",
@@ -17,7 +17,7 @@
     "dependencies": {
         "@aws-sdk/client-s3": "^3.927.0",
         "@dotenvx/dotenvx": "catalog:backend",
-        "@photon/email": "workspace:*",
+        "@leonardo/email": "workspace:*",
         "bullmq": "catalog:backend",
         "es-toolkit": "catalog:",
         "nodemailer": "^9.0.5",
@@ -25,7 +25,7 @@
         "zod": "catalog:"
     },
     "devDependencies": {
-        "@photon/tsconfig": "workspace:*",
+        "@leonardo/tsconfig": "workspace:*",
         "@types/node": "catalog:",
         "@types/nodemailer": "^7.0.1",
         "typescript": "catalog:"

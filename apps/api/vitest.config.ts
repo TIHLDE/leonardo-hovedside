@@ -24,7 +24,7 @@ export default defineConfig({
         maxConcurrency: 1,
         server: {
             deps: {
-                inline: [/@photon\//],
+                inline: [/@leonardo\//],
             },
         },
     },

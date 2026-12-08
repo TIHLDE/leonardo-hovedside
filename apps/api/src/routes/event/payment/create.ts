@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type DbSchema, schema } from "@photon/db";
+import { type DbSchema, schema } from "@leonardo/db";
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import { and, eq, isNull } from "drizzle-orm";
 import { validator } from "hono-openapi";

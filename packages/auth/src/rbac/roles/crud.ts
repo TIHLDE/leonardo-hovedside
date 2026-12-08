@@ -7,8 +7,8 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { DbRelations, DbTransaction } from "@photon/db";
-import { role } from "@photon/db/schema";
+import type { DbRelations, DbTransaction } from "@leonardo/db";
+import { role } from "@leonardo/db/schema";
 
 type DbCtx = { db: NodePgDatabase<DbRelations> };
 import { getUserHighestRolePosition } from "./hierarchy";

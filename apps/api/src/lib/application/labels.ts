@@ -3,7 +3,7 @@ import type {
     ApplicationCaseType,
     ApplicationStatus,
     ApplicationType,
-} from "@photon/db/schema";
+} from "@leonardo/db/schema";
 
 /**
  * Norwegian labels for the søknad enums. The database stores English

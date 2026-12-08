@@ -3,8 +3,8 @@ import {
     getUserHighestRolePosition,
     assignUserRole,
     removeUserRole,
-} from "@photon/auth/roles";
-import { schema } from "@photon/db";
+} from "@leonardo/auth/roles";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { validator } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";

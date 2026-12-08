@@ -8,8 +8,8 @@ import { genericOAuth, type GenericOAuthUserInfo } from "better-auth/plugins";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { AnyColumn, SQL } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { DbRelations } from "@photon/db";
-import type { Campus, StudyYearSource } from "@photon/db/schema";
+import type { DbRelations } from "@leonardo/db";
+import type { Campus, StudyYearSource } from "@leonardo/db/schema";
 import {
     account,
     group,
@@ -20,9 +20,9 @@ import {
     studyProgramMembership,
     user,
     userRole,
-} from "@photon/db/schema";
-import { env } from "@photon/core/env";
-import { fetchWithTimeout } from "@photon/core/http";
+} from "@leonardo/db/schema";
+import { env } from "@leonardo/core/env";
+import { fetchWithTimeout } from "@leonardo/core/http";
 import {
     currentAcademicYear,
     isMasterStudySlug,

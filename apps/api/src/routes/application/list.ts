@@ -1,4 +1,4 @@
-import { applicationTypeVariants } from "@photon/db/schema";
+import { applicationTypeVariants } from "@leonardo/db/schema";
 import { validator } from "hono-openapi";
 import {
     ALL_VIEW_PERMISSIONS,

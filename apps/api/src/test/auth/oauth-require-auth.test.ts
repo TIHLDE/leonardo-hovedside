@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
-import type { AuthSession, AuthUser } from "@photon/auth";
-import { env } from "@photon/core/env";
+import type { AuthSession, AuthUser } from "@leonardo/auth";
+import { env } from "@leonardo/core/env";
 import { Hono } from "hono";
 import { describe, expect } from "vitest";
 import type { AppContext } from "~/lib/ctx";

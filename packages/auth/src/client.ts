@@ -6,7 +6,7 @@ import {
 } from "better-auth/client/plugins";
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 
-export function createPhotonAuthClient({ baseUrl }: { baseUrl: string }) {
+export function createLeonardoAuthClient({ baseUrl }: { baseUrl: string }) {
     return createAuthClient({
         baseURL: baseUrl,
         plugins: [

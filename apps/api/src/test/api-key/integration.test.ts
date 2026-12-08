@@ -46,8 +46,8 @@ integrationTest(
 
         // Verify full key is returned once
         expect(createdKey.key).toBeDefined();
-        expect(createdKey.key).toMatch(/^photon_/);
-        expect(createdKey.keyPrefix).toBe(createdKey.key.substring(0, 12));
+        expect(createdKey.key).toMatch(/^leonardo_/);
+        expect(createdKey.keyPrefix).toBe(createdKey.key.substring(0, 14));
 
         const apiKeyId = createdKey.id;
         const fullKey = createdKey.key;
@@ -78,7 +78,7 @@ integrationTest(
             "api-keys"
         ].validate.$post({
             json: {
-                key: "photon_invalidkeyhere",
+                key: "leonardo_invalidkeyhere",
             },
         });
 
@@ -167,7 +167,7 @@ integrationTest(
 
         // Verify new key is returned
         expect(regeneratedKey.key).toBeDefined();
-        expect(regeneratedKey.key).toMatch(/^photon_/);
+        expect(regeneratedKey.key).toMatch(/^leonardo_/);
         expect(regeneratedKey.key).not.toBe(fullKey); // Different from original
 
         // Verify metadata preserved

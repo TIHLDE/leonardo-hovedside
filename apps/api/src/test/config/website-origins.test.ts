@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseEnv } from "@photon/core/env";
+import { parseEnv } from "@leonardo/core/env";
 
 /**
  * WEBSITE_ORIGINS is the set of frontend origins the API accepts, both for

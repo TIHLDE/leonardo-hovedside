@@ -1,6 +1,6 @@
-import { createAuth, drizzleAdapter, runTrustedSignUp } from "@photon/auth";
-import { env } from "@photon/core/env";
-import { schema } from "@photon/db";
+import { createAuth, drizzleAdapter, runTrustedSignUp } from "@leonardo/auth";
+import { env } from "@leonardo/core/env";
+import { schema } from "@leonardo/db";
 import { afterEach, describe, expect, vi } from "vitest";
 import {
     type IntegrationTestContext,

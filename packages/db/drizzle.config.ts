@@ -1,5 +1,5 @@
 import { defineConfig } from "drizzle-kit";
-import { env } from "@photon/core/env";
+import { env } from "@leonardo/core/env";
 
 export default defineConfig({
     out: "./drizzle",

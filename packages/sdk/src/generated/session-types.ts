@@ -1,4 +1,4 @@
-// Auto-generated from @photon/auth — do not edit manually.
+// Auto-generated from @leonardo/auth — do not edit manually.
 // Source of truth: packages/auth/src/index.ts (customSession plugin)
 // Regenerate: bun run scripts/generate-session-types.ts
 

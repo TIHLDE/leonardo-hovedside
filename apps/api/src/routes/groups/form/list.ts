@@ -1,5 +1,5 @@
-import { hasScopedPermission } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { hasScopedPermission } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { HTTPException } from "hono/http-exception";
 import { isGroupFormOpen, userHasSubmitted } from "~/lib/form/service";
 import { assertGroupVisible } from "~/lib/group";

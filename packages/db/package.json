@@ -1,5 +1,5 @@
 {
-    "name": "@photon/db",
+    "name": "@leonardo/db",
     "version": "0.0.0",
     "private": true,
     "type": "module",
@@ -21,8 +21,8 @@
         "pg": "catalog:backend"
     },
     "devDependencies": {
-        "@photon/core": "workspace:*",
-        "@photon/tsconfig": "workspace:*",
+        "@leonardo/core": "workspace:*",
+        "@leonardo/tsconfig": "workspace:*",
         "@types/pg": "catalog:backend",
         "drizzle-kit": "catalog:backend",
         "typescript": "catalog:"

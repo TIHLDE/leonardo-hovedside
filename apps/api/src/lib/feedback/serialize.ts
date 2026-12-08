@@ -1,6 +1,6 @@
-import { hasPermission } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
-import type { FeedbackStatus, FeedbackType } from "@photon/db/schema";
+import { hasPermission } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
+import type { FeedbackStatus, FeedbackType } from "@leonardo/db/schema";
 import { type SQL, asc, eq, sql } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 import { userImage } from "~/lib/user/avatar";

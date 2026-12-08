@@ -1,11 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { DbRelations } from "@photon/db";
+import type { DbRelations } from "@leonardo/db";
 import {
     group,
     groupMembership,
     groupMembershipHistory,
-} from "@photon/db/schema";
+} from "@leonardo/db/schema";
 
 /**
  * De Eldstes Raad: the private group for those who have carried one of

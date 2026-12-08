@@ -28,12 +28,12 @@
  * })
  */
 
-import type { AuthSession, AuthUser } from "@photon/auth";
+import type { AuthSession, AuthUser } from "@leonardo/auth";
 import {
     hasPermission,
     hasPermissionInAnyGroupScope,
     hasScopedPermission,
-} from "@photon/auth/rbac";
+} from "@leonardo/auth/rbac";
 import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";

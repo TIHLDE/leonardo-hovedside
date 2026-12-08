@@ -1,4 +1,4 @@
-import { startQueuedEmailWorker } from "@photon/core/services/email";
+import { startQueuedEmailWorker } from "@leonardo/core/services/email";
 import cron from "node-cron";
 import { startAssetCleanupCron } from "./asset/worker";
 import type { AppContext } from "./ctx";

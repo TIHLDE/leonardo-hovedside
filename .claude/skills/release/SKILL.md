@@ -1,11 +1,11 @@
 ---
 name: release
-description: Slipp en ny prod-release av Photon ved å lage en datobasert release-tag på main. Bruk når noen sier "release", "slipp ny versjon", "deploy til prod", "ship dette", "lag en tag" eller ber om å få dagens main ut i produksjon. Dekker også hvordan man ruller tilbake til en tidligere release.
+description: Slipp en ny prod-release av Leonardo-hovedside ved å lage en datobasert release-tag på main. Bruk når noen sier "release", "slipp ny versjon", "deploy til prod", "ship dette", "lag en tag" eller ber om å få dagens main ut i produksjon. Dekker også hvordan man ruller tilbake til en tidligere release.
 ---
 
 # Release (tag-basert)
 
-Photon har **én branch: `main`**. Ingen dev-branch, ingen merge-strategi å huske. En release er en tag.
+Leonardo-hovedside har **én branch: `main`**. Ingen dev-branch, ingen merge-strategi å huske. En release er en tag.
 
 - Alt arbeid: feature-branch → PR → `main`. CI kjører på PR-en.
 - En release: en tag på `main` med formatet `<YYYY-MM-DD>.release-<n>` (f.eks. `2026-08-08.release-1`, `2026-08-08.release-2`, `2026-08-09.release-1`).
@@ -25,7 +25,7 @@ Det sjekker at du står på `main`, at treet er rent, og at `main` er i synk med
 **Skriptet sjekker ikke CI.** Det må du gjøre selv før du tagger. Merge-commiten på `main` har typisk fortsatt testene kjørende i flere minutter etter at PR-en gikk inn, og det er den commiten taggen peker på:
 
 ```bash
-gh api "repos/TIHLDE/Photon/commits/<sha>/check-runs" \
+gh api "repos/TIHLDE/leonardo-hovedside/commits/<sha>/check-runs" \
   --jq '[.check_runs[] | "\(.name): \(.conclusion // .status)"] | join("\n")'
 ```
 
@@ -67,7 +67,7 @@ Ingen revert-commit nødvendig — Drift kan peke på et tidligere image, siden 
 git tag --list '*.release-*' --sort=-creatordate | head -5
 ```
 
-Finn taggen som var grønn, og be Drift deploye `ghcr.io/tihlde/photon:<tag>`. Er problemet i koden, fiks det på `main` som vanlig via PR og slipp en ny release oppå.
+Finn taggen som var grønn, og be Drift deploye `ghcr.io/tihlde/leonardo-hovedside:<tag>`. Er problemet i koden, fiks det på `main` som vanlig via PR og slipp en ny release oppå.
 
 ### Rollback uten Drift-tilgang
 

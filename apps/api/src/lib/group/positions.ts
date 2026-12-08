@@ -12,8 +12,8 @@ import {
     getUserPermissions,
     hasPermission,
     hasScopedPermission,
-} from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+} from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 import { isGroupLeader } from "./index";

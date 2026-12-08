@@ -2,7 +2,7 @@ import {
     feedbackStatusVariants,
     feedbackTypeVariants,
     feedbackVoteValueVariants,
-} from "@photon/db/schema";
+} from "@leonardo/db/schema";
 import z from "zod";
 import { Schema } from "~/lib/openapi";
 import { PagniationResponseSchema } from "~/middleware/pagination";

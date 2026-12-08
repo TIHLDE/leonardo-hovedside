@@ -6,9 +6,9 @@
  * - Managing group-scoped permissions
  */
 
-import { syncDeEldstesRaad } from "@photon/auth/de-eldstes-raad";
-import { hasPermission, hasScopedPermission } from "@photon/auth/rbac";
-import { type DbSchema, schema } from "@photon/db";
+import { syncDeEldstesRaad } from "@leonardo/auth/de-eldstes-raad";
+import { hasPermission, hasScopedPermission } from "@leonardo/auth/rbac";
+import { type DbSchema, schema } from "@leonardo/db";
 import { type InferSelectModel, and, eq, inArray, ne } from "drizzle-orm";
 import type { AppContext } from "~/lib/ctx";
 import { HTTPAppException } from "~/lib/errors";

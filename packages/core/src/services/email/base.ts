@@ -1,9 +1,9 @@
-import { toPlainText } from "@photon/email";
+import { toPlainText } from "@leonardo/email";
 import {
     type EmailTemplateName,
     type EmailTemplateOptions,
     renderEmailTemplate,
-} from "@photon/email/templates";
+} from "@leonardo/email/templates";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { env } from "../../env";
 

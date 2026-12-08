@@ -3,8 +3,8 @@ import {
     parseValidStudyPrograms,
     partitionByCampus,
     resolveCampus,
-} from "@photon/auth/feide";
-import { type DbRelations, schema } from "@photon/db";
+} from "@leonardo/auth/feide";
+import { type DbRelations, schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";

@@ -1,5 +1,5 @@
-import { hasPermission } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { hasPermission } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { asc, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { isGroupMember } from "~/lib/group";

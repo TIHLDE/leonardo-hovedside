@@ -1,5 +1,5 @@
-import { confirmCampus, keepExistingMemberships } from "@photon/auth/feide";
-import { type DbRelations, schema } from "@photon/db";
+import { confirmCampus, keepExistingMemberships } from "@leonardo/auth/feide";
+import { type DbRelations, schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { describe, expect } from "vitest";

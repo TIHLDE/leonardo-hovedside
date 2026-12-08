@@ -1,5 +1,5 @@
-import { hasPermission } from "@photon/auth/rbac";
-import { schema } from "@photon/db";
+import { hasPermission } from "@leonardo/auth/rbac";
+import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import {

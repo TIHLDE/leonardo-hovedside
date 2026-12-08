@@ -3,7 +3,7 @@ import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
-import { type DbRelations, relations } from "@photon/db";
+import { type DbRelations, relations } from "@leonardo/db";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -52,7 +52,7 @@ async function getMigratedBaselinePath(): Promise<string> {
         );
     }
 
-    const baselineDir = join(tmpdir(), "photon-api-pglite");
+    const baselineDir = join(tmpdir(), "leonardo-api-pglite");
     const baselinePath = join(baselineDir, `${hash.digest("hex")}.tar`);
 
     try {

@@ -15,7 +15,7 @@ import {
     userCanManageUser,
     userHasAnyRole,
     userHasRole,
-} from "@photon/auth/roles";
+} from "@leonardo/auth/roles";
 import { describe, expect } from "vitest";
 import { integrationTest } from "~/test/config/integration";
 

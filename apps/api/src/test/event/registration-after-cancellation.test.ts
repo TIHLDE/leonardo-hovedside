@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { and, eq } from "drizzle-orm";
 import { describe, expect, vi } from "vitest";
 import { handlePaymentExpiration } from "~/lib/event/payment";

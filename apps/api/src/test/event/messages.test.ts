@@ -1,7 +1,10 @@
-import type { EmailQueueJobData } from "@photon/core/services/email";
-import { EMAIL_QUEUE_NAME, PUSH_QUEUE_NAME } from "@photon/core/services/queue";
-import { schema } from "@photon/db";
-import type { RegistrationStatus } from "@photon/db/schema";
+import type { EmailQueueJobData } from "@leonardo/core/services/email";
+import {
+    EMAIL_QUEUE_NAME,
+    PUSH_QUEUE_NAME,
+} from "@leonardo/core/services/queue";
+import { schema } from "@leonardo/db";
+import type { RegistrationStatus } from "@leonardo/db/schema";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 import {

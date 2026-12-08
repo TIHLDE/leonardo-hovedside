@@ -1,4 +1,4 @@
-import { toPlainText } from "@photon/email";
+import { toPlainText } from "@leonardo/email";
 import {
     BaseEmailService,
     type ContentOptions,

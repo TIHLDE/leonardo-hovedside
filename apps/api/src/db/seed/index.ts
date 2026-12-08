@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import type { AppContext } from "~/lib/ctx";
 
 // Import all seed modules

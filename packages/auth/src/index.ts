@@ -20,11 +20,11 @@ import {
 } from "@better-auth/oauth-provider";
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { DbRelations } from "@photon/db";
-import { account, user } from "@photon/db/schema";
-import type { EmailService, CacheService } from "@photon/core/services";
+import type { DbRelations } from "@leonardo/db";
+import { account, user } from "@leonardo/db/schema";
+import type { EmailService, CacheService } from "@leonardo/core/services";
 import { uniq } from "es-toolkit";
-import { env } from "@photon/core/env";
+import { env } from "@leonardo/core/env";
 import { getUserPermissions, hasPermission } from "./rbac/permissions";
 import {
     feidePlugin,
@@ -507,7 +507,7 @@ export function createAuth(options: CreateAuthOptions) {
     );
 
     return betterAuth({
-        appName: "Photon, TIHLDE Backend",
+        appName: "Leonardo",
         secret: options.secret || undefined,
         database: options.services.database,
         baseURL: {
@@ -1025,7 +1025,7 @@ export function createAuth(options: CreateAuthOptions) {
                 resources: [
                     {
                         identifier: `${options.urls.backend.replace(/\/+$/, "")}${options.urls.basePath}`,
-                        name: "Photon API",
+                        name: "Leonardo API",
                     },
                 ],
 

@@ -1,4 +1,4 @@
-import { schema } from "@photon/db";
+import { schema } from "@leonardo/db";
 import { HTTPException } from "hono/http-exception";
 import { canSeeArchivedNews } from "~/lib/news/middleware";
 import { describeRoute } from "~/lib/openapi";

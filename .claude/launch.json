@@ -7,7 +7,7 @@
             "runtimeArgs": [
                 "run",
                 "--filter",
-                "@photon/api",
+                "@leonardo/api",
                 "dev"
             ],
             "port": 4100
