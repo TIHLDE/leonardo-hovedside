@@ -65,9 +65,6 @@ export const PERMISSION_REGISTRY = {
      * and the permission was global anyway — so a group-scoped grant was
      * silently rejected while a global one opened every group's bøter at once.
      */
-    contracts: {
-        actions: ["view", "create", "update", "delete", "manage"],
-    },
     forms: {
         actions: ["view", "create", "update", "delete", "manage"],
     },
@@ -317,8 +314,6 @@ export const GROUP_SCOPABLE_PERMISSIONS: readonly string[] = Object.freeze([
     "groups:view",
     "groups:update",
     "groups:manage",
-    "contracts:view",
-    "contracts:manage",
 ]);
 
 const GROUP_SCOPABLE_SET = new Set<string>(GROUP_SCOPABLE_PERMISSIONS);

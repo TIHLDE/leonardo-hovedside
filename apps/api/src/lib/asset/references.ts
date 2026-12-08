@@ -38,9 +38,6 @@ export const ASSET_REFERENCE_COLUMNS: AssetReference[] = [
     ref(schema.userSettings, schema.userSettings.imageUrl),
     ref(schema.user, schema.user.image),
     ref(schema.banner, schema.banner.url),
-    ref(schema.contract, schema.contract.fileKey),
-    ref(schema.contractSignature, schema.contractSignature.signedPdfKey),
-    ref(schema.contractSignature, schema.contractSignature.signatureFileKey),
     ref(schema.application, schema.application.pdfAssetKey),
     ref(schema.applicationAttachment, schema.applicationAttachment.assetKey),
 ];
@@ -65,7 +62,6 @@ export const NON_ASSET_COLUMNS: Record<string, string> = {
     "auth_oauth_client.post_logout_redirect_uris": "OAuth redirects",
     "auth_oauth_client.backchannel_logout_uri": "OAuth logout endpoint",
     "auth_oauth_client.jwks_uri": "OAuth client signing keys",
-    "org_contract_signature.signed_pdf_hash": "checksum of the PDF",
 };
 
 export type AssetReference = {

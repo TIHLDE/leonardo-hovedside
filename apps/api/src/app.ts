@@ -27,7 +27,6 @@ import { bannerRoutes } from "./routes/banner";
 import { adminRoutes } from "./routes/admin";
 import { accountLinkRoutes } from "./routes/account-link";
 import { companyRoutes } from "./routes/company";
-import { contractsRoutes } from "./routes/contracts";
 import { feedbackRoutes } from "./routes/feedback";
 import { groupsRoutes } from "./routes/groups";
 import { instituteRoutes } from "./routes/institutes";
@@ -98,7 +97,6 @@ export const createApp = async (variables?: Variables) => {
         .route("/notification", notificationRoutes)
         .route("/groups", groupsRoutes)
         .route("/institutes", instituteRoutes)
-        .route("/contracts", contractsRoutes)
         .route("/news", newsRoutes)
         .route("/toddel", toddelRoutes)
         .route("/roles", rolesRoutes)

@@ -21,7 +21,6 @@ const tags = [
     "assets",
     "banners",
     "companies",
-    "contracts",
     "emails",
     "events",
     "feedback",
