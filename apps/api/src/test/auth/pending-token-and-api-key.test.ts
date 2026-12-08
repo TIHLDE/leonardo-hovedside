@@ -1,7 +1,6 @@
 import { schema } from "@leonardo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
-import { userFromToken } from "~/lib/auth";
 import {
     type IntegrationTestContext,
     integrationTest,
@@ -71,37 +70,6 @@ describe("pending accounts outside requireAuth", () => {
 
             expect(response.status).not.toBe(403);
             expect(response.status).not.toBe(401);
-        },
-        300_000,
-    );
-
-    integrationTest(
-        "a token without a session carries the stored approval status",
-        async ({ ctx }) => {
-            const pending = await createPendingUser(ctx);
-            const member = await ctx.utils.createTestUser();
-
-            const pendingUser = await userFromToken(ctx, pending.id, {});
-            const memberUser = await userFromToken(ctx, member.id, {});
-            const machine = await userFromToken(ctx, "no-such-user", {});
-
-            expect(pendingUser.approvalStatus).toBe("pending");
-            expect(memberUser.approvalStatus).not.toBe("pending");
-            expect(machine.approvalStatus).toBeNull();
-        },
-        300_000,
-    );
-
-    integrationTest(
-        "a token for a banned account is refused",
-        async ({ ctx }) => {
-            const member = await ctx.utils.createTestUser();
-            await ctx.db
-                .update(schema.user)
-                .set({ banned: true })
-                .where(eq(schema.user.id, member.id));
-
-            await expect(userFromToken(ctx, member.id, {})).rejects.toThrow();
         },
         300_000,
     );

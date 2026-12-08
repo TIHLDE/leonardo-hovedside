@@ -6,7 +6,6 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 
 - `.github/workflows/deploy.yml` bygger og pusher Docker-imaget til GHCR, men ingenting deployer det ennå. Leonardo må sette opp sin egen server ([ADR-0020](adr/0020-release-med-tag.md)).
 - `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) fylles ikke av noe i repoet. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
-- `apps/web`: `/oauth/consent` finnes ikke ennå, og `/login` fører ikke en OAuth-klient videre etter innlogging. Det trengs først når en ekstern app skal logge inn med Leonardo ([ADR-0057](adr/0057-cors-og-auth-urler.md)).
 - Feide må være satt opp med `FEIDE_CLIENT_ID` og `FEIDE_CLIENT_SECRET` i prod, og callback-URL-en i Feide-kundeportalen må peke til API-et (`/api/auth/callback/feide`). Innloggingen er bare testet mot et mock-API.
 - `apps/web`: partnerlogoene i footeren lenker ingen steder, fordi Figma ikke har adresser.
 - `apps/api/src/db/seed/org.ts` (`backfillGroupData`): styret og Webba får den nye tilgangen `overheard` bare hvis gruppen ikke har tilganger fra før. I en database der de alt har tilganger, må `overheard` legges til for hånd.
@@ -30,7 +29,7 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `TRUSTED_PROXY_COUNT` må stemme med antall proxyer foran API-et i prod. Ellers treffer grensene for innsending feil adresse.
 - Better Auth sin `advanced.ipAddress` og `trustedProxies` er ikke satt. Sett dem når proxyen i prod er kjent.
 - Utestengte brukere kan beholde en åpen økt til `cookieCache` går ut. Vurder kortere levetid eller å tømme øktene ved utestengning.
-- `encryptOAuthTokens` er av i Better Auth. Skru det på sammen med en plan for tokenene som alt er lagret.
+- `encryptOAuthTokens` er av i Better Auth, så Feide-tokenene lagres i klartekst. Skru det på sammen med dekryptering i `packages/auth/src/feide.ts` og en plan for tokenene som alt er lagret.
 - PDF-er vises fortsatt rett i nettleseren, fordi thesign leses der. Vurder å servere dem fra et eget domene.
 - Arrangører kan melde på hvilket som helst medlem og se allergier. Bekreft med styret at det er meningen.
 - Vipps-webhooken har ingen grense for hvor gamle meldinger som godtas. Lav risiko, men verdt å se på.
@@ -125,11 +124,10 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 
 - `packages/auth/src/feide.ts`: `syncFeideHook` → `syncFeideAfterSignInCallback`, `queueForApprovalIfUnresolved` → `queueForApprovalWhenFeideLeftNoBaselineRole`, `keepExistingMemberships` → `keepProgrammesConfirmedInTrondheim`, `confirmCampus` → `recordCampusOnce`, `hasFinishedProgramme` → `isProvablyPastProgrammeLength`, `inRegistrationWindow` → `inSemesterRegistrationWindowOslo`.
 - `packages/auth/src/feide.ts`: `revokedPasswords` / `noteRevokedPassword` → `pendingPasswordRevokedRedirects` / `rememberPasswordRevokedForRedirect`.
-- `packages/auth/src/index.ts`: `trustedSignUpStore` → `trustedServerSignUpContext`, `OAUTH_CLIENT_REFERENCE` → `ORGANISATION_OAUTH_CLIENT_OWNER`, `secondaryStorageFrom` → `secondaryStorageWithBoundMethods`.
+- `packages/auth/src/index.ts`: `trustedSignUpStore` → `trustedServerSignUpContext`, `secondaryStorageFrom` → `secondaryStorageWithBoundMethods`.
 - `packages/auth/src/rbac/permissions/checker.ts:hasPermission` → `hasGlobalPermission`.
-- `apps/api/src/lib/auth.ts`: `isMemberAudience` → `canSeeMemberOnlyContent`, `userFromClaims` → `userFromTokenClaimsWithoutDb`.
+- `apps/api/src/lib/auth.ts`: `isMemberAudience` → `canSeeMemberOnlyContent`.
 - `apps/api/src/middleware/auth.ts:assertApproved` → `rejectPendingApproval`.
-- `apps/api/src/middleware/auth-or-api-key.ts`: del opp i `tryOAuthToken`, `tryApiKey` og `trySessionCookie`, så nummererte kommentarer blir unødvendige.
 - `apps/api/src/middleware/pagination.ts:PagniationResponseSchema` → `PaginationResponseSchema` (skrivefeil).
 - `apps/api/src/lib/asset/member-readable.ts`: `answers` → `memberReadableKeyCache`, `pointsAtKey` → `endsWithAssetUrl`.
 - `apps/api/src/lib/storage/index.ts`: `getObject` / `putObject` / `deleteObject` → `getDerivedObject` / `putDerivedObject` / `deleteDerivedObject`; fjern aliasene `StorageService` og `StorageClient` og bruk `AssetStorageService`.
@@ -180,8 +178,6 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 
 - `apps/api/src/lib/service/api-key.ts` og `apps/api/src/middleware/auth-or-api-key.ts`: sa feil prefiks, men prefikset er `leonardo_`.
 - `apps/api/src/routes/user/register.ts` og `apps/api/src/routes/user/index.ts` (`requireLocalEmailVerified`): sa at registrering krever `@stud.ntnu.no`; det gjør den ikke lenger.
-- `apps/api/src/lib/auth.ts` (`userFromClaims`): sa «add it to `jwt.definePayload`», men ingen slik konfigurasjon finnes i `createAuth`.
-- `packages/auth/src/index.ts` (oauthProvider): nevnte «roles + groups embedded in JWT»; bare tillatelser legges i tokenet.
 - `apps/api/src/lib/feedback/serialize.ts`: JSDoc-en sa at forfatteren alltid sendes med og at frontenden skjuler den; API-et skjuler forfatteren.
 - `apps/api/src/routes/groups/positions/create.ts`: sa «a position has one holder»; et verv kan ha flere innehavere (se `positions/assign.ts`).
 - `apps/api/src/routes/groups/members/add.ts`, `remove.ts` og JSDoc på `addUserToGroup`/`removeUserFromGroup`: nevnte auto-tildeling av RBAC-rolle (`group.roleId`), som ikke skjer lenger.

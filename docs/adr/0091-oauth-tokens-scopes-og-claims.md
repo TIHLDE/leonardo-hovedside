@@ -1,6 +1,6 @@
 # 0091. OAuth-leverandøren: eksplisitte scopes, én ressurs og tillatelser i tokenet
 
-Status: godtatt
+Status: erstattet av ADR-0173
 
 - Scopes skrives ut (`openid profile email offline_access`) i stedet for pluginens standard, fordi standarden kan endre seg mellom versjoner og dette er vår kontrakt med klientene. `offline_access` gir refresh-token; uten det dør tilgangen etter en time.
 - API-et er registrert som eneste ressurs, og `enforcePerClientResources: false`. Fra Better Auth 1.7 utstedes JWT bare for kjente ressurser, ellers `invalid_target` for alle klienter. Per-klient-koblinger ville ikke båret informasjon når alle klienter er egne apper.

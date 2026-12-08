@@ -57,12 +57,6 @@ export async function createAppContext(): Promise<AppContext> {
             cache,
             email,
         },
-        oauth: {
-            pages: {
-                consent: `${env.WEBSITE_URL}/oauth/consent`,
-                login: `${env.WEBSITE_URL}/login`,
-            },
-        },
         urls: {
             backend: env.ROOT_URL,
             frontend: env.WEBSITE_URL,
@@ -112,12 +106,6 @@ export async function createTestAppContext(options?: {
             db,
             cache,
             email,
-        },
-        oauth: {
-            pages: {
-                consent: `${env.WEBSITE_URL}/oauth/consent`,
-                login: `${env.WEBSITE_URL}/login`,
-            },
         },
         urls: {
             backend: env.ROOT_URL,

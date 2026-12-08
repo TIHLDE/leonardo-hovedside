@@ -15,7 +15,6 @@ const ROLE_ADMIN_PERMISSIONS = [
 const BOARD_EXCLUDED_PREFIXES = [
     "roles:",
     "api-keys:",
-    "oauth-clients:",
     "applications:expense:",
     "applications:sports-support:",
 ] as const;

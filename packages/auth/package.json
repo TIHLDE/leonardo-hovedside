@@ -8,7 +8,6 @@
         "./rbac": "./src/rbac/permissions/index.ts",
         "./rbac/registry": "./src/rbac/permissions/registry.ts",
         "./roles": "./src/rbac/roles/index.ts",
-        "./oauth-verify": "./src/oauth-verify.ts",
         "./feide": "./src/feide.ts",
         "./academic-year": "./src/academic-year.ts",
         "./study-programmes": "./src/study-programmes.ts",
@@ -18,14 +17,12 @@
         "auth:generate-schema": "bun run scripts/generate-auth-schema.ts"
     },
     "dependencies": {
-        "@better-auth/oauth-provider": "catalog:backend",
         "@leonardo/core": "workspace:*",
         "@leonardo/db": "workspace:*",
         "@leonardo/email": "workspace:*",
         "better-auth": "catalog:backend",
         "drizzle-orm": "catalog:backend",
         "es-toolkit": "catalog:",
-        "jose": "catalog:backend",
         "zod": "catalog:"
     },
     "devDependencies": {

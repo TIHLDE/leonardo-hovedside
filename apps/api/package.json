@@ -50,7 +50,6 @@
         "@types/react": "catalog:frontend",
         "@vitest/coverage-v8": "^5.1.0",
         "better-auth": "catalog:backend",
-        "jose": "catalog:backend",
         "pg": "catalog:backend",
         "pino-pretty": "^13.2.0",
         "testcontainers": "^12.2.1",
