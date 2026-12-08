@@ -52,6 +52,7 @@ export class ApiError extends Error {
     constructor(
         readonly status: number,
         path: string,
+        readonly apiMessage = "",
     ) {
         super(`${path} svarte ${status}`);
     }
@@ -128,4 +129,27 @@ export async function apiPost<P extends PostPath>(
         throw new ApiError(response.status, path);
     }
     return response.json() as Promise<PostResponseOf<P>>;
+}
+
+export async function apiSend<T = unknown>(
+    method: "POST" | "PATCH" | "DELETE",
+    path: string,
+    body?: unknown,
+): Promise<T> {
+    const response = await fetch(new URL(path, API_URL), {
+        method,
+        credentials: "include",
+        headers: {
+            accept: "application/json",
+            "content-type": "application/json",
+        },
+        body: JSON.stringify(body ?? {}),
+    });
+    if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as {
+            message?: string;
+        } | null;
+        throw new ApiError(response.status, path, data?.message ?? "");
+    }
+    return response.json() as Promise<T>;
 }

@@ -26,6 +26,7 @@ import { Route as NyheterIdRouteImport } from './routes/nyheter/$id'
 import { Route as OmLeonardoIndexRouteImport } from './routes/om-leonardo/index'
 import { Route as OmLeonardoKomiteerRouteImport } from './routes/om-leonardo/komiteer'
 import { Route as OmLeonardoStyretRouteImport } from './routes/om-leonardo/styret'
+import { Route as OverhortGodkjenningRouteImport } from './routes/overhort_.godkjenning'
 import { Route as StillingsannonserIndexRouteImport } from './routes/stillingsannonser/index'
 import { Route as StillingsannonserIdRouteImport } from './routes/stillingsannonser/$id'
 
@@ -114,6 +115,11 @@ const OmLeonardoStyretRoute = OmLeonardoStyretRouteImport.update({
   path: '/om-leonardo/styret',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OverhortGodkjenningRoute = OverhortGodkjenningRouteImport.update({
+  id: '/overhort_/godkjenning',
+  path: '/overhort/godkjenning',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StillingsannonserIndexRoute = StillingsannonserIndexRouteImport.update({
   id: '/stillingsannonser/',
   path: '/stillingsannonser/',
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
+  '/overhort/godkjenning': typeof OverhortGodkjenningRoute
   '/stillingsannonser/$id': typeof StillingsannonserIdRoute
   '/arrangementer/': typeof ArrangementerIndexRoute
   '/nyheter/': typeof NyheterIndexRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
+  '/overhort/godkjenning': typeof OverhortGodkjenningRoute
   '/stillingsannonser/$id': typeof StillingsannonserIdRoute
   '/arrangementer': typeof ArrangementerIndexRoute
   '/nyheter': typeof NyheterIndexRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/nyheter/$id': typeof NyheterIdRoute
   '/om-leonardo/komiteer': typeof OmLeonardoKomiteerRoute
   '/om-leonardo/styret': typeof OmLeonardoStyretRoute
+  '/overhort_/godkjenning': typeof OverhortGodkjenningRoute
   '/stillingsannonser/$id': typeof StillingsannonserIdRoute
   '/arrangementer/': typeof ArrangementerIndexRoute
   '/nyheter/': typeof NyheterIndexRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
+    | '/overhort/godkjenning'
     | '/stillingsannonser/$id'
     | '/arrangementer/'
     | '/nyheter/'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
+    | '/overhort/godkjenning'
     | '/stillingsannonser/$id'
     | '/arrangementer'
     | '/nyheter'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/nyheter/$id'
     | '/om-leonardo/komiteer'
     | '/om-leonardo/styret'
+    | '/overhort_/godkjenning'
     | '/stillingsannonser/$id'
     | '/arrangementer/'
     | '/nyheter/'
@@ -270,6 +282,7 @@ export interface RootRouteChildren {
   NyheterIdRoute: typeof NyheterIdRoute
   OmLeonardoKomiteerRoute: typeof OmLeonardoKomiteerRoute
   OmLeonardoStyretRoute: typeof OmLeonardoStyretRoute
+  OverhortGodkjenningRoute: typeof OverhortGodkjenningRoute
   StillingsannonserIdRoute: typeof StillingsannonserIdRoute
   ArrangementerIndexRoute: typeof ArrangementerIndexRoute
   NyheterIndexRoute: typeof NyheterIndexRoute
@@ -398,6 +411,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OmLeonardoStyretRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/overhort_/godkjenning': {
+      id: '/overhort_/godkjenning'
+      path: '/overhort/godkjenning'
+      fullPath: '/overhort/godkjenning'
+      preLoaderRoute: typeof OverhortGodkjenningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stillingsannonser/': {
       id: '/stillingsannonser/'
       path: '/stillingsannonser'
@@ -430,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   NyheterIdRoute: NyheterIdRoute,
   OmLeonardoKomiteerRoute: OmLeonardoKomiteerRoute,
   OmLeonardoStyretRoute: OmLeonardoStyretRoute,
+  OverhortGodkjenningRoute: OverhortGodkjenningRoute,
   StillingsannonserIdRoute: StillingsannonserIdRoute,
   ArrangementerIndexRoute: ArrangementerIndexRoute,
   NyheterIndexRoute: NyheterIndexRoute,

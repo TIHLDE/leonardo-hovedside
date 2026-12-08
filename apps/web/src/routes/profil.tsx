@@ -6,6 +6,7 @@ import { PageHeading } from "#/components/site/page-heading";
 import { apiGet } from "#/lib/api";
 import { initials, signOut } from "#/lib/auth";
 import { formatEventTime } from "#/lib/date";
+import { hasAnyPermission } from "#/lib/permissions";
 
 type Upcoming = Awaited<
     ReturnType<typeof apiGet<"/api/event/my-upcoming-registrations">>
@@ -162,6 +163,21 @@ function ProfilePage() {
                             </li>
                         ))}
                     </ul>
+                </section>
+            ) : null}
+
+            {hasAnyPermission(session.permissions, [
+                "overheard:view",
+                "overheard:manage",
+            ]) ? (
+                <section className="flex flex-col gap-4">
+                    <h2 className="text-2xl font-bold italic">For styret</h2>
+                    <Link
+                        to="/overhort/godkjenning"
+                        className="self-start text-lg text-link underline underline-offset-4 hover:text-primary"
+                    >
+                        Godkjenn sitater til Overhørt
+                    </Link>
                 </section>
             ) : null}
 
