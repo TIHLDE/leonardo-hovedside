@@ -8,7 +8,7 @@ Nettleserens stavekontroll krever at hver bruker har lagt til norsk selv, og Gra
 
 - Norsk lager sammensatte ord fritt. Sammensetninger av kjente ord (min. 3 tegn per del, med bindebokstav s/e) godtas, ellers lærer folk å overse strekene.
 - Ord med versaler eller tall hoppes over (forkortelser, navn).
-- Ordboka hentes fra `/dictionaries/nb`. Ingenting i repoet kopierer den dit ennå, så `apps/web` må gjøre det.
+- Ordboka hentes fra `/dictionaries/nb`. `apps/web/vite.config.ts` legger filene fra pakken `dictionary-nb` der, både i dev og i bygget.
 - `CUSTOM_WORDS` er ord som hører til Leonardo (Leonardo, TheSign, Overhørt, industridesign …).
 
 Kode: `packages/ui/src/components/complex/markdown/internal/speller.ts` (loadSpeller, isCompound, CUSTOM_WORDS), `internal/spellcheck-extension.ts` (NorwegianSpellcheck, shouldSkip), `rich-editor.tsx`, `packages/ui/src/components/ui/textarea.tsx`

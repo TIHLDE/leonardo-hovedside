@@ -1,0 +1,1 @@
+DROP TABLE "event_priority_pool_group";

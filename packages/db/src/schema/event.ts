@@ -280,27 +280,6 @@ export const eventPriorityPool = pgTable(
         index("priority_pool_event_id_idx").on(t.eventId),
     ],
 );
-export const eventPriorityPoolGroup = pgTable(
-    "priority_pool_group",
-    {
-        priorityPoolId: uuid("priority_pool_id")
-            .notNull()
-            .references(() => eventPriorityPool.id, {
-                onDelete: "cascade",
-            }),
-        groupSlug: varchar("group_slug", { length: 128 })
-            .notNull()
-            .references(() => group.slug, {
-                onDelete: "cascade",
-            }),
-        ...timestamps,
-    },
-    (t) => [
-        primaryKey({
-            columns: [t.priorityPoolId, t.groupSlug],
-        }),
-    ],
-);
 export const eventPriorityUser = pgTable(
     "priority_user",
     {
@@ -379,7 +358,6 @@ export const eventRelations = defineRelationsPart(
         eventCategory,
         eventReaction,
         eventPriorityPool,
-        eventPriorityPoolGroup,
         eventPriorityUser,
         eventFavorite,
         eventMessage,
@@ -501,18 +479,6 @@ export const eventRelations = defineRelationsPart(
             group: r.one.group({
                 from: r.eventPriorityPool.groupSlug,
                 to: r.group.slug,
-            }),
-        },
-        eventPriorityPoolGroup: {
-            priorityPool: r.one.eventPriorityPool({
-                from: r.eventPriorityPoolGroup.priorityPoolId,
-                to: r.eventPriorityPool.id,
-                optional: false,
-            }),
-            group: r.one.group({
-                from: r.eventPriorityPoolGroup.groupSlug,
-                to: r.group.slug,
-                optional: false,
             }),
         },
         eventPriorityUser: {

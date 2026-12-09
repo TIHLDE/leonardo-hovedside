@@ -1,4 +1,8 @@
-import { NoFeideAccountError, syncFeideForUser } from "@leonardo/auth/feide";
+import {
+    feideTokenReader,
+    NoFeideAccountError,
+    syncFeideForUser,
+} from "@leonardo/auth/feide";
 import { HTTPException } from "hono/http-exception";
 import { describeRoute } from "~/lib/openapi";
 import { route } from "~/lib/route";
@@ -31,11 +35,15 @@ export const accountLinkSyncRoute = route().post(
     requireAuthAllowPending,
     async (c) => {
         const user = c.get("user");
-        const { db } = c.get("ctx");
+        const { db, auth } = c.get("ctx");
         const logger = c.get("logger");
 
         try {
-            await syncFeideForUser(db, user.id);
+            await syncFeideForUser(
+                db,
+                user.id,
+                feideTokenReader(await auth.$context),
+            );
         } catch (error) {
             if (error instanceof NoFeideAccountError) {
                 throw new HTTPException(409, {

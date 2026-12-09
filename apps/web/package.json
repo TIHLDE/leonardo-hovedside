@@ -30,6 +30,7 @@
         "@types/react": "catalog:frontend",
         "@types/react-dom": "catalog:frontend",
         "@vitejs/plugin-react": "^6.0.1",
+        "dictionary-nb": "3.0.0",
         "typescript": "catalog:",
         "vite": "^8.4.2",
         "vitest": "catalog:testing"

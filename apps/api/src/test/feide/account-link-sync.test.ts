@@ -1,4 +1,5 @@
 import { schema } from "@leonardo/db";
+import { symmetricEncrypt } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, vi } from "vitest";
 import { integrationTest } from "~/test/config/integration";
@@ -114,6 +115,46 @@ describe("POST /api/account-link/sync", () => {
                 "2026",
                 "dataingenior",
             ]);
+        },
+    );
+
+    integrationTest(
+        "stores the Feide token encrypted and still reads it",
+        async ({ ctx }) => {
+            const fetchMock = stubDataporten();
+            const user = await ctx.utils.createTestUser();
+            await ctx.db
+                .insert(schema.role)
+                .values([{ name: "member" }, { name: "alumni" }])
+                .onConflictDoNothing();
+
+            const stored = await symmetricEncrypt({
+                key: (await ctx.auth.$context).secretConfig,
+                data: "token-from-the-link",
+            });
+            expect(stored).not.toContain("token-from-the-link");
+
+            await ctx.db.insert(schema.account).values({
+                id: "acc-feide-encrypted",
+                userId: user.id,
+                providerId: "feide",
+                accountId: "feide-user-encrypted",
+                accessToken: stored,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+            });
+
+            const client = await ctx.utils.clientForUser(user);
+            const res = await client.api["account-link"].sync.$post();
+
+            expect(res.status).toBe(200);
+            const [, request] = fetchMock.mock.calls[0] as unknown as [
+                string,
+                RequestInit | undefined,
+            ];
+            expect(new Headers(request?.headers).get("authorization")).toBe(
+                "Bearer token-from-the-link",
+            );
         },
     );
 
