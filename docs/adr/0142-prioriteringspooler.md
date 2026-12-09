@@ -15,4 +15,4 @@ Kode: `packages/db/src/schema/event.ts` (`eventPriorityPool`, `eventPriorityUser
 
 ## Konsekvenser
 
-- `priority_pool_group` er et fryst arkiv over pooler med flere grupper fra før 2026. Ingen kode leser fra den. Fjerner man den fra skjemaet, lager `db:generate` en `DROP TABLE`, og den eneste kopien av de gamle radene forsvinner. En ny Leonardo-database har ingen gamle rader å bevare, så tabellen kan fjernes.
+- Det gamle arkivet `priority_pool_group` er slettet. En ny Leonardo-database hadde ingen rader å bevare.

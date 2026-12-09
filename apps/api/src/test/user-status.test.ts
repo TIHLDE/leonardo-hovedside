@@ -57,6 +57,30 @@ describe("PATCH /api/user/:id/status", () => {
         },
     );
 
+    integrationTest(
+        "a deactivated member is signed out on their very next request",
+        async ({ ctx }) => {
+            const admin = await ctx.utils.createTestUser();
+            await ctx.utils.giveUserPermissions(admin, ["users:manage"]);
+            const adminClient = await ctx.utils.clientForUser(admin);
+
+            const target = await ctx.utils.createTestUser();
+            const targetClient = await ctx.utils.clientForUser(target);
+            expect(
+                (await targetClient.api.user.me.calendar.$get()).status,
+            ).toBe(200);
+
+            await adminClient.api.user[":id"].status.$patch({
+                param: { id: target.id },
+                json: { isActive: false },
+            });
+
+            expect(
+                (await targetClient.api.user.me.calendar.$get()).status,
+            ).toBe(401);
+        },
+    );
+
     integrationTest("reactivating clears the ban", async ({ ctx }) => {
         const admin = await ctx.utils.createTestUser();
         await ctx.utils.giveUserPermissions(admin, ["users:manage"]);

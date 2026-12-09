@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3ad12aed-4e56-410c-9c8d-c71a954b11bd",
+  "prevIds": [
+    "df11d8ca-806e-4c7e-963e-4a81bc438efa"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "event_priority_pool_group"
+      ],
+      "writes": [
+        "s|tbl|public.event_priority_pool_group",
+        "n|tbl|public.event_priority_pool_group",
+        "e|tbl|public.event_priority_pool_group",
+        "n|rel|public.event_priority_pool_group",
+        "n|type|public.event_priority_pool_group"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"event_priority_pool_group\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"event_priority_pool_group\",\"priority_pool_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"event_priority_pool_group\",\"group_slug\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"event_priority_pool_group\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"event_priority_pool_group\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"event_priority_pool_group\",\"event_priority_pool_group_C7Qd2ITc9bwf_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"event_priority_pool_group\",\"event_priority_pool_group_group_slug_org_group_slug_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"event_priority_pool_group\",\"event_priority_pool_group_pkey\"]"
+    }
+  ]
+}

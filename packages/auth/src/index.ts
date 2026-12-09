@@ -23,6 +23,7 @@ import { getUserPermissions } from "./rbac/permissions";
 import {
     feidePlugin,
     recoverMissingBaselineRole,
+    feideTokenReader,
     redirectToPasswordSetupAfterRevoke,
     revokeUnprovenCredentials,
     syncFeideHook,
@@ -256,7 +257,7 @@ export function createAuth(options: CreateAuthOptions) {
         options.urls.backend,
     );
 
-    return betterAuth({
+    const auth = betterAuth({
         appName: "Leonardo",
         secret: options.secret || undefined,
         database: options.services.database,
@@ -359,6 +360,7 @@ export function createAuth(options: CreateAuthOptions) {
         },
 
         account: {
+            encryptOAuthTokens: true,
             additionalFields: {
                 passwordSource: {
                     type: ["migrated"],
@@ -423,6 +425,7 @@ export function createAuth(options: CreateAuthOptions) {
                             await recoverMissingBaselineRole(
                                 options.services.db,
                                 session.userId,
+                                feideTokenReader(await auth.$context),
                             );
                         } catch (error) {
                             console.error(
@@ -439,7 +442,6 @@ export function createAuth(options: CreateAuthOptions) {
             expiresIn: 60 * 60 * 24 * 30,
             updateAge: 60 * 60 * 24,
             storeSessionInDatabase: true,
-            cookieCache: { enabled: true, maxAge: 60 * 5 },
         },
 
         advanced: {
@@ -588,6 +590,8 @@ export function createAuth(options: CreateAuthOptions) {
             }),
         ],
     });
+
+    return auth;
 }
 
 export type AuthInstance = ReturnType<typeof createAuth>;

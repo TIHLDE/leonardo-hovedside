@@ -4,6 +4,7 @@ import type {
     MiddlewareOptions,
     OAuth2Tokens,
 } from "better-auth";
+import { decryptOAuthToken } from "better-auth/oauth2";
 import { genericOAuth, type GenericOAuthUserInfo } from "better-auth/plugins";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { AnyColumn, SQL } from "drizzle-orm";
@@ -141,9 +142,22 @@ export const syncFeideHook: (
             return;
         }
 
-        await syncFeideForUser(ctx.db, session.user.id);
+        await syncFeideForUser(
+            ctx.db,
+            session.user.id,
+            feideTokenReader(middlewareContext.context),
+        );
     }
 };
+
+export type ReadFeideToken = (stored: string) => Promise<string>;
+
+export function feideTokenReader(
+    authContext: Pick<AuthContext, "options" | "secretConfig">,
+): ReadFeideToken {
+    return async (stored) =>
+        decryptOAuthToken(stored, authContext as AuthContext);
+}
 
 export class NoFeideAccountError extends Error {
     constructor() {
@@ -155,6 +169,7 @@ export class NoFeideAccountError extends Error {
 export async function syncFeideForUser(
     db: AuthCreateContext["db"],
     userId: string,
+    readToken: ReadFeideToken,
 ): Promise<void> {
     const [feideAccount] = await db
         .select({ accessToken: account.accessToken, username: user.username })
@@ -168,11 +183,11 @@ export async function syncFeideForUser(
         )
         .limit(1);
 
-    const token = feideAccount?.accessToken;
-
-    if (!token) {
+    if (!feideAccount?.accessToken) {
         throw new NoFeideAccountError();
     }
+
+    const token = await readToken(feideAccount.accessToken);
 
     if (feideAccount.username === null) {
         await backfillUsername(db, userId, token);
@@ -240,6 +255,7 @@ async function queueForApprovalIfUnresolved(
 export async function recoverMissingBaselineRole(
     db: AuthCreateContext["db"],
     userId: string,
+    readToken: ReadFeideToken,
 ): Promise<void> {
     const [existing] = await db
         .select({ roleId: userRole.roleId })
@@ -272,7 +288,7 @@ export async function recoverMissingBaselineRole(
         `User ${userId} signed in without a baseline role; retrying the Feide sync.`,
     );
 
-    await syncFeideForUser(db, userId);
+    await syncFeideForUser(db, userId, readToken);
 }
 
 export async function applyFeideStudyPrograms(

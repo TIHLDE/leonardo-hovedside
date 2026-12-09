@@ -1,4 +1,7 @@
-import { recoverMissingBaselineRole } from "@leonardo/auth/feide";
+import {
+    feideTokenReader,
+    recoverMissingBaselineRole,
+} from "@leonardo/auth/feide";
 import { schema } from "@leonardo/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, vi } from "vitest";
@@ -103,7 +106,11 @@ describe("recoverMissingBaselineRole", () => {
 
             expect(await baselineRolesOf(ctx, user.id)).toEqual([]);
 
-            await recoverMissingBaselineRole(ctx.db, user.id);
+            await recoverMissingBaselineRole(
+                ctx.db,
+                user.id,
+                feideTokenReader(await ctx.auth.$context),
+            );
 
             expect(await baselineRolesOf(ctx, user.id)).toEqual(["member"]);
         },
@@ -127,7 +134,11 @@ describe("recoverMissingBaselineRole", () => {
                 .insert(schema.userRole)
                 .values({ userId: user.id, roleId: memberRole?.id ?? 0 });
 
-            await recoverMissingBaselineRole(ctx.db, user.id);
+            await recoverMissingBaselineRole(
+                ctx.db,
+                user.id,
+                feideTokenReader(await ctx.auth.$context),
+            );
 
             expect(fetchMock).not.toHaveBeenCalled();
             expect(await baselineRolesOf(ctx, user.id)).toEqual(["member"]);
@@ -143,7 +154,11 @@ describe("recoverMissingBaselineRole", () => {
 
             const user = await ctx.utils.createTestUser();
 
-            await recoverMissingBaselineRole(ctx.db, user.id);
+            await recoverMissingBaselineRole(
+                ctx.db,
+                user.id,
+                feideTokenReader(await ctx.auth.$context),
+            );
 
             expect(fetchMock).not.toHaveBeenCalled();
             expect(await baselineRolesOf(ctx, user.id)).toEqual([]);
@@ -182,7 +197,11 @@ describe("recoverMissingBaselineRole", () => {
             const user = await ctx.utils.createTestUser();
             await linkFeideAccount(ctx, user.id, "feide-unplaceable");
 
-            await recoverMissingBaselineRole(ctx.db, user.id);
+            await recoverMissingBaselineRole(
+                ctx.db,
+                user.id,
+                feideTokenReader(await ctx.auth.$context),
+            );
 
             expect(await baselineRolesOf(ctx, user.id)).toEqual([]);
 
@@ -210,7 +229,11 @@ describe("recoverMissingBaselineRole", () => {
                 .set({ approvalStatus: "pending" })
                 .where(eq(schema.user.id, user.id));
 
-            await recoverMissingBaselineRole(ctx.db, user.id);
+            await recoverMissingBaselineRole(
+                ctx.db,
+                user.id,
+                feideTokenReader(await ctx.auth.$context),
+            );
 
             expect(await baselineRolesOf(ctx, user.id)).toEqual(["member"]);
 

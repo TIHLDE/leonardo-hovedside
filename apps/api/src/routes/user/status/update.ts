@@ -59,23 +59,20 @@ export const updateUserStatusRoute = route().patch(
 
         await assertCanActOnUser(ctx, c.get("user").id, userId);
 
-        await db.transaction(async (tx) => {
-            await tx
-                .update(schema.user)
-                .set({
-                    banned: !isActive,
-                    banReason: isActive ? null : (reason ?? null),
-                    banExpires: null,
-                    updatedAt: new Date(),
-                })
-                .where(eq(schema.user.id, userId));
+        await db
+            .update(schema.user)
+            .set({
+                banned: !isActive,
+                banReason: isActive ? null : (reason ?? null),
+                banExpires: null,
+                updatedAt: new Date(),
+            })
+            .where(eq(schema.user.id, userId));
 
-            if (!isActive) {
-                await tx
-                    .delete(schema.session)
-                    .where(eq(schema.session.userId, userId));
-            }
-        });
+        if (!isActive) {
+            const authContext = await ctx.auth.$context;
+            await authContext.internalAdapter.deleteUserSessions(userId);
+        }
 
         return c.json(
             {

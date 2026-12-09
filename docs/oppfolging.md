@@ -5,7 +5,6 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 ## Før lansering
 
 - `.github/workflows/deploy.yml` bygger og pusher Docker-imaget til GHCR, men ingenting deployer det ennå. Leonardo må sette opp sin egen server ([ADR-0020](adr/0020-release-med-tag.md)).
-- `packages/ui/src/components/complex/markdown/internal/speller.ts`: `DEFAULT_DICTIONARY_URL` (`/dictionaries/nb`) fylles ikke av noe i repoet. `apps/web` må kopiere ordboka inn selv ([ADR-0016](adr/0016-norsk-stavekontroll.md)).
 - Feide må være satt opp med `FEIDE_CLIENT_ID` og `FEIDE_CLIENT_SECRET` i prod, og callback-URL-en i Feide-kundeportalen må peke til API-et (`/api/auth/callback/feide`). Innloggingen er bare testet mot et mock-API.
 - `apps/web`: partnerlogoene i footeren lenker ingen steder, fordi Figma ikke har adresser.
 - `apps/api/src/db/seed/org.ts` (`backfillGroupData`): styret og Webba får den nye tilgangen `overheard` bare hvis gruppen ikke har tilganger fra før. I en database der de alt har tilganger, må `overheard` legges til for hånd.
@@ -21,15 +20,12 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `apps/api/src/db/seed/org.ts`: grupper, verv og adresser er Leonardos (fra industrielldesign.no). Institutt (IPD) og studieprogram (MTDESIG) er også Leonardos ([ADR-0161](adr/0161-studieprogrammer-i-en-liste.md)). Sjekk med styret at tilgangene per verv stemmer ([ADR-0042](adr/0042-hs-tilganger-ved-subtraksjon.md)).
 - `apps/api/src/lib/asset/index.ts`: `MAX_FILE_SIZE` (50 MB) er valgt ut fra store PDF-er. Vurder ut fra hva Leonardo laster opp, og hold nginx i takt ([ADR-0051](adr/0051-filstorrelse-og-nginx.md)).
 - `apps/api/src/lib/event/strikes.ts` og `no-show.ts`: frysperioder, ventetider og antall prikker må bekreftes av styret ([ADR-0146](adr/0146-prikkenes-levetid-og-no-show.md)).
-- `packages/db/src/schema/event.ts`: `priority_pool_group` er et arkiv over gamle pooler. En ny Leonardo-database har ingen rader å bevare, så tabellen kan fjernes ([ADR-0142](adr/0142-prioriteringspooler.md)).
 
 ## Etter sikkerhetsgjennomgangen
 
 - `EMAIL_API_KEY` har ikke lenger en standardverdi. E-post-API-et er av til nøkkelen er satt i prod.
 - `TRUSTED_PROXY_COUNT` må stemme med antall proxyer foran API-et i prod. Ellers treffer grensene for innsending feil adresse.
 - Better Auth sin `advanced.ipAddress` og `trustedProxies` er ikke satt. Sett dem når proxyen i prod er kjent.
-- Utestengte brukere kan beholde en åpen økt til `cookieCache` går ut. Vurder kortere levetid eller å tømme øktene ved utestengning.
-- `encryptOAuthTokens` er av i Better Auth, så Feide-tokenene lagres i klartekst. Skru det på sammen med dekryptering i `packages/auth/src/feide.ts` og en plan for tokenene som alt er lagret.
 - PDF-er vises fortsatt rett i nettleseren, fordi thesign leses der. Vurder å servere dem fra et eget domene.
 - Arrangører kan melde på hvilket som helst medlem og se allergier. Bekreft med styret at det er meningen.
 - Vipps-webhooken har ingen grense for hvor gamle meldinger som godtas. Lav risiko, men verdt å se på.
@@ -112,7 +108,6 @@ Funn fra arbeidet med å flytte kommentarer til [ADR-ene](adr/README.md). Hvert 
 - `apps/api/src/routes/event/allergy/list.ts`: to katalograder med samme navn og ulik slug telles som én.
 - `packages/ui/src/lib/heic.ts`: `isHeicFile` kjenner igjen `.heic` med tom `type` og `application/octet-stream`.
 - `packages/ui/src/lib/image-compression.ts`: GIF og ikke-bilder returneres urørt; feil i krymping gir originalen; resultatet er `instanceof File` med riktig filendelse.
-- `packages/ui/src/components/complex/markdown/internal/speller.ts`: `isCompound` godtar «bedriftspresentasjon» og «fadderuke»; `shouldSkip` hopper over VERSALER, CamelCase og ord med tall.
 - `packages/ui/src/components/ui/progress.tsx`: `progressAriaValueText` gir samme streng uavhengig av lokale.
 - `packages/ui/src/components/ui/button.tsx`: `isLinkRender` (href/to), og at lenker ikke får `role="button"`.
 - `packages/ui/src/components/ui/number-field.tsx`: «491,30» parses som 491,3 med norsk locale.
