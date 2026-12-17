@@ -105,10 +105,18 @@ jobs:
               run: bun run test -- --filter='!@leonardo/api' --log-order=stream
 
     docker-image:
-        name: Check Docker Image
+        name: Check Docker Image (${{ matrix.arch }})
         needs: [changes]
         if: needs.changes.outputs.backend == 'true'
-        runs-on: blacksmith-2vcpu-ubuntu-2404
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - arch: x64
+                      runner: blacksmith-2vcpu-ubuntu-2404
+                    - arch: arm64
+                      runner: blacksmith-2vcpu-ubuntu-2404-arm
+        runs-on: ${{ matrix.runner }}
         steps:
             - name: Checkout code
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

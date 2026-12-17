@@ -32,6 +32,7 @@ Ting som må følges opp (tester, navn, verdier som må bekreftes) står i [oppf
 - [0024. Feller i API-testene](0024-testfeller.md)
 - [0163. Leonardos tema: kremhvit flate, blå hovedfarge og ingen mørk modus](0163-leonardos-tema.md)
 - [0164. Nettsiden ligger i `apps/web` og bygges fra Figma](0164-nettsiden-i-apps-web.md)
+- [0175. Docker-imaget installerer pakker uten installasjonsskript](0175-ingen-installasjonsskript-i-imaget.md)
 
 ## Data og plattformkjerne
 
