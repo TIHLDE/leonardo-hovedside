@@ -1,18 +1,12 @@
 #!/usr/bin/env bash
-#
-# Proves the migrations in packages/db/drizzle build the same schema production
-# has. Exits non-zero and prints the diff if they do not.
-#
-#   packages/db/scripts/compare-baseline.sh <production dump> [ignore.sql]
-#
-# Takes a plain SQL dump or a `pg_dump -Fc` file. Everything happens in a
-# throwaway Postgres container; production is never touched. ignore.sql, if
-# given, runs on that restored copy first, to set aside objects the schema does
-# not own.
 set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 || ! -f "$1" || ( $# -eq 2 && ! -f "$2" ) ]]; then
-    echo "Usage: $0 <production dump> [ignore.sql]" >&2
+    {
+        echo "Usage: $0 <production dump> [ignore.sql]"
+        echo "Proves the migrations build the schema production has, in a throwaway Postgres container."
+        echo "The dump is plain SQL or pg_dump -Fc. ignore.sql runs on the restored copy first."
+    } >&2
     exit 2
 fi
 
@@ -39,8 +33,7 @@ psql_on() {
     in_container psql -U postgres -d "$database" -v ON_ERROR_STOP=1 -q "$@"
 }
 
-# The dump header and the \restrict tokens differ on every run.
-schema_of() {
+schema_without_volatile_lines() {
     in_container pg_dump -U postgres --schema-only --no-owner --no-privileges \
         --exclude-schema=drizzle "$1" | grep -vE '^\\(un)?restrict '
 }
@@ -62,7 +55,6 @@ docker cp "$DUMP" "$CONTAINER:/tmp/prod.dump" >/dev/null
 if [[ "$(head -c 5 "$DUMP")" == "PGDMP" ]]; then
     in_container pg_restore -U postgres -d prod --exit-on-error /tmp/prod.dump
 else
-    # `pg_dump -n public` creates the schema itself.
     if grep -q '^CREATE SCHEMA public;' "$DUMP"; then
         psql_on prod -c "DROP SCHEMA public"
     fi
@@ -82,8 +74,8 @@ echo "Applying the migrations to baseline"
         bun run db:migrate
 )
 
-schema_of prod >"$WORK/prod.sql"
-schema_of baseline >"$WORK/baseline.sql"
+schema_without_volatile_lines prod >"$WORK/prod.sql"
+schema_without_volatile_lines baseline >"$WORK/baseline.sql"
 
 if diff -u "$WORK/prod.sql" "$WORK/baseline.sql"; then
     echo "The migrations match production."
