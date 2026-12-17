@@ -12,6 +12,11 @@ const SOURCE_GLOBS = [
     "*.css",
 ];
 
+const HASH_COMMENT_GLOBS = ["*Dockerfile*", "*.yml", "*.yaml", "*.sh"];
+
+const HASH_DIRECTIVE =
+    /^#!|^#\s*(syntax|escape|check)=|^#\s*shellcheck\s|^#\s*yaml-language-server:/;
+
 const GENERATED_PATHS = [
     /\/generated\//,
     /routeTree\.gen\.ts$/,
@@ -27,7 +32,13 @@ const JSDOC_TYPE_TAG =
 type Span = { start: number; end: number };
 
 function trackedSourceFiles(): string[] {
-    const result = Bun.spawnSync(["git", "ls-files", "--", ...SOURCE_GLOBS]);
+    const result = Bun.spawnSync([
+        "git",
+        "ls-files",
+        "--",
+        ...SOURCE_GLOBS,
+        ...HASH_COMMENT_GLOBS,
+    ]);
     return new TextDecoder()
         .decode(result.stdout)
         .split("\n")
@@ -100,7 +111,26 @@ function widenToWholeLines(source: string, span: Span): Span {
     return span;
 }
 
+function isHashCommentFile(file: string): boolean {
+    return /(^|\/)[^/]*Dockerfile[^/]*$|\.(ya?ml|sh)$/.test(file);
+}
+
+function wholeLineHashComments(source: string): Span[] {
+    const spans: Span[] = [];
+    let start = 0;
+    for (const line of source.split("\n")) {
+        const end = Math.min(start + line.length + 1, source.length);
+        const trimmed = line.trimStart();
+        if (trimmed.startsWith("#") && !HASH_DIRECTIVE.test(trimmed)) {
+            spans.push({ start, end });
+        }
+        start += line.length + 1;
+    }
+    return spans;
+}
+
 function removableSpans(file: string, source: string): Span[] {
+    if (isHashCommentFile(file)) return wholeLineHashComments(source);
     const all = file.endsWith(".css")
         ? cssComments(source)
         : scriptComments(file, source);

@@ -15,3 +15,5 @@ Kode: `infra/docker/Dockerfile` (ENTRYPOINT), `.github/workflows/deploy.yml`, `a
 - «Deploy: success» betyr ikke at migreringen har kjørt. Den kjører når ny container starter, minutter senere. Sjekk databasen.
 - Et skript som må kjøre etter en migrering (f.eks. backfill av en ny enum-verdi) kan ikke kjøres før ny container er oppe.
 - Rollback ruller ikke tilbake migreringer. Bare additive endringer er trygge å rulle tilbake over.
+- `compare-baseline.sh` fjerner `\restrict`- og `\unrestrict`-linjene før sammenligningen, fordi tokenene er nye for hver dump.
+- En dump laget med `pg_dump -n public` lager selv `public`-skjemaet, så skriptet sletter det tomme skjemaet i containeren før gjenopprettingen.

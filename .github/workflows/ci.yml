@@ -124,8 +124,6 @@ jobs:
                   persist-credentials: false
                   fetch-depth: 1
 
-            # A deploy only builds the image once a release is tagged, so a
-            # lockfile the image rejects would otherwise first fail on release.
             - name: Build production image
               run: docker build --file infra/docker/Dockerfile .
 
@@ -135,8 +133,6 @@ jobs:
         if: always()
         runs-on: blacksmith-2vcpu-ubuntu-2404
         steps:
-            # Skipped matrix jobs never report their shard names, so a required
-            # check can only point at this job.
             - name: Fail if any job failed
               env:
                   RESULTS: ${{ join(needs.*.result, ' ') }}
