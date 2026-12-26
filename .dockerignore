@@ -7,6 +7,7 @@ README.md
 *.md
 .DS_Store
 **/dist
+**/.output
 coverage
 .nyc_output
 .cache

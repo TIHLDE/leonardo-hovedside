@@ -24,7 +24,8 @@
         "dev:fresh": { "cache": false },
         "build": {
             "dependsOn": ["^build"],
-            "outputs": ["dist/**"]
+            "env": ["VITE_API_URL"],
+            "outputs": ["dist/**", ".output/**"]
         },
         "start": {
             "dependsOn": ["build"],

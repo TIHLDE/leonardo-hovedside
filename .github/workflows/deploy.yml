@@ -63,12 +63,24 @@ jobs:
                   cache-to: type=gha,mode=max
 
     deploy:
-        needs: build
+        needs: [build, build_web]
         uses: TIHLDE/tihlde-workflows/.github/workflows/_notify_deploy.yml@edef4c87e3c4338469df293ab1741483017f9f3b # main, 2026-08-29
         with:
             deploy_url: "https://deploy-king.tihlde.org/deploy"
         secrets:
             DEPLOY_RECEIVER_TOKEN: ${{ secrets.DEPLOY_RECEIVER_TOKEN }}
+
+    build_web:
+        if: startsWith(github.ref, 'refs/tags/')
+        permissions:
+            contents: read
+            packages: write
+        uses: TIHLDE/tihlde-workflows/.github/workflows/_ci_ghcr.yml@edef4c87e3c4338469df293ab1741483017f9f3b # main, 2026-08-29
+        with:
+            context: .
+            dockerfile: ./infra/docker/Dockerfile.web
+            image_name: leonardo-hovedside-web
+            extra_tags: type=ref,event=tag
 
     release_notes:
         needs: build
