@@ -33,6 +33,7 @@ Ting som må følges opp (tester, navn, verdier som må bekreftes) står i [oppf
 - [0163. Leonardos tema: kremhvit flate, blå hovedfarge og ingen mørk modus](0163-leonardos-tema.md)
 - [0164. Nettsiden ligger i `apps/web` og bygges fra Figma](0164-nettsiden-i-apps-web.md)
 - [0175. Docker-imaget installerer pakker uten installasjonsskript](0175-ingen-installasjonsskript-i-imaget.md)
+- [0176. Nettsiden kjører på King som en Nitro-server i et eget Docker-image](0176-nettsiden-som-eget-image.md)
 
 ## Data og plattformkjerne
 

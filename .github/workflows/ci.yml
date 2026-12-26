@@ -127,6 +127,9 @@ jobs:
             - name: Build production image
               run: docker build --file infra/docker/Dockerfile .
 
+            - name: Build production web image
+              run: docker build --file infra/docker/Dockerfile.web .
+
     ci-result:
         name: CI Result
         needs: [changes, check, api-tests, other-tests, docker-image]

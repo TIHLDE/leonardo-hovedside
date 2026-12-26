@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
 import { defineConfig, type Plugin } from "vite";
 
 const dictionaryDir = dirname(
@@ -44,8 +45,9 @@ export default defineConfig({
     },
     plugins: [
         tailwindcss(),
-        tanstackStart(),
-        viteReact(),
         norwegianDictionary(),
+        tanstackStart(),
+        nitro(),
+        viteReact(),
     ],
 });
